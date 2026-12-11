@@ -95,6 +95,10 @@
   .lb-empty { text-align: center; color: rgba(214,220,255,.6); padding: 16px 0; font-size: 14px; }
   #dangerVignette { position: absolute; inset: 0 8px; border-radius: 18px; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(255,70,70,0); transition: box-shadow .15s; }
   #dangerVignette.on { box-shadow: inset 0 0 40px 6px rgba(255,70,70,.55); }
+  .controls button, .next-row button { position: relative; min-height: 44px; }
+  .controls button::after, #chainBtn::after { content: ""; position: absolute; inset: -6px -4px; }
+  #chainBtn { background: rgba(255,255,255,.08); color: #cfe0ff; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  #comboTag.chain { color: #9fd8ff; }
 </style>
 </head>
 <body>
@@ -118,7 +122,7 @@
   <span class="lab">下一颗</span>
   <canvas id="nextCanvas" width="88" height="88"></canvas>
   <div class="chain" id="chainStrip" title="点开看合成图鉴"></div>
-  <span id="chainInfo"></span>
+  <span id="chainInfo"></span><button id="chainBtn" type="button">图鉴⌄</button>
 </div>
 <div class="controls">
   <button id="restartBtn" type="button">重新开始</button>
@@ -131,7 +135,7 @@
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r8</div></footer>
+<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r9</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -143,7 +147,7 @@
 
 <div class="overlay" id="overOverlay" hidden>
   <div class="panel" role="dialog" aria-label="本局结束">
-    <h2>星尘散尽</h2>
+    <h2 id="overTitle">星尘散尽</h2>
     <div class="big" id="finalScore">0</div>
     <div class="meta" id="finalMeta"></div>
     <input id="nickInput" maxlength="12" placeholder="填个昵称，上全球榜" autocomplete="off" />
@@ -207,7 +211,7 @@ nextCanvas.width = 88 * DPR; nextCanvas.height = 88 * DPR;
 var balls = [], particles = [], floaters = [], rings = [], meteors = [], meteorT = 3;
 var nextId = 1;
 var score = 0, best = 0, maxLevel = 0, maxCombo = 0, combo = 0, lastMergeAt = -10;
-var started = false, drops = 0, merges = 0, sunMade = false, chainCount = 0, timeLimit = 0;
+var started = false, drops = 0, merges = 0, sunMade = false, chainCount = 0, maxChain = 0, timeLimit = 0;
 var curLevel = 0, nextLevel = 0, aimX = W / 2, dispAim = W / 2, canDrop = true, dropCooldown = 0;
 var playing = false, over = false, startAt = 0, elapsed = 0;
 var undoLeft = 1, bombLeft = 1, bombArmed = false, snapshot = null;
@@ -352,6 +356,7 @@ function stepPhysics(dt) {
 }
 
 function tryMerges() {
+  if (over) return;
   var merged = true, guard = 0;
   while (merged && guard++ < 8) {
     merged = false;
@@ -372,6 +377,7 @@ function tryMerges() {
         if (combo > maxCombo) maxCombo = combo;
         var mult = Math.min(3, 1 + Math.min(combo - 1, 6) * 0.34);
         chainCount++;
+        if (chainCount > maxChain) maxChain = chainCount;
         if (chainCount >= 2) {
           var chainBonus = (chainCount - 1) * 20;
           score += chainBonus;
@@ -560,7 +566,7 @@ function frame(ts) {
       var left = Math.max(0, Math.ceil(timeLimit - elapsed));
       var gt = document.getElementById("goalTag");
       if (gt && gt._tl !== left) { gt._tl = left; updateGoalUI(); }
-      if (elapsed >= timeLimit) { gameOver(); }
+      if (elapsed >= timeLimit) { gameOver("time"); }
     }
     acc += dt;
     var h = emaDt > 0.026 ? 1 / 90 : 1 / 120;
@@ -809,10 +815,10 @@ function todayStr() {
 }
 function lbFetch(path, opts, retries) {
   opts = opts || {};
-  retries = (retries == null) ? 1 : retries;
+  retries = (retries == null) ? 2 : retries;
   var ctl = ("AbortController" in window) ? new AbortController() : null;
   var timer = null;
-  if (ctl) { opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, 20000); }
+  if (ctl) { opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, 8000); }
   return fetch(LB_API + path, opts).then(function (r) {
     if (timer) clearTimeout(timer);
     if (!r.ok) {
@@ -860,7 +866,9 @@ function updateScoreUI() {
   document.getElementById("scoreVal").textContent = String(score);
   if (score > best) { best = score; saveBest(); }
   document.getElementById("bestVal").textContent = String(best);
-  document.getElementById("comboTag").textContent = combo > 1 ? ("连击 ×" + combo + "！") : "";
+  var ct = document.getElementById("comboTag");
+  if (chainCount >= 2) { ct.textContent = "连锁 ×" + chainCount + "！布局得手"; ct.className = "chain"; }
+  else { ct.textContent = combo > 1 ? ("连击 ×" + combo + "！") : ""; ct.className = ""; }
 }
 function updatePropUI() {
   var ub = document.getElementById("undoBtn"), bb = document.getElementById("bombBtn");
@@ -901,7 +909,7 @@ function newGame() {
   timeLimit = 0;
   balls = []; particles = []; floaters = [];
   score = 0; maxLevel = 0; maxCombo = 0; combo = 0; lastMergeAt = -10;
-  started = false; drops = 0; merges = 0; sunMade = false; chainCount = 0;
+  started = false; drops = 0; merges = 0; sunMade = false; chainCount = 0; maxChain = 0;
   if (window.updateChainUI) updateChainUI();
   elapsed = 0; startAt = Date.now();
   undoLeft = 1; bombLeft = 1; bombArmed = false; snapshot = null;
@@ -915,15 +923,18 @@ function newGame() {
   requestNonce();
   requestWakeLock();
 }
-function gameOver() {
+function gameOver(reason) {
   over = true;
   sfxOver();
   buzz(140);
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   var secs = Math.max(1, Math.floor(elapsed));
   pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce, drops: drops, merges: merges, daily: todayStr() };
-  document.getElementById("finalScore").textContent = String(score);
-  document.getElementById("finalMeta").textContent = "最高合到「" + LEVELS[maxLevel].name + "」· 最高连击 ×" + maxCombo + " · 用时 " + secs + " 秒" + (score >= best && score > 0 ? " · 新纪录！" : "");
+  var finalScore = score;
+  pendingGlobal.score = finalScore;
+  document.getElementById("overTitle").textContent = reason === "time" ? "时间到" : "星尘散尽";
+  document.getElementById("finalScore").textContent = String(finalScore);
+  document.getElementById("finalMeta").textContent = (reason === "time" ? "每日挑战结束 · 3 分钟到时 · " : "") + "最高合到「" + LEVELS[maxLevel].name + "」· 最高连击 ×" + maxCombo + " · 最高连锁 ×" + maxChain + " · 用时 " + secs + " 秒" + (finalScore >= best && finalScore > 0 ? " · 新纪录！" : "");
   var nick = "";
   try { nick = window.localStorage.getItem("xingchen-nickname") || ""; } catch (e) {}
   document.getElementById("nickInput").value = nick;
@@ -987,8 +998,8 @@ function loadBoard() {
   retry.hidden = true;
   listEl.innerHTML = '<div class="lb-empty">加载中…</div>';
   var path = boardTab === "daily" ? ("/top?daily=" + todayStr()) : "/top?diff=merge";
-  lbFetch(path, { method: "GET" }).then(function (data) {
-    var rows = (Array.isArray(data) ? data : (data && data.top) || []).slice(0, 20);
+  var cacheKey = "xingchen-top-" + boardTab;
+  var renderRows = function (rows) {
     listEl.innerHTML = "";
     if (!rows.length) { listEl.innerHTML = '<div class="lb-empty">' + (boardTab === "daily" ? "今日榜还空着，来抢今天的第一个名次" : "全球榜还空着，来抢第一个名次") + '</div>'; return; }
     for (var i = 0; i < rows.length; i++) {
@@ -1004,9 +1015,15 @@ function loadBoard() {
       row.appendChild(rk); row.appendChild(nm); row.appendChild(sc); row.appendChild(mt);
       listEl.appendChild(row);
     }
+  };
+  var hadCache = false;
+  try { var cached = JSON.parse(window.localStorage.getItem(cacheKey) || "null"); if (cached && cached.length) { renderRows(cached); hadCache = true; } } catch (e) {}
+  lbFetch(path, { method: "GET" }).then(function (data) {
+    var rows = (Array.isArray(data) ? data : (data && data.top) || []).slice(0, 20);
+    try { window.localStorage.setItem(cacheKey, JSON.stringify(rows)); } catch (e) {}
+    renderRows(rows);
   }).catch(function () {
-    listEl.innerHTML = '<div class="lb-empty">加载失败，网络可能不通</div>';
-    retry.hidden = false;
+    if (!hadCache) { listEl.innerHTML = '<div class="lb-empty">加载失败，网络可能不通</div>'; retry.hidden = false; }
   });
 }
 
@@ -1207,6 +1224,7 @@ document.getElementById("cardBtn").addEventListener("click", makeCard);
   }
   strip.addEventListener("click", openChain);
   document.getElementById("chainInfo").addEventListener("click", openChain);
+document.getElementById("chainBtn").addEventListener("click", openChain);
   document.getElementById("chainCloseBtn").addEventListener("click", function () {
     document.getElementById("chainOverlay").hidden = true;
   });
