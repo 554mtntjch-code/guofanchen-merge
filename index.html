@@ -135,7 +135,7 @@
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r10</div></footer>
+<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r11</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -233,6 +233,7 @@ function checkGoals() {
     sfxMilestone();
     goalIdx++;
   }
+  updateScoreUI();
   updateGoalUI();
 }
 function updateGoalUI() {
@@ -929,7 +930,7 @@ function gameOver(reason) {
   buzz(140);
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   var secs = Math.max(1, Math.floor(elapsed));
-  pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce, drops: drops, merges: merges, daily: todayStr() };
+  pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce, drops: drops, merges: merges, daily: todayStr(), at: Date.now() };
   savePendingRun();
   var finalScore = score;
   pendingGlobal.score = finalScore;
@@ -957,7 +958,7 @@ function restorePendingRun() {
     var raw = window.localStorage.getItem("xingchen-pending-run");
     if (!raw) return;
     var saved = JSON.parse(raw);
-    if (!saved || !saved.nonce || !(saved.score > 0)) { clearPendingRun(); return; }
+    if (!saved || !saved.nonce || !(saved.score > 0) || !saved.at || Date.now() - saved.at > 12 * 60 * 1000) { clearPendingRun(); return; }
     pendingGlobal = saved;
     document.getElementById("overTitle").textContent = "上局成绩待提交";
     document.getElementById("finalScore").textContent = String(saved.score);
@@ -1012,7 +1013,7 @@ function submitGlobal() {
         globalSubmitting = false;
         sb.disabled = false; sb.textContent = "提交到全球榜";
         if (err && err.status === 429) setGlobalStatus(Number(err.retryAfter) > 3600 ? "今天提交次数已达上限，明天再来挑战" : "提交太频繁，请等一分钟再试");
-        else if (err && (err.code === "nonce_expired" || err.code === "nonce_consumed" || err.code === "nonce_missing")) setGlobalStatus("本局校验已失效，刷新页面再打一局");
+        else if (err && (err.code === "nonce_expired" || err.code === "nonce_consumed" || err.code === "nonce_missing")) { clearPendingRun(); setGlobalStatus("本局校验已失效，刷新页面再打一局"); }
         else if (err && /^HTTP 4/.test(String(err.message || ""))) setGlobalStatus("成绩未通过校验");
         else setGlobalStatus("提交失败，网络可能不通，点按钮重试");
       });
