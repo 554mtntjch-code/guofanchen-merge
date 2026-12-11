@@ -135,7 +135,7 @@
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r9</div></footer>
+<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r10</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -930,6 +930,7 @@ function gameOver(reason) {
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   var secs = Math.max(1, Math.floor(elapsed));
   pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce, drops: drops, merges: merges, daily: todayStr() };
+  savePendingRun();
   var finalScore = score;
   pendingGlobal.score = finalScore;
   document.getElementById("overTitle").textContent = reason === "time" ? "时间到" : "星尘散尽";
@@ -945,6 +946,31 @@ function gameOver(reason) {
   updatePropUI();
 }
 function setGlobalStatus(msg) { document.getElementById("globalStatus").textContent = msg; }
+function savePendingRun() {
+  try { if (pendingGlobal && pendingGlobal.nonce) window.localStorage.setItem("xingchen-pending-run", JSON.stringify(pendingGlobal)); } catch (e) {}
+}
+function clearPendingRun() {
+  try { window.localStorage.removeItem("xingchen-pending-run"); } catch (e) {}
+}
+function restorePendingRun() {
+  try {
+    var raw = window.localStorage.getItem("xingchen-pending-run");
+    if (!raw) return;
+    var saved = JSON.parse(raw);
+    if (!saved || !saved.nonce || !(saved.score > 0)) { clearPendingRun(); return; }
+    pendingGlobal = saved;
+    document.getElementById("overTitle").textContent = "上局成绩待提交";
+    document.getElementById("finalScore").textContent = String(saved.score);
+    document.getElementById("finalMeta").textContent = "上次离开前有一局成绩还没提交到全球榜";
+    var nick = "";
+    try { nick = window.localStorage.getItem("xingchen-nickname") || ""; } catch (e) {}
+    document.getElementById("nickInput").value = nick;
+    setGlobalStatus("点「提交到全球榜」补交这一局，或关掉重开一局");
+    var sb = document.getElementById("submitBtn");
+    sb.disabled = false; sb.textContent = "提交到全球榜";
+    document.getElementById("overOverlay").hidden = false;
+  } catch (e) {}
+}
 function submitGlobal() {
   if (globalSubmitting) return;
   if (!pendingGlobal) { setGlobalStatus("还没有可提交的成绩，先打一局吧"); return; }
@@ -973,6 +999,7 @@ function submitGlobal() {
               if (gap > 0) setGlobalStatus(rankMsg + "，距上一名还差 " + gap + " 分");
             } else if (res.rank === 1) setGlobalStatus(rankMsg + "，登顶了！");
           }).catch(function () {});
+          clearPendingRun();
           setTimeout(function () { document.getElementById("boardOverlay").hidden = false; loadBoard(); }, 900);
         }
         else setGlobalStatus("成绩未通过校验");
@@ -1260,6 +1287,7 @@ window.__mergeTest = {
 };
 
 newGame();
+restorePendingRun();
 requestAnimationFrame(frame);
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("./sw.js").catch(function () {});
