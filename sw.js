@@ -1,6 +1,6 @@
 /* 星尘合成离线缓存：缓存优先，联网时后台更新 */
-var CACHE = "xingchen-merge-v5";
-var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./og.png"];
+var CACHE = "xingchen-merge-v6";
+var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./og.png", "./favicon.ico"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });

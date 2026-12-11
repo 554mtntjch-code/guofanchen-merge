@@ -48,6 +48,33 @@
   button.armed { background: #ff5a5a; border-color: #ffb3b3; color: #fff; }
   .ad-badge { position: absolute; top: -9px; right: -3px; font-size: 9px; background: #ffd166; color: #4a2c00; border-radius: 6px; padding: 1px 5px; font-weight: 700; pointer-events: none; }
   .hint { font-size: 12px; color: rgba(214,220,255,.55); text-align: center; padding: 6px 16px 0; }
+  .sub-short { display: none; }
+  #chainStrip { cursor: pointer; }
+  #chainInfo { font-size: 11px; color: #ffd9ae; white-space: nowrap; }
+  .chain-row { display: flex; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 10px; }
+  .chain-row.cur { background: rgba(255,209,102,.14); outline: 1px solid rgba(255,209,102,.5); }
+  .chain-row.next { background: rgba(159,216,255,.12); outline: 1px dashed rgba(159,216,255,.55); }
+  .chain-row .nm { font-weight: 700; min-width: 52px; }
+  .chain-row .pt { font-size: 12px; color: rgba(214,220,255,.65); flex: 1; }
+  .chain-row .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.1); }
+  .chain-row .tag.done { background: #2f7d4f; }
+  .chain-row .tag.todo { background: rgba(255,255,255,.08); color: rgba(214,220,255,.5); }
+  @media (max-width: 520px) {
+    header { padding: 8px 12px 2px; }
+    h1 { font-size: 20px; }
+    .sub-full { display: none; } .sub-short { display: inline; }
+    .sub { font-size: 11px; white-space: nowrap; }
+    .score-box { min-width: 62px; padding: 3px 8px; }
+    .score-box .val { font-size: 16px; }
+    #comboTag, #goalTag { height: 14px; font-size: 11px; }
+    .next-row { padding: 3px 12px 0; gap: 8px; }
+    #nextCanvas { width: 36px; height: 36px; }
+    .controls { padding: 5px 8px 2px; gap: 6px; }
+    .controls button { padding: 6px 10px; font-size: 13px; }
+    .hint { display: none; }
+    footer { margin-top: 2px; font-size: 11px; }
+    footer div { margin-top: 2px !important; }
+  }
   footer { padding: 12px 16px 22px; font-size: 13px; }
   footer a { color: #9fd8ff; text-decoration: none; border: 1px solid rgba(159,216,255,.35); padding: 7px 14px; border-radius: 999px; display: inline-block; }
   .overlay { position: fixed; inset: 0; background: rgba(3,5,20,.78); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
@@ -74,7 +101,7 @@
 <header>
   <div>
     <h1>星尘合成</h1>
-    <div class="sub">掉星球 · 同级合成 · 一路合到太阳</div>
+    <div class="sub"><span class="sub-full">掉星球 · 同级合成 · 一路合到太阳</span><span class="sub-short">同级合成，直到太阳</span></div>
   </div>
   <div class="scores">
     <div class="score-box"><div class="lab">分数</div><div class="val" id="scoreVal">0</div></div>
@@ -90,18 +117,28 @@
 <div class="next-row">
   <span class="lab">下一颗</span>
   <canvas id="nextCanvas" width="88" height="88"></canvas>
-  <div class="chain" id="chainStrip"></div>
+  <div class="chain" id="chainStrip" title="点开看合成图鉴"></div>
+  <span id="chainInfo"></span>
 </div>
 <div class="controls">
   <button id="restartBtn" type="button">重新开始</button>
   <button id="undoBtn" type="button">撤销 ×1</button>
   <button id="bombBtn" type="button" data-ad-slot="bomb">炸弹 ×1<span class="ad-badge">限免</span></button>
   <button id="boardBtn" type="button">全球榜</button>
-  <button id="muteBtn" type="button">音效：开</button>
-  <button id="fsBtn" type="button">全屏</button>
+  <button id="settingsBtn" type="button">设置</button>
+  <button id="muteBtn" type="button" hidden>音效：开</button>
+  <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r5</div></footer>
+<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r6</div></footer>
+
+<div class="overlay" id="chainOverlay" hidden>
+  <div class="panel" role="dialog" aria-label="合成图鉴">
+    <h2>合成图鉴</h2>
+    <div id="chainList"></div>
+    <div class="row"><button class="primary" id="chainCloseBtn" type="button">知道了</button></div>
+  </div>
+</div>
 
 <div class="overlay" id="overOverlay" hidden>
   <div class="panel" role="dialog" aria-label="本局结束">
@@ -165,7 +202,7 @@ nextCanvas.width = 88 * DPR; nextCanvas.height = 88 * DPR;
 var balls = [], particles = [], floaters = [], rings = [], meteors = [], meteorT = 3;
 var nextId = 1;
 var score = 0, best = 0, maxLevel = 0, maxCombo = 0, combo = 0, lastMergeAt = -10;
-var started = false, drops = 0, merges = 0, sunMade = false;
+var started = false, drops = 0, merges = 0, sunMade = false, chainCount = 0;
 var curLevel = 0, nextLevel = 0, aimX = W / 2, dispAim = W / 2, canDrop = true, dropCooldown = 0;
 var playing = false, over = false, startAt = 0, elapsed = 0;
 var undoLeft = 1, bombLeft = 1, bombArmed = false, snapshot = null;
@@ -328,7 +365,13 @@ function tryMerges() {
         if (elapsed - lastMergeAt < 1.2) combo++; else combo = 1;
         lastMergeAt = elapsed;
         if (combo > maxCombo) maxCombo = combo;
-        var mult = Math.min(3, 1 + (combo - 1) * 0.5);
+        var mult = Math.min(3, 1 + Math.min(combo - 1, 6) * 0.34);
+        chainCount++;
+        if (chainCount >= 2) {
+          var chainBonus = (chainCount - 1) * 20;
+          score += chainBonus;
+          addFloater(mx, my - 46, "连锁 ×" + chainCount + " +" + chainBonus, "#9fd8ff");
+        }
         if (a.level >= 9) {
           merges++;
           var pts = Math.round(SUN_BONUS * mult);
@@ -345,6 +388,7 @@ function tryMerges() {
           balls.push(nb);
           if (nl > maxLevel) maxLevel = nl;
           merges++;
+          if (window.updateChainUI) updateChainUI();
           if (nl === 9 && !sunMade) {
             sunMade = true;
             for (var si = balls.length - 1; si >= 0; si--) {
@@ -803,6 +847,11 @@ function updatePropUI() {
   bb.disabled = bombLeft <= 0 || over;
   bb.className = bombArmed ? "armed" : "";
   bb.childNodes[0].textContent = bombArmed ? "点一颗星球消除" : ("炸弹 ×" + bombLeft);
+  var badge = bb.querySelector(".ad-badge");
+  if (badge) {
+    if (bombLeft <= 0) { badge.textContent = "已使用"; badge.style.background = "#666"; badge.style.color = "#ddd"; }
+    else { badge.textContent = "限免"; badge.style.background = ""; badge.style.color = ""; }
+  }
 }
 function takeSnapshot() {
   snapshot = {
@@ -819,6 +868,7 @@ function doDrop() {
   balls.push(b);
   started = true;
   drops++;
+  chainCount = 0;
   curLevel = nextLevel;
   nextLevel = pickDrop();
   canDrop = false; dropCooldown = 0.35;
@@ -828,7 +878,8 @@ function doDrop() {
 function newGame() {
   balls = []; particles = []; floaters = [];
   score = 0; maxLevel = 0; maxCombo = 0; combo = 0; lastMergeAt = -10;
-  started = false; drops = 0; merges = 0; sunMade = false;
+  started = false; drops = 0; merges = 0; sunMade = false; chainCount = 0;
+  if (window.updateChainUI) updateChainUI();
   elapsed = 0; startAt = Date.now();
   undoLeft = 1; bombLeft = 1; bombArmed = false; snapshot = null;
   milestoneHit = {}; dangerBeepT = 0; goalIdx = 0;
@@ -1069,17 +1120,64 @@ document.getElementById("retryBoardBtn").addEventListener("click", loadBoard);
 document.getElementById("submitBtn").addEventListener("click", submitGlobal);
 document.getElementById("cardBtn").addEventListener("click", makeCard);
 
-/* 进化链条 */
+/* 进化链条 + 图鉴 */
 (function () {
   var strip = document.getElementById("chainStrip");
   for (var i = 0; i < LEVELS.length; i++) {
     var dot = document.createElement("i");
     dot.style.background = LEVELS[i].c2;
     dot.title = LEVELS[i].name;
+    dot.dataset.lv = i;
     strip.appendChild(dot);
     if (i < LEVELS.length - 1) { var em = document.createElement("em"); em.textContent = "›"; strip.appendChild(em); }
   }
+  window.updateChainUI = function () {
+    var dots = strip.querySelectorAll("i");
+    for (var k = 0; k < dots.length; k++) {
+      var lv = +dots[k].dataset.lv;
+      dots[k].style.outline = lv === maxLevel ? "2px solid #ffd166" : (lv === maxLevel + 1 ? "2px dashed #9fd8ff" : "none");
+      dots[k].style.opacity = lv <= maxLevel ? "1" : "0.45";
+    }
+    var info = document.getElementById("chainInfo");
+    info.textContent = maxLevel >= 9 ? "已合到太阳！" : (LEVELS[maxLevel].name + " → " + LEVELS[maxLevel + 1].name);
+  };
+  function openChain() {
+    var list = document.getElementById("chainList");
+    list.innerHTML = "";
+    for (var j = 0; j < LEVELS.length; j++) {
+      var row = document.createElement("div");
+      row.className = "chain-row" + (j === maxLevel ? " cur" : (j === maxLevel + 1 ? " next" : ""));
+      var cv = document.createElement("canvas");
+      cv.width = 44; cv.height = 44; cv.style.width = "44px"; cv.style.height = "44px";
+      var g = cv.getContext("2d");
+      drawPlanet(g, j, 22, 22, 17, 0, 0, 0, 0);
+      var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = LEVELS[j].name;
+      var pt = document.createElement("span"); pt.className = "pt";
+      pt.textContent = j === 0 ? "掉落起点" : ("合成得分 " + MERGE_SCORE[j]);
+      var tag = document.createElement("span");
+      if (j < maxLevel) { tag.className = "tag done"; tag.textContent = "已达成"; }
+      else if (j === maxLevel) { tag.className = "tag done"; tag.textContent = "当前最高"; }
+      else if (j === maxLevel + 1) { tag.className = "tag"; tag.textContent = "下一级"; }
+      else { tag.className = "tag todo"; tag.textContent = "还差 " + (j - maxLevel) + " 步"; }
+      row.appendChild(cv); row.appendChild(nm); row.appendChild(pt); row.appendChild(tag);
+      list.appendChild(row);
+    }
+    document.getElementById("chainOverlay").hidden = false;
+  }
+  strip.addEventListener("click", openChain);
+  document.getElementById("chainInfo").addEventListener("click", openChain);
+  document.getElementById("chainCloseBtn").addEventListener("click", function () {
+    document.getElementById("chainOverlay").hidden = true;
+  });
+  updateChainUI();
 })();
+
+document.getElementById("settingsBtn").addEventListener("click", function () {
+  var m = document.getElementById("muteBtn"), f = document.getElementById("fsBtn");
+  var show = m.hidden;
+  m.hidden = !show; f.hidden = !show;
+  this.textContent = show ? "收起" : "设置";
+});
 
 /* 测试钩子（本地压测用，不影响正常游玩） */
 window.__mergeTest = {
