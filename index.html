@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#070b24" />
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta property="og:title" content="星尘合成 · 掉星球合成太阳">
+<meta property="og:description" content="掉星尘、合星球，一路合成太阳！免费网页小游戏，全球排行榜。">
+<meta property="og:image" content="https://guofanchen.xyz/og.png">
+<meta property="og:type" content="website">
 <title>星尘合成 · 掉星球合成太阳</title>
 <meta name="description" content="星尘合成：掉落星球、同级合成，一路合到太阳。全球排行榜、连击加成、撤销与炸弹道具。" />
 <meta property="og:title" content="星尘合成" />
@@ -19,8 +24,8 @@
     color: #e8ecff; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
     overflow-x: hidden;
   }
-  header { width: min(480px, 100vw); padding: 14px 16px 6px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-  h1 { font-size: 26px; margin: 0; letter-spacing: 2px; background: linear-gradient(90deg, #ffe9b8, #ffb3d9, #9fd8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header { width: min(480px, 100vw); padding: 14px 16px 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  h1 { font-size: clamp(19px, 6vw, 26px); margin: 0; letter-spacing: 2px; white-space: nowrap; background: linear-gradient(90deg, #ffe9b8, #ffb3d9, #9fd8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .sub { font-size: 12px; color: rgba(214,220,255,.65); margin-top: 2px; }
   .scores { display: flex; gap: 8px; }
   .score-box { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 6px 12px; text-align: center; min-width: 78px; }
@@ -41,7 +46,7 @@
   button:disabled { opacity: .38; cursor: default; }
   button.primary { background: linear-gradient(90deg, #ffb347, #ff7eb6); color: #241016; border: none; font-weight: 700; }
   button.armed { background: #ff5a5a; border-color: #ffb3b3; color: #fff; }
-  .ad-badge { position: absolute; top: -7px; right: -4px; font-size: 9px; background: #ffd166; color: #4a2c00; border-radius: 6px; padding: 1px 5px; font-weight: 700; }
+  .ad-badge { position: absolute; top: -9px; right: -3px; font-size: 9px; background: #ffd166; color: #4a2c00; border-radius: 6px; padding: 1px 5px; font-weight: 700; pointer-events: none; }
   .hint { font-size: 12px; color: rgba(214,220,255,.55); text-align: center; padding: 6px 16px 0; }
   footer { padding: 12px 16px 22px; font-size: 13px; }
   footer a { color: #9fd8ff; text-decoration: none; border: 1px solid rgba(159,216,255,.35); padding: 7px 14px; border-radius: 999px; display: inline-block; }
@@ -96,7 +101,7 @@
   <button id="fsBtn" type="button">全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r4</div></footer>
+<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r5</div></footer>
 
 <div class="overlay" id="overOverlay" hidden>
   <div class="panel" role="dialog" aria-label="本局结束">
@@ -134,20 +139,20 @@ var DANGER_Y = 128, SPAWN_Y = 84;
 var GRAV = 1900, REST = 0.2;
 
 var LEVELS = [
-  { name: "星尘", r: 13, c1: "#f4f6ff", c2: "#9aa7d8", c3: "#5b6aa8" },
+  { name: "星尘", r: 13, c1: "#fff3cf", c2: "#e8c97a", c3: "#a8832f" },
   { name: "陨石", r: 19, c1: "#c9a582", c2: "#8a6a4a", c3: "#4d3823" },
   { name: "月球", r: 26, c1: "#f2f2f5", c2: "#c3c6cf", c3: "#7d828f" },
   { name: "火星", r: 34, c1: "#ffb08a", c2: "#e06a3b", c3: "#8f3418" },
   { name: "金星", r: 43, c1: "#ffeec2", c2: "#e8b45a", c3: "#9c6f26" },
   { name: "地球", r: 53, c1: "#aee2ff", c2: "#3f8fe0", c3: "#17508f" },
-  { name: "海王星", r: 64, c1: "#9db8ff", c2: "#3a5fe0", c3: "#1b2f7d" },
+  { name: "海王星", r: 64, c1: "#c9b8ff", c2: "#7a5cff", c3: "#3d1f9e" },
   { name: "土星", r: 75, c1: "#ffedbe", c2: "#dcb06a", c3: "#8f6526" },
   { name: "木星", r: 88, c1: "#ffe3c2", c2: "#d99a5b", c3: "#8a5426" },
   { name: "太阳", r: 102, c1: "#fff6c8", c2: "#ffb02e", c3: "#e05e00" }
 ];
 var MERGE_SCORE = [0, 10, 30, 60, 100, 150, 210, 280, 360, 450]; // 合成到该等级的得分
-var SUN_BONUS = 1000;
-var DROP_WEIGHTS = [35, 30, 20, 10, 5]; // 掉落池前 5 级权重
+var SUN_BONUS = 2500;
+var DROP_WEIGHTS = [30, 30, 22, 12, 6]; // 掉落池前 5 级权重
 
 var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
@@ -160,6 +165,7 @@ nextCanvas.width = 88 * DPR; nextCanvas.height = 88 * DPR;
 var balls = [], particles = [], floaters = [], rings = [], meteors = [], meteorT = 3;
 var nextId = 1;
 var score = 0, best = 0, maxLevel = 0, maxCombo = 0, combo = 0, lastMergeAt = -10;
+var started = false, drops = 0, merges = 0, sunMade = false;
 var curLevel = 0, nextLevel = 0, aimX = W / 2, dispAim = W / 2, canDrop = true, dropCooldown = 0;
 var playing = false, over = false, startAt = 0, elapsed = 0;
 var undoLeft = 1, bombLeft = 1, bombArmed = false, snapshot = null;
@@ -324,10 +330,11 @@ function tryMerges() {
         if (combo > maxCombo) maxCombo = combo;
         var mult = Math.min(3, 1 + (combo - 1) * 0.5);
         if (a.level >= 9) {
+          merges++;
           var pts = Math.round(SUN_BONUS * mult);
           score += pts;
           burst(mx, my, "#ffd166", 46);
-          addFloater(mx, my, "双日同辉 +" + pts, "#ffd166");
+          addFloater(mx, my, "合出太阳！双日同辉 +" + pts, "#ffd166");
           sfxMerge(9, combo);
           sfxMilestone();
           buzz([40, 50, 40]);
@@ -337,6 +344,14 @@ function tryMerges() {
           nb.pop = 1;
           balls.push(nb);
           if (nl > maxLevel) maxLevel = nl;
+          merges++;
+          if (nl === 9 && !sunMade) {
+            sunMade = true;
+            for (var si = balls.length - 1; si >= 0; si--) {
+              if (balls[si] !== nb && balls[si].level <= 1) { burst(balls[si].x, balls[si].y, LEVELS[balls[si].level].c2, 8); balls.splice(si, 1); }
+            }
+            addFloater(mx, my - nb.r - 40, "太阳诞生！小星尘蒸发", "#ffd23f");
+          }
           var p2 = Math.round(MERGE_SCORE[nl] * mult);
           score += p2;
           burst(mx, my, LEVELS[nl].c2, 14 + nl * 3);
@@ -429,7 +444,7 @@ function planetSprite(level) {
   hl.addColorStop(0, "rgba(255,255,255,.5)"); hl.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = hl;
   g.beginPath(); g.arc(cx, cy, rr, 0, 6.283); g.fill();
-  spriteCache[level] = { cv: cv, k: size / (L.r * 2) };
+  spriteCache[level] = { cv: cv, k: size / (L.r * 2 * SS) };
   return spriteCache[level];
 }
 function drawPlanet(g, level, x, y, r, rot, popScale, tNow, squash) {
@@ -490,6 +505,7 @@ function frame(ts) {
   emaDt = emaDt * 0.92 + Math.min(0.1, rawDt) * 0.08;
   physIter = emaDt > 0.026 ? 2 : 3;
   if (playing && !over) {
+    if (started && !document.hidden) {
     elapsed += dt;
     acc += dt;
     var h = emaDt > 0.026 ? 1 / 90 : 1 / 120;
@@ -497,6 +513,7 @@ function frame(ts) {
     if (dropCooldown > 0) { dropCooldown -= dt; if (dropCooldown <= 0) canDrop = true; }
     if (elapsed - lastMergeAt > 1.2) combo = 0;
     checkDanger(dt);
+    }
   }
   render(ts / 1000);
 }
@@ -800,7 +817,8 @@ function doDrop() {
   var r = LEVELS[curLevel].r;
   var b = makeBall(curLevel, clampAim(dispAim, r), SPAWN_Y, 0, 10);
   balls.push(b);
-  if (curLevel > maxLevel) maxLevel = curLevel;
+  started = true;
+  drops++;
   curLevel = nextLevel;
   nextLevel = pickDrop();
   canDrop = false; dropCooldown = 0.35;
@@ -810,6 +828,7 @@ function doDrop() {
 function newGame() {
   balls = []; particles = []; floaters = [];
   score = 0; maxLevel = 0; maxCombo = 0; combo = 0; lastMergeAt = -10;
+  started = false; drops = 0; merges = 0; sunMade = false;
   elapsed = 0; startAt = Date.now();
   undoLeft = 1; bombLeft = 1; bombArmed = false; snapshot = null;
   milestoneHit = {}; dangerBeepT = 0; goalIdx = 0;
@@ -828,7 +847,7 @@ function gameOver() {
   buzz(140);
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   var secs = Math.max(1, Math.floor(elapsed));
-  pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce };
+  pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce, drops: drops, merges: merges };
   document.getElementById("finalScore").textContent = String(score);
   document.getElementById("finalMeta").textContent = "最高合到「" + LEVELS[maxLevel].name + "」· 最高连击 ×" + maxCombo + " · 用时 " + secs + " 秒" + (score >= best && score > 0 ? " · 新纪录！" : "");
   var nick = "";
@@ -852,7 +871,7 @@ function submitGlobal() {
   var sb = document.getElementById("submitBtn");
   sb.disabled = true; sb.textContent = "提交中…";
   setGlobalStatus("正在提交到全球榜…");
-  var payload = { name: name, score: pendingGlobal.score, combo: pendingGlobal.combo, time: pendingGlobal.time, diff: "merge", nonce: pendingGlobal.nonce };
+  var payload = { name: name, score: pendingGlobal.score, combo: pendingGlobal.combo, time: pendingGlobal.time, diff: "merge", nonce: pendingGlobal.nonce, drops: pendingGlobal.drops, merges: pendingGlobal.merges };
   var doSubmit = function (retried) {
     lbFetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
       .then(function (res) {
@@ -1068,7 +1087,7 @@ window.__mergeTest = {
     var lv = (typeof level === "number") ? level : curLevel;
     var b = makeBall(lv, clampAim(x, LEVELS[lv].r), SPAWN_Y, 0, 30);
     balls.push(b);
-    if (lv > maxLevel) maxLevel = lv;
+    started = true; drops++;
     return b.id;
   },
   state: function () {
