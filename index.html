@@ -122,6 +122,7 @@
 </div>
 <div class="controls">
   <button id="restartBtn" type="button">重新开始</button>
+  <button id="dailyBtn" type="button">每日挑战·3分钟</button>
   <button id="undoBtn" type="button">撤销 ×1</button>
   <button id="bombBtn" type="button" data-ad-slot="bomb">炸弹 ×1<span class="ad-badge">限免</span></button>
   <button id="boardBtn" type="button">全球榜</button>
@@ -130,7 +131,7 @@
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r6</div></footer>
+<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r8</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -157,8 +158,12 @@
 
 <div class="overlay" id="boardOverlay" hidden>
   <div class="panel" role="dialog" aria-label="全球排行榜">
-    <h2>全球榜</h2>
-    <div class="meta">全世界玩家的前 20 名</div>
+    <h2 id="boardTitle">全球榜</h2>
+    <div class="row" style="margin:6px 0;">
+      <button id="tabTotalBtn" type="button" class="primary">总榜</button>
+      <button id="tabDailyBtn" type="button">今日榜</button>
+    </div>
+    <div class="meta" id="boardMeta">全世界玩家的前 20 名</div>
     <div class="lb-list" id="globalList"></div>
     <div class="row">
       <button id="retryBoardBtn" type="button" hidden>重试</button>
@@ -172,7 +177,7 @@
 /* ================= 星尘合成 ================= */
 var W = 420, H = 660;
 var FLOOR_Y = H - 14, WALL = 10;
-var DANGER_Y = 128, SPAWN_Y = 84;
+var DANGER_Y = 152, SPAWN_Y = 84;
 var GRAV = 1900, REST = 0.2;
 
 var LEVELS = [
@@ -188,8 +193,8 @@ var LEVELS = [
   { name: "太阳", r: 102, c1: "#fff6c8", c2: "#ffb02e", c3: "#e05e00" }
 ];
 var MERGE_SCORE = [0, 10, 30, 60, 100, 150, 210, 280, 360, 450]; // 合成到该等级的得分
-var SUN_BONUS = 2500;
-var DROP_WEIGHTS = [30, 30, 22, 12, 6]; // 掉落池前 5 级权重
+var SUN_BONUS = 3000;
+var DROP_WEIGHTS = [26, 28, 24, 14, 8]; // 掉落池前 5 级权重
 
 var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
@@ -202,7 +207,7 @@ nextCanvas.width = 88 * DPR; nextCanvas.height = 88 * DPR;
 var balls = [], particles = [], floaters = [], rings = [], meteors = [], meteorT = 3;
 var nextId = 1;
 var score = 0, best = 0, maxLevel = 0, maxCombo = 0, combo = 0, lastMergeAt = -10;
-var started = false, drops = 0, merges = 0, sunMade = false, chainCount = 0;
+var started = false, drops = 0, merges = 0, sunMade = false, chainCount = 0, timeLimit = 0;
 var curLevel = 0, nextLevel = 0, aimX = W / 2, dispAim = W / 2, canDrop = true, dropCooldown = 0;
 var playing = false, over = false, startAt = 0, elapsed = 0;
 var undoLeft = 1, bombLeft = 1, bombArmed = false, snapshot = null;
@@ -213,7 +218,7 @@ var GOALS = [
   { id: "combo5", text: "打出连击 ×5", bonus: 150, test: function () { return maxCombo >= 5; } },
   { id: "jupiter", text: "合出木星", bonus: 400, test: function () { return maxLevel >= 8; } },
   { id: "score3000", text: "分数破 3000", bonus: 300, test: function () { return score >= 3000; } },
-  { id: "sun", text: "合出太阳", bonus: 800, test: function () { return maxLevel >= 9; } }
+  { id: "sun", text: "合出太阳", bonus: 1500, test: function () { return maxLevel >= 9; } }
 ];
 var goalIdx = 0;
 function checkGoals() {
@@ -229,7 +234,7 @@ function checkGoals() {
 function updateGoalUI() {
   var el = document.getElementById("goalTag");
   if (!el) return;
-  el.textContent = goalIdx < GOALS.length ? ("本局目标：" + GOALS[goalIdx].text + "（+" + GOALS[goalIdx].bonus + "）") : "本局目标全部达成！";
+  el.textContent = (goalIdx < GOALS.length ? ("本局目标：" + GOALS[goalIdx].text + "（+" + GOALS[goalIdx].bonus + "）") : "本局目标全部达成！") + (timeLimit > 0 ? (" · 每日挑战剩余 " + Math.max(0, Math.ceil(timeLimit - elapsed)) + " 秒") : "");
 }
 var pointerDown = false, dangerGlow = 0, bombHover = null;
 var stars = [];
@@ -244,7 +249,7 @@ function pickDrop() {
   // 怜悯机制：堆得越高，小球权重越大，避免死局憋屈
   var top = H;
   for (var bi = 0; bi < balls.length; bi++) { var ty = balls[bi].y - balls[bi].r; if (ty < top) top = ty; }
-  var weights = (top < DANGER_Y + 110) ? [52, 32, 11, 4, 1] : (score > 2500 ? [30, 30, 22, 12, 6] : DROP_WEIGHTS);
+  var weights = (top < DANGER_Y + 110) ? [52, 32, 11, 4, 1] : (score > 2500 ? [22, 26, 26, 16, 10] : DROP_WEIGHTS);
   var tot = 0, i;
   for (i = 0; i < weights.length; i++) tot += weights[i];
   var v = Math.random() * tot;
@@ -551,6 +556,12 @@ function frame(ts) {
   if (playing && !over) {
     if (started && !document.hidden) {
     elapsed += dt;
+    if (timeLimit > 0) {
+      var left = Math.max(0, Math.ceil(timeLimit - elapsed));
+      var gt = document.getElementById("goalTag");
+      if (gt && gt._tl !== left) { gt._tl = left; updateGoalUI(); }
+      if (elapsed >= timeLimit) { gameOver(); }
+    }
     acc += dt;
     var h = emaDt > 0.026 ? 1 / 90 : 1 / 120;
     while (acc >= h) { stepPhysics(h); tryMerges(); acc -= h; }
@@ -791,11 +802,17 @@ var LB_API = "https://leaderboard.guofanchen.cv";
 var runNonce = null, pendingGlobal = null, globalSubmitting = false;
 var wakeLock = null;
 
-function lbFetch(path, opts) {
+function todayStr() {
+  var d = new Date(Date.now() + 8 * 3600 * 1000);
+  var m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  return "" + d.getUTCFullYear() + (m < 10 ? "0" : "") + m + (day < 10 ? "0" : "") + day;
+}
+function lbFetch(path, opts, retries) {
   opts = opts || {};
+  retries = (retries == null) ? 1 : retries;
   var ctl = ("AbortController" in window) ? new AbortController() : null;
   var timer = null;
-  if (ctl) { opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, 12000); }
+  if (ctl) { opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, 20000); }
   return fetch(LB_API + path, opts).then(function (r) {
     if (timer) clearTimeout(timer);
     if (!r.ok) {
@@ -806,18 +823,23 @@ function lbFetch(path, opts) {
       });
     }
     return r.json();
-  }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }, function (err) {
+    if (timer) clearTimeout(timer);
+    if (retries > 0) return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return lbFetch(path, opts, retries - 1); });
+    throw err;
+  });
 }
 function requestNonce() {
   runNonce = null;
   var attempt = function (n) {
-    lbFetch("/nonce", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ diff: "merge" }) })
+    lbFetch("/nonce", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ diff: "merge", daily: todayStr() }) }, 0)
       .then(function (res) {
         if (res && res.nonce) runNonce = String(res.nonce);
         else if (n < 2) setTimeout(function () { attempt(n + 1); }, 1500);
+        else addFloater(W / 2, 300, "没连上排行榜服务器，本局成绩只能留在本地", "#ff9d9d");
       })
       .catch(function (err) {
-        if (n >= 2) { runNonce = null; return; }
+        if (n >= 2) { runNonce = null; addFloater(W / 2, 300, "没连上排行榜服务器，本局成绩只能留在本地", "#ff9d9d"); return; }
         var wait = 1500;
         if (err && err.status === 429) wait = Math.min(8000, Math.max(1500, (parseInt(err.retryAfter, 10) || 3) * 1000));
         setTimeout(function () { attempt(n + 1); }, wait);
@@ -876,6 +898,7 @@ function doDrop() {
   updatePropUI();
 }
 function newGame() {
+  timeLimit = 0;
   balls = []; particles = []; floaters = [];
   score = 0; maxLevel = 0; maxCombo = 0; combo = 0; lastMergeAt = -10;
   started = false; drops = 0; merges = 0; sunMade = false; chainCount = 0;
@@ -898,7 +921,7 @@ function gameOver() {
   buzz(140);
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   var secs = Math.max(1, Math.floor(elapsed));
-  pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce, drops: drops, merges: merges };
+  pendingGlobal = { score: score, combo: maxCombo, time: secs, diff: "merge", nonce: runNonce, drops: drops, merges: merges, daily: todayStr() };
   document.getElementById("finalScore").textContent = String(score);
   document.getElementById("finalMeta").textContent = "最高合到「" + LEVELS[maxLevel].name + "」· 最高连击 ×" + maxCombo + " · 用时 " + secs + " 秒" + (score >= best && score > 0 ? " · 新纪录！" : "");
   var nick = "";
@@ -922,7 +945,7 @@ function submitGlobal() {
   var sb = document.getElementById("submitBtn");
   sb.disabled = true; sb.textContent = "提交中…";
   setGlobalStatus("正在提交到全球榜…");
-  var payload = { name: name, score: pendingGlobal.score, combo: pendingGlobal.combo, time: pendingGlobal.time, diff: "merge", nonce: pendingGlobal.nonce, drops: pendingGlobal.drops, merges: pendingGlobal.merges };
+  var payload = { name: name, score: pendingGlobal.score, combo: pendingGlobal.combo, time: pendingGlobal.time, diff: "merge", nonce: pendingGlobal.nonce, drops: pendingGlobal.drops, merges: pendingGlobal.merges, daily: pendingGlobal.daily };
   var doSubmit = function (retried) {
     lbFetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
       .then(function (res) {
@@ -930,6 +953,7 @@ function submitGlobal() {
         sb.disabled = false; sb.textContent = "再提交一次";
         if (res && res.ok) {
           var rankMsg = typeof res.rank === "number" ? ("提交成功！你现在是全球第 " + res.rank + " 名") : "提交成功！";
+          if (typeof res.dailyRank === "number") rankMsg += "，今日第 " + res.dailyRank + " 名";
           setGlobalStatus(rankMsg);
           lbFetch("/top?diff=merge", { method: "GET" }).then(function (data) {
             var rows = (Array.isArray(data) ? data : (data && data.top) || []);
@@ -950,7 +974,7 @@ function submitGlobal() {
         globalSubmitting = false;
         sb.disabled = false; sb.textContent = "提交到全球榜";
         if (err && err.status === 429) setGlobalStatus(Number(err.retryAfter) > 3600 ? "今天提交次数已达上限，明天再来挑战" : "提交太频繁，请等一分钟再试");
-        else if (err && err.code === "nonce_expired") setGlobalStatus("本局校验已过期，成绩未提交");
+        else if (err && (err.code === "nonce_expired" || err.code === "nonce_consumed" || err.code === "nonce_missing")) setGlobalStatus("本局校验已失效，刷新页面再打一局");
         else if (err && /^HTTP 4/.test(String(err.message || ""))) setGlobalStatus("成绩未通过校验");
         else setGlobalStatus("提交失败，网络可能不通，点按钮重试");
       });
@@ -962,10 +986,11 @@ function loadBoard() {
   var retry = document.getElementById("retryBoardBtn");
   retry.hidden = true;
   listEl.innerHTML = '<div class="lb-empty">加载中…</div>';
-  lbFetch("/top?diff=merge", { method: "GET" }).then(function (data) {
+  var path = boardTab === "daily" ? ("/top?daily=" + todayStr()) : "/top?diff=merge";
+  lbFetch(path, { method: "GET" }).then(function (data) {
     var rows = (Array.isArray(data) ? data : (data && data.top) || []).slice(0, 20);
     listEl.innerHTML = "";
-    if (!rows.length) { listEl.innerHTML = '<div class="lb-empty">全球榜还空着，来抢第一个名次</div>'; return; }
+    if (!rows.length) { listEl.innerHTML = '<div class="lb-empty">' + (boardTab === "daily" ? "今日榜还空着，来抢今天的第一个名次" : "全球榜还空着，来抢第一个名次") + '</div>'; return; }
     for (var i = 0; i < rows.length; i++) {
       var it = rows[i] || {};
       var row = document.createElement("div"); row.className = "lb-row";
@@ -1085,6 +1110,11 @@ function useBomb(p) {
 
 /* ---------- 按钮 ---------- */
 document.getElementById("restartBtn").addEventListener("click", function () { ensureAudio(); newGame(); });
+document.getElementById("dailyBtn").addEventListener("click", function () {
+  ensureAudio(); newGame(); timeLimit = 180;
+  addFloater(W / 2, 300, "每日挑战开始：3 分钟内冲最高分，成绩进今日榜", "#ffd9ae");
+  updateGoalUI();
+});
 document.getElementById("againBtn").addEventListener("click", function () { ensureAudio(); newGame(); });
 document.getElementById("undoBtn").addEventListener("click", function () {
   if (undoLeft <= 0 || !snapshot || over) return;
@@ -1116,6 +1146,17 @@ document.getElementById("boardBtn").addEventListener("click", function () {
   loadBoard();
 });
 document.getElementById("closeBoardBtn").addEventListener("click", function () { document.getElementById("boardOverlay").hidden = true; });
+var boardTab = "total";
+function setBoardTab(t) {
+  boardTab = t;
+  document.getElementById("tabTotalBtn").className = t === "total" ? "primary" : "";
+  document.getElementById("tabDailyBtn").className = t === "daily" ? "primary" : "";
+  document.getElementById("boardTitle").textContent = t === "daily" ? "今日榜" : "全球榜";
+  document.getElementById("boardMeta").textContent = t === "daily" ? "今天（UTC+8）的前 20 名，午夜清零" : "全世界玩家的前 20 名";
+  loadBoard();
+}
+document.getElementById("tabTotalBtn").addEventListener("click", function () { setBoardTab("total"); });
+document.getElementById("tabDailyBtn").addEventListener("click", function () { setBoardTab("daily"); });
 document.getElementById("retryBoardBtn").addEventListener("click", loadBoard);
 document.getElementById("submitBtn").addEventListener("click", submitGlobal);
 document.getElementById("cardBtn").addEventListener("click", makeCard);
