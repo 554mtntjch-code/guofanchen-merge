@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>余烬之塔 — Roguelike 卡牌构筑</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#171019;--panel:#241626;--panel2:#2f1c33;--ink:#f3e9d2;--dim:#b9a48c;--gold:#f2b544;--red:#e05252;--teal:#4fd1c5;--violet:#9b7ede;--green:#7fc96b}
+html,body{height:100%}
+body{background:radial-gradient(1200px 700px at 50% -10%,#4a2340 0%,var(--bg) 62%),linear-gradient(180deg,#1d1024,#120a16);color:var(--ink);font-family:Georgia,'PingFang SC','Microsoft YaHei','Noto Sans SC',serif;overflow:hidden}
+#embers{position:fixed;inset:0;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1}
+#stage.shake{animation:shake .35s}@keyframes shake{20%{transform:translate(-6px,2px)}45%{transform:translate(5px,-2px)}70%{transform:translate(-3px,1px)}}
+#flash{position:fixed;inset:0;background:radial-gradient(circle,#ffb34755,transparent 65%);opacity:0;pointer-events:none;z-index:9;transition:opacity .12s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border:1px solid #6b4a73;background:#241626cc;border-radius:16px;padding:5px 14px;font-size:14px;color:var(--dim)}
+.chip b{color:var(--gold)}
+.potion{width:38px;height:38px;border-radius:50%;border:2px solid #8a6a3b;background:radial-gradient(circle at 35% 30%,#5a3a6e,#241626);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.potion:hover{transform:scale(1.12);box-shadow:0 0 14px #f2b54488}
+#potions{display:flex;gap:6px;margin-left:10px}
+#app{height:100%;display:flex;flex-direction:column;max-width:1280px;margin:0 auto;padding:10px 14px}
+header{display:flex;align-items:center;gap:16px;padding:6px 4px;border-bottom:1px solid #4a2f4d;flex-wrap:wrap}
+header .title{font-size:22px;letter-spacing:2px;color:var(--gold);font-variant:small-caps}
+.stat{font-size:15px;color:var(--dim)} .stat b{color:var(--ink);font-size:17px}
+.stat .hp{color:#ff8a8a}.stat .gold{color:var(--gold)}
+#relics{margin-left:auto;display:flex;gap:6px}
+.relic{width:34px;height:34px;border:1px solid #6b4a73;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:help}
+#stage{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;overflow-y:auto}
+.hidden{display:none!important}
+h1.big{font-size:64px;background:linear-gradient(180deg,#ffe1a3,#f2b544 55%,#c96a1f);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:6px;color:var(--gold);text-shadow:0 0 34px #f2b54455;font-variant:small-caps;text-align:center}
+.sub{color:var(--dim);font-size:17px;text-align:center;max-width:640px;line-height:1.5}
+.btn{background:linear-gradient(180deg,#8a4b2a,#6e3a20);color:#ffe9c4;border:1px solid #c98a4b;border-radius:10px;padding:12px 30px;font-size:18px;font-family:inherit;cursor:pointer;letter-spacing:1px}
+.btn:hover{filter:brightness(1.15)} .btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--panel2);border-color:#6b4a73;color:var(--ink)}
+/* map */
+#mapwrap{width:min(760px,96vw)}
+.maprow{display:flex;justify-content:center;gap:14px;margin:7px 0;position:relative}
+.node{width:58px;height:58px;border-radius:50%;border:2px solid #6b4a73;background:radial-gradient(circle at 35% 30%,#4a2c52,#241626);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;color:var(--dim);position:relative;z-index:1}
+.node small{font-size:9px;letter-spacing:1px;text-transform:uppercase}
+#mapwrap{position:relative}#mapwrap::before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #6b4a7355}
+.node.avail{border-color:var(--gold);color:var(--ink);cursor:pointer;box-shadow:0 0 16px #f2b54466;animation:pulse 1.6s infinite}
+.node.avail:hover{transform:scale(1.1)}
+.node.done{opacity:.38}.node.boss{width:74px;height:74px;font-size:32px;border-color:var(--red)}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px #f2b54444}50%{box-shadow:0 0 22px #f2b54499}}
+.floorlbl{color:var(--dim);font-size:12px;letter-spacing:2px;text-align:center}
+/* combat */
+#combat{justify-content:flex-start;padding-top:8px}
+#enemies{display:flex;gap:26px;justify-content:center;align-items:flex-end;min-height:230px;width:100%}
+.enemy{text-align:center;width:190px;position:relative;transition:transform .15s}
+.enemy .sprite{font-size:104px;line-height:1.15;filter:drop-shadow(0 14px 14px #000a);display:block;animation:bob 2.6s ease-in-out infinite}
+.enemy:nth-child(2) .sprite{animation-delay:.7s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.enemy::after{content:'';display:block;width:130px;height:20px;margin:2px auto 0;border-radius:50%;background:radial-gradient(ellipse,#000c,transparent 70%)}
+.enemy .halo{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#f2b54426,transparent 68%);pointer-events:none}
+.enemy.boss .halo{width:210px;height:210px;background:radial-gradient(circle,#e0525233,transparent 68%)}
+.enemy.elite .sprite{font-size:122px}.enemy.boss .sprite{font-size:142px}
+.enemy .ename{font-size:18px;letter-spacing:1px;margin-top:2px}
+.enemy .intent{display:inline-block;background:#3d1420;border:1px solid #a33;border-radius:14px;padding:3px 12px;font-size:15px;color:#ffb3b3;margin-bottom:4px}
+.enemy .intent.buff{background:#14301c;border-color:#3a7;color:#b3ffcf}
+.enemy .intent.debuff{background:#2a1440;border-color:#86c;color:#d3b3ff}
+.hpbar{height:16px;background:#3a1020;border:1px solid #7a3049;border-radius:8px;overflow:hidden;position:relative;margin-top:5px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#c73e4e,#e05252);transition:width .35s}
+.hpbar span{position:absolute;inset:0;font-size:12px;line-height:16px;color:#fff;text-shadow:0 1px 2px #000}
+.badges{display:flex;gap:5px;justify-content:center;margin-top:5px;min-height:24px;flex-wrap:wrap}
+.badge{background:var(--panel2);border:1px solid #6b4a73;border-radius:10px;padding:1px 8px;font-size:13px}
+.badge.blk{border-color:#5b8dd9;color:#bcd7ff}.badge.psn{border-color:#5a9e4b;color:#c4f0b3}
+.badge.vul{border-color:#c73e4e;color:#ffb3b3}.badge.str{border-color:var(--gold);color:#ffe1a3}
+.enemy.targetable{cursor:pointer}.enemy.targetable .sprite{filter:drop-shadow(0 0 18px #f2b544)}
+.enemy.hit{animation:hit .3s}@keyframes hit{30%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+#playerrow{display:flex;align-items:center;gap:18px;width:100%;max-width:980px;margin-top:2px}
+#hero{font-size:64px;filter:drop-shadow(0 10px 10px #000a)}
+#energy{animation:epulse 2s infinite;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe1a3,#d98a1f 70%);color:#4a2a00;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 0 22px #f2b54455;flex:none}
+#energy b{font-size:27px;line-height:1}#energy small{font-size:10px;letter-spacing:1px}
+#log{flex:1;color:var(--dim);font-size:14px;line-height:1.45;min-height:42px}
+#hand{display:flex;gap:10px;justify-content:center;align-items:flex-end;width:100%;padding:6px 0 2px;min-height:196px}
+.card{width:138px;height:198px;border-radius:12px;border:2px solid #8a6a3b;background:linear-gradient(180deg,#3b2745,#241626 55%);padding:8px;cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;flex:none;display:flex;flex-direction:column}
+.card{box-shadow:0 10px 22px #0009,inset 0 1px 0 #ffffff22}
+.card:hover{transform:translateY(-16px) scale(1.05)!important;z-index:3}
+#hand>div{transition:transform .15s}
+.card .cart{background:radial-gradient(circle at 50% 35%,#ffffff26,#00000033);border:1px solid #ffffff14;padding:6px 0}
+.card.atk .cart{background:radial-gradient(circle at 50% 35%,#e0525240,#00000033)}
+.card.skl .cart{background:radial-gradient(circle at 50% 35%,#4a9ec740,#00000033)}
+.card.pwr .cart{background:radial-gradient(circle at 50% 35%,#9b7ede45,#00000033)}
+.card.upgraded{border-color:var(--gold);box-shadow:0 0 18px #f2b54455,inset 0 0 18px #f2b54426}
+.card.upgraded .cname{color:#ffe1a3}
+.card.rar-rare{box-shadow:0 0 20px #f2b54466,inset 0 0 22px #f2b54440}
+.card.sel{transform:translateY(-22px);box-shadow:0 0 0 2px var(--gold),0 14px 26px #000a}
+.card.unaffordable{opacity:.5;cursor:default}.card.unaffordable:hover{transform:none}
+.card .cost{position:absolute;top:-9px;left:-9px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe1a3,#d98a1f);color:#4a2a00;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid #8a5a1f;z-index:2}
+.card .cname{font-size:15.5px;text-align:center;color:var(--gold);min-height:38px;display:flex;align-items:center;justify-content:center;line-height:1.15}
+.card .cart{font-size:44px;text-align:center;line-height:1.25;background:#ffffff10;border-radius:8px;margin:2px 0 6px}
+.card .ctype{text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+.card .ctext{font-size:13px;text-align:center;line-height:1.35;margin-top:4px}
+.card.atk{border-color:#a34a4a}.card.skl{border-color:#4a7aa3}.card.pwr{border-color:#8a5fc0}
+.card.rar-rare{box-shadow:inset 0 0 22px #f2b54433}
+.pile{position:absolute;bottom:14px;text-align:center;color:var(--dim);font-size:13px}
+.pile b{display:block;font-size:24px;color:var(--ink)}
+#drawpile{left:16px}#discardpile{right:16px}
+#endturn{position:absolute;right:16px;bottom:96px}
+/* reward / panels */
+.panel{background:var(--panel);border:1px solid #6b4a73;border-radius:16px;padding:26px 30px;text-align:center;max-width:820px;box-shadow:0 20px 50px #000a}
+.panel h2{color:var(--gold);letter-spacing:2px;font-variant:small-caps;margin-bottom:10px;font-size:30px}
+.choices{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.choices .card{cursor:pointer}
+.shopitem{display:flex;flex-direction:column;align-items:center;gap:6px}
+.price{color:var(--gold);font-size:16px}
+.float{position:absolute;font-size:32px;z-index:6;font-weight:bold;color:#ffd76b;text-shadow:0 2px 4px #000;pointer-events:none;animation:rise 1s forwards;z-index:5}
+@keyframes rise{to{transform:translateY(-64px) scale(1.15);opacity:0}}
+@keyframes epulse{0%,100%{box-shadow:0 0 16px #f2b54444}50%{box-shadow:0 0 30px #f2b54499}}
+@media(max-width:760px){.card{width:74px;height:138px;padding:5px}.card .cart{font-size:24px}.card .ctext{font-size:10px}.card .cname{font-size:11.5px;min-height:28px}.card .cost{width:26px;height:26px;font-size:14px}#hand{gap:4px}
+.enemy{width:128px}.enemy .sprite{font-size:72px}.enemy.boss .sprite{font-size:96px}h1.big{font-size:38px}
+#hero{font-size:44px}.pile{display:none}#endturn{bottom:auto;top:8px}}
+</style>
+</head>
+<body>
+<canvas id="embers"></canvas><div id="flash"></div>
+<div id="app">
+<header>
+  <div class="title">✦ 余烬之塔</div>
+  <div class="stat">♥ <b class="hp" id="h-hp">–</b></div>
+  <div class="stat">◉ <b class="gold" id="h-gold">–</b></div>
+  <div class="stat">牌组 <b id="h-deck">–</b></div>
+  <div class="stat" id="h-floor"></div>
+  <div id="potions"></div><div id="relics"></div>
+</header>
+<div id="stage"></div>
+</div>
+<script>
+'use strict';
+/* ============ seeded RNG ============ */
+const qs=new URLSearchParams(location.search);
+let seed=parseInt(qs.get('seed')||'0',10)||((Math.random()*1e9)|0);
+function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ============ content ============ */
+const CARDS={
+ strike:{n:'打击',c:1,t:'atk',art:'⚔',txt:'造成 6 点伤害。',dmg:6},
+ defend:{n:'防御',c:1,t:'skl',art:'🛡',txt:'获得 5 点格挡。',blk:5},
+ bash:{n:'余烬重击',c:2,t:'atk',art:'🔨',txt:'造成 8 点伤害。施加 2 层易伤。',dmg:8,vul:2},
+ cleave:{n:'横扫',c:1,t:'atk',art:'🪓',txt:'对所有敌人造成 5 点伤害。',dmg:5,all:1},
+ twin:{n:'双生獠牙',c:1,t:'atk',art:'🗡',txt:'造成 4 点伤害两次。',dmg:4,hits:2},
+ heavy:{n:'重锤',c:2,t:'atk',art:'💥',txt:'造成 14 点伤害。',dmg:14},
+ venom:{n:'毒镖',c:1,t:'atk',art:'🐍',txt:'造成 3 点伤害。施加 4 层中毒。',dmg:3,psn:4},
+ siphon:{n:'灵魂虹吸',c:2,t:'atk',art:'🩸',txt:'造成 9 点伤害。恢复 4 点生命。',dmg:9,heal:4},
+ whirl:{n:'旋风斩',c:2,t:'atk',art:'🌪',txt:'对所有敌人造成 7 点伤害。',dmg:7,all:1},
+ execute:{n:'处决',c:2,t:'atk',art:'☠',txt:'造成 10 点伤害。目标易伤时额外 +10。',dmg:10,exec:1,rar:'rare'},
+ wall:{n:'铁壁',c:2,t:'skl',art:'🧱',txt:'获得 12 点格挡。',blk:12},
+ shrug:{n:'耸肩卸力',c:1,t:'skl',art:'💪',txt:'获得 8 点格挡。抽 1 张牌。',blk:8,draw:1},
+ surge:{n:'肾上腺素',c:0,t:'skl',art:'⚡',txt:'获得 1 点能量。抽 1 张牌。',energy:1,draw:1},
+ focus:{n:'战斗专注',c:1,t:'skl',art:'👁',txt:'抽 3 张牌。',draw:3},
+ weaken:{n:'枯萎诅咒',c:1,t:'skl',art:'🌑',txt:'施加 2 层虚弱和 2 层易伤。',weak:2,vul:2,needsTarget:1},
+ fortify:{n:'筑垒',c:1,t:'skl',art:'🏰',txt:'获得 6 点格挡。获得 1 点力量。',blk:6,str:1},
+ gamble:{n:'灌铅骰子',c:0,t:'skl',art:'🎲',txt:'抽 2 张牌。失去 2 点生命。',draw:2,selfdmg:2},
+ mend:{n:'战地包扎',c:1,t:'skl',art:'✚',txt:'恢复 7 点生命。消耗。',heal:7,exhaust:1},
+ rage:{n:'余烬之怒',c:1,t:'pwr',art:'🔥',txt:'获得 2 点力量。',str:2,rar:'rare'},
+ thorns:{n:'荆棘甲',c:1,t:'pwr',art:'🌵',txt:'获得 3 点荆棘。',thorns:3},
+ ritual:{n:'黑暗仪式',c:2,t:'pwr',art:'🕯',txt:'回合开始时，获得 1 点能量。',ritual:1,rar:'rare'},
+ venomcloud:{n:'毒云',c:2,t:'skl',art:'☁',txt:'对所有敌人施加 5 层中毒。',psn:5,all:1},
+ riposte:{n:'格挡反击',c:1,t:'atk',art:'🤺',txt:'造成等同于你格挡值的伤害。',riposte:1},
+ laststand:{n:'背水一战',c:2,t:'atk',art:'🏳',txt:'造成 6 点伤害。获得 10 点格挡。',dmg:6,blk:10},
+ inferno:{n:'炼狱',c:3,t:'atk',art:'🌋',txt:'对所有敌人造成 16 点伤害。',dmg:16,all:1,rar:'rare'},
+ bloodpact:{n:'鲜血契约',c:0,t:'skl',art:'🩸',txt:'失去 3 点生命。获得 2 点能量。抽 2 张牌。',selfdmg:3,energy:2,draw:2},
+ phoenix:{n:'凤凰羽毛',c:1,t:'skl',art:'🪶',txt:'恢复 10 点生命。抽 2 张牌。消耗。',heal:10,draw:2,exhaust:1,rar:'rare'},
+ mirror:{n:'镜面守护',c:1,t:'skl',art:'🪞',txt:'获得 7 点格挡和 3 点荆棘。',blk:7,thorns:3},
+};
+const POOL=['cleave','twin','heavy','venom','siphon','whirl','execute','wall','shrug','surge','focus','weaken','fortify','gamble','mend','rage','thorns','ritual','venomcloud','riposte','laststand','bash','inferno','bloodpact','phoenix','mirror'];
+const RELICS={
+ emberheart:{n:'余烬之心',art:'❤',txt:'每场战斗后恢复 6 点生命。'},
+ warbanner:{n:'战旗',art:'🚩',txt:'每场战斗开始时获得 1 点力量。'},
+ aegis:{n:'神盾护符',art:'🔷',txt:'每场战斗开始时获得 8 点格挡。'},
+ coinpurse:{n:'钱袋',art:'👛',txt:'金币收益 +25%。'},
+ whetstone:{n:'磨刀石',art:'🪨',txt:'每场战斗的第一次攻击额外造成 4 点伤害。'},
+ hourglass:{n:'沙漏',art:'⏳',txt:'第一回合多抽 1 张牌。'},
+ fang:{n:'吸血獠牙',art:'🦷',txt:'每有敌人死亡，恢复 2 点生命。'},
+ lantern:{n:'灵魂提灯',art:'🏮',txt:'能量上限 +1。'},
+};
+const ENEMIES={
+ cultist:{n:'灰烬信徒',art:'🧙',hp:[46,54],moves:[['buff',3],['atk',6],['atk',6],['atk',9]]},
+ slime:{n:'煤渣史莱姆',art:'🟠',hp:[34,42],moves:[['atk',7],['debuff',1],['atk',10]]},
+ bat:{n:'幽暗蝙蝠',art:'🦇',hp:[28,36],moves:[['atk',4,2],['atk',8],['atk',4,2]]},
+ golem:{n:'碎石魔像',art:'🗿',hp:[58,68],moves:[['atk',11],['buff',2],['atk',14]]},
+ spider:{n:'剧毒蜘蛛',art:'🕷',hp:[36,44],moves:[['debuff',1],['atk',7],['atk',7]]},
+ knight:{n:'空洞骑士',art:'♞',hp:[62,72],moves:[['atk',9],['atk',13],['buff',2]]},
+ imp:{n:'火花小鬼',art:'👺',hp:[30,38],moves:[['atk',6],['atk',6],['buff',3]]},
+ wraith:{n:'雾中怨灵',art:'👻',hp:[42,50],moves:[['debuff',1],['atk',10],['atk',7]]},
+};
+const ELITES={
+ brute:{n:'食人魔蛮兽',art:'👹',hp:[96,110],moves:[['atk',16],['atk',10,2],['buff',3],['atk',20]]},
+ witch:{n:'诅咒女巫',art:'🧹',hp:[84,96],moves:[['debuff',2],['atk',12],['atk',8,2],['buff',2]]},
+};
+const BOSS={n:'余烬暴君',art:'🐲',hp:[175,175],moves:[['atk',14],['debuff',2],['atk',9,2],['buff',3],['atk',22]]};
+/* ============ run state ============ */
+let G=null;
+function newRun(){
+  const floors=[];
+  const kinds=[['battle'],['battle','battle'],['battle','event','battle'],['elite','battle','rest'],['battle','shop','battle'],['elite','event','battle'],['rest','battle'],['boss']];
+  kinds.forEach((row,f)=>{floors.push(row.map(k=>({kind:k,done:false})))});
+  G={hp:72,maxhp:72,gold:60,deck:['strike','strike','strike','strike','strike','defend','defend','defend','defend','bash'],
+     relics:[],potions:['fire'],floors,floor:-1,node:-1,combat:null,kills:0,turns:0,asc:0};
+}
+const POTIONS={
+ fire:{n:'火焰药水',art:'🧪',txt:'对所有敌人造成 14 点伤害。'},
+ block:{n:'石肤药水',art:'🍶',txt:'获得 14 点格挡。'},
+ energy:{n:'迅捷药水',art:'⚗',txt:'获得 2 点能量，抽 1 张牌。'},
+ heal:{n:'余烬补剂',art:'🍵',txt:'恢复 16 点生命。'},
+};
+/* upgraded cards are stored as "id+" and hit harder */
+function cardDef(id){
+  const up=id.endsWith('+'),c={...CARDS[up?id.slice(0,-1):id]};
+  if(up){c.up=true;if(c.dmg)c.dmg+=3;if(c.blk)c.blk+=3;if(c.heal)c.heal+=4;if(c.psn)c.psn+=2;if(c.vul)c.vul+=1;if(c.str)c.str+=1}
+  return c;
+}
+function cardText(c){
+  if(!c.up)return c.txt;
+  return c.txt.replace(/\d+/g,(m,off,str)=>{const after=str.slice(off,off+14),before=str.slice(Math.max(0,off-14),off);
+    if(/伤害/.test(after))return +m+3;
+    if(/格挡/.test(after))return +m+3;
+    if(/恢复/.test(before))return +m+4;
+    if(/中毒/.test(after))return +m+2;
+    if(/易伤/.test(after))return +m+1;
+    if(/力量/.test(after))return +m+1;
+    return m});
+}
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+function header(){
+  $('h-hp').textContent=G.hp+' / '+G.maxhp;
+  $('h-gold').textContent=G.gold;
+  $('h-deck').textContent=G.deck.length;
+  $('h-floor').innerHTML=G.floor>=0?('第 <b>'+(G.floor+1)+' / 8</b> 层'):'';
+  $('potions').innerHTML=G.potions.map((p,i)=>'<div class="potion" data-potion="'+i+'" title="'+POTIONS[p].n+': '+POTIONS[p].txt+(G.combat?'（点击使用）':'')+'">'+POTIONS[p].art+'</div>').join('');
+  stage.parentElement.querySelectorAll('[data-potion]').forEach(el=>el.onclick=()=>usePotion(+el.dataset.potion));
+  $('relics').innerHTML=G.relics.map(r=>'<div class="relic" title="'+RELICS[r].n+': '+RELICS[r].txt+'">'+RELICS[r].art+'</div>').join('');
+}
+function hasRelic(r){return G.relics.includes(r)}
+function gainGold(n){if(hasRelic('coinpurse'))n=Math.round(n*1.25);G.gold+=n;return n}
+function heal(n){G.hp=Math.min(G.maxhp,G.hp+n)}
+/* ============ screens ============ */
+function showTitle(){
+  header();
+  stage.innerHTML='<div class="screen"><div style="font-size:84px;filter:drop-shadow(0 0 26px #f2b54488)">🗼</div><h1 class="big">余烬之塔</h1>'+
+  '<p class="sub">攀登燃烧之塔的八层。一张张构筑你的牌组，读懂每个敌人的意图，'+
+  '在塔顶斩杀余烬暴君——或者化作灰烬。</p>'+
+  '<div class="chips"><span class="chip"><b>28</b> 张卡牌</span><span class="chip"><b>11</b> 种敌人</span><span class="chip"><b>8</b> 件遗物</span><span class="chip">药水 · 升级 · 事件</span></div>'+
+  '<div class="choices"><button class="btn" id="start">开始攀登</button>'+
+  '<button class="btn ghost" id="start-asc">进阶难度 ☠</button></div>'+
+  '<p class="sub" style="font-size:14px">点一张牌，再点目标。数字键 1–9 出牌，空格结束回合。进阶难度：敌人更强，分数更高。</p></div>';
+  $('start').onclick=()=>{newRun();showMap()};
+  $('start-asc').onclick=()=>{newRun();G.asc=1;showMap()};
+}
+const NODEICON={battle:['⚔','战斗'],elite:['💀','精英'],rest:['🔥','营火'],shop:['🛒','商店'],event:['❓','事件'],boss:['🐲','首领']};
+function showMap(){
+  header();
+  let h='<div class="screen"><h2 style="color:var(--gold);letter-spacing:3px;font-variant:small-caps">选择你的道路</h2><div id="mapwrap">';
+  for(let f=7;f>=0;f--){
+    h+='<div class="floorlbl">第 '+(f+1)+' 层</div><div class="maprow">';
+    G.floors[f].forEach((nd,i)=>{
+      const avail=(f===G.floor+1);
+      h+='<div class="node '+(nd.kind==='boss'?'boss ':'')+(avail?'avail ':'')+(nd.done?'done':'')+'" data-f="'+f+'" data-i="'+i+'">'+NODEICON[nd.kind][0]+'<small>'+NODEICON[nd.kind][1]+'</small></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div></div>';
+  stage.innerHTML=h;
+  stage.querySelectorAll('.node.avail').forEach(el=>el.onclick=()=>enterNode(+el.dataset.f,+el.dataset.i));
+}
+function enterNode(f,i){
+  G.floor=f;G.node=i;G.floors[f][i].done=true;
+  const k=G.floors[f][i].kind;
+  if(k==='battle')startCombat(false,false);
+  else if(k==='elite')startCombat(true,false);
+  else if(k==='boss')startCombat(false,true);
+  else if(k==='rest')showRest();
+  else if(k==='shop')showShop();
+  else showEvent();
+}
+function panel(html){stage.innerHTML='<div class="screen"><div class="panel">'+html+'</div></div>'}
+function showRest(){
+  header();
+  panel('<div style="font-size:56px">🔥</div><h2>营火</h2><p class="sub">灰烬之中，片刻温暖。</p>'+
+  '<div class="choices"><button class="btn" id="r-heal">休息 — 恢复 '+Math.round(G.maxhp*.3)+' 点生命</button>'+
+  '<button class="btn ghost" id="r-forge">锻造 — 升级一张牌</button>'+
+  '<button class="btn ghost" id="r-max">训练 — 生命上限 +6</button></div>');
+  $('r-heal').onclick=()=>{heal(Math.round(G.maxhp*.3));afterNode()};
+  $('r-max').onclick=()=>{G.maxhp+=6;heal(6);afterNode()};
+  $('r-forge').onclick=showForge;
+}
+function showForge(){
+  header();
+  const idx=G.deck.map((id,i)=>i).filter(i=>!G.deck[i].endsWith('+'));
+  let h='<div style="font-size:48px">⚒</div><h2>锻造</h2><p class="sub">选择一张牌永久升级（伤害、格挡、治疗提升）。</p><div class="choices" style="max-height:52vh;overflow-y:auto">';
+  idx.forEach(i=>{h+='<div data-forge="'+i+'">'+cardHTML(G.deck[i])+'</div>'});
+  h+='</div><button class="btn ghost" id="forge-back">返回</button>';
+  panel(h);
+  stage.querySelectorAll('[data-forge]').forEach(el=>el.onclick=()=>{G.deck[+el.dataset.forge]+='+';afterNode()});
+  $('forge-back').onclick=showRest;
+}
+function showShop(){
+  header();
+  const cards=shuffle(POOL.slice()).slice(0,3).map(id=>({id,price:ri(45,85)}));
+  const rel=pick(Object.keys(RELICS).filter(r=>!G.relics.includes(r)));
+  let h='<h2>🛒 灰烬商人</h2><p class="sub">金币：<b style="color:var(--gold)">'+G.gold+'</b></p><div class="choices">';
+  cards.forEach((c,i)=>{h+='<div class="shopitem">'+cardHTML(c.id)+'<div class="price">◉ '+c.price+'</div><button class="btn ghost" data-buy="'+i+'">购买</button></div>'});
+  if(rel)h+='<div class="shopitem"><div class="card pwr" style="cursor:default"><div class="cname">'+RELICS[rel].n+'</div><div class="cart">'+RELICS[rel].art+'</div><div class="ctype">遗物</div><div class="ctext">'+RELICS[rel].txt+'</div></div><div class="price">◉ 140</div><button class="btn ghost" id="buy-relic">购买</button></div>';
+  const pot=pick(Object.keys(POTIONS));
+  h+='<div class="shopitem"><div class="card skl" style="cursor:default"><div class="cname">'+POTIONS[pot].n+'</div><div class="cart">'+POTIONS[pot].art+'</div><div class="ctype">药水</div><div class="ctext">'+POTIONS[pot].txt+'</div></div><div class="price">◉ 50</div><button class="btn ghost" id="buy-potion">购买</button></div>';
+  h+='</div><button class="btn" id="leave">离开</button>';
+  panel(h);
+  stage.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.buy];if(G.gold>=c.price){G.gold-=c.price;G.deck.push(c.id);b.disabled=true;b.textContent='已售';header()}});
+  const br=$('buy-relic');if(br)br.onclick=()=>{if(G.gold>=140){G.gold-=140;G.relics.push(rel);br.disabled=true;br.textContent='已售';header()}};
+  $('buy-potion').onclick=e=>{if(G.gold>=50&&G.potions.length<3){G.gold-=50;G.potions.push(pot);e.target.disabled=true;e.target.textContent='已售';header()}};
+  $('leave').onclick=afterNode;
+}
+function showEvent(){
+  header();
+  const ev=pick(['shrine','cache','gambler','smith','fountain','library']);
+  if(ev==='shrine'){
+    panel('<div style="font-size:56px">⛩</div><h2>余烬神龛</h2><p class="sub">献祭鲜血换取力量，或祈求怜悯。</p>'+
+    '<div class="choices"><button class="btn" id="e1">献祭 8 点生命 — 获得随机遗物</button><button class="btn ghost" id="e2">祈祷 — 恢复 12 点生命</button></div>');
+    $('e1').onclick=()=>{G.hp=Math.max(1,G.hp-8);const r=pick(Object.keys(RELICS).filter(x=>!G.relics.includes(x)));if(r)G.relics.push(r);afterNode()};
+    $('e2').onclick=()=>{heal(12);afterNode()};
+  }else if(ev==='cache'){
+    const g=gainGold(ri(40,80));
+    panel('<div style="font-size:56px">🧰</div><h2>被遗忘的宝箱</h2><p class="sub">你撬开一只熏黑的箱子，找到 <b style="color:var(--gold)">'+g+' 金币</b>。</p><button class="btn" id="e1">拿走</button>');
+    $('e1').onclick=afterNode;
+  }else if(ev==='smith'){
+    panel('<div style="font-size:56px">⚒</div><h2>灰烬铁匠</h2><p class="sub">「你的剑钝了，攀登者。我替你淬炼一张牌——免费，路上好用。」</p>'+
+    '<div class="choices"><button class="btn" id="e1">淬炼一张随机牌</button><button class="btn ghost" id="e2">婉拒</button></div>');
+    $('e1').onclick=()=>{const idx=G.deck.map((id,i)=>i).filter(i=>!G.deck[i].endsWith('+'));if(idx.length)G.deck[pick(idx)]+='+';afterNode()};
+    $('e2').onclick=afterNode;
+  }else if(ev==='fountain'){
+    panel('<div style="font-size:56px">⛲</div><h2>净化之泉</h2><p class="sub">火焰之塔中的清凉泉水。痛饮一番，或装瓶带走。</p>'+
+    '<div class="choices"><button class="btn" id="e1">痛饮 — 恢复 18 点生命</button><button class="btn ghost" id="e2">装瓶 — 获得余烬补剂</button></div>');
+    $('e1').onclick=()=>{heal(18);afterNode()};
+    $('e2').onclick=()=>{if(G.potions.length<3)G.potions.push('heal');afterNode()};
+  }else if(ev==='library'){
+    const choices=shuffle(POOL.slice()).slice(0,3);
+    let h='<div style="font-size:56px">📚</div><h2>燃烧的图书馆</h2><p class="sub">在书架倒塌前抢一本书：</p><div class="choices">';
+    choices.forEach((id,i)=>{h+='<div data-lib="'+i+'">'+cardHTML(id)+'</div>'});
+    h+='</div><button class="btn ghost" id="e2">离开</button>';
+    panel(h);
+    stage.querySelectorAll('[data-lib]').forEach(el=>el.onclick=()=>{G.deck.push(choices[+el.dataset.lib]);afterNode()});
+    $('e2').onclick=afterNode;
+  }else{
+    panel('<div style="font-size:56px">🎩</div><h2>灰烬赌徒</h2><p class="sub">「五十金币，朋友。命运硬币，翻倍或归零。」</p>'+
+    '<div class="choices"><button class="btn" id="e1">下注 50 金币</button><button class="btn ghost" id="e2">转身离开</button></div>');
+    $('e1').onclick=()=>{if(G.gold>=50){G.gold-=50;if(rnd()<.5)G.gold+=110}afterNode()};
+    $('e2').onclick=afterNode;
+  }
+}
+function afterNode(){header();if(G.floor>=7){showVictory()}else showMap()}
+function runScore(won){
+  return Math.max(0,(G.floor+1)*100+G.kills*25+G.hp*3+G.gold+G.deck.length*5+G.relics.length*40+(won?500:0)+(G.asc?300:0)-G.turns*2);
+}
+function grade(score){return score>=1600?'S':score>=1300?'A':score>=1000?'B':score>=700?'C':'D'}
+function showVictory(){
+  header();
+  const sc=runScore(true);
+  panel('<div style="font-size:72px">👑</div><h2>高塔归于寂静</h2><p class="sub">余烬暴君已成灰烬。你以 '+G.hp+' 点剩余生命登顶 8 层，'+
+  '牌组 '+G.deck.length+' 张、遗物 '+G.relics.length+' 件'+(G.asc?'（进阶难度）':'')+'。高塔冷却下来。你赢了。</p>'+
+  '<div class="chips"><span class="chip">分数 <b>'+sc+'</b></span><span class="chip">评级 <b>'+grade(sc)+'</b></span><span class="chip">斩杀敌人 <b>'+G.kills+'</b></span><span class="chip">回合数 <b>'+G.turns+'</b></span></div>'+
+  '<button class="btn" id="again">再次攀登</button>');
+  $('again').onclick=()=>{newRun();showMap()};
+}
+function showDefeat(){
+  header();
+  const sc=runScore(false);
+  panel('<div style="font-size:72px">💀</div><h2>你已成灰</h2><p class="sub">你的攀登止步于第 '+(G.floor+1)+' 层，斩杀了 '+G.kills+' 名敌人。高塔收走了你的牌组。</p>'+
+  '<div class="chips"><span class="chip">分数 <b>'+sc+'</b></span><span class="chip">评级 <b>'+grade(sc)+'</b></span></div>'+
+  '<button class="btn" id="again">再试一次</button>');
+  $('again').onclick=()=>{newRun();showMap()};
+}
+/* ============ cards ============ */
+function cardHTML(id){
+  const c=cardDef(id);
+  return '<div class="card '+c.t+(c.rar?' rar-'+c.rar:'')+(c.up?' upgraded':'')+'"><div class="cost">'+c.c+'</div><div class="cname">'+c.n+(c.up?' +':'')+'</div><div class="cart">'+c.art+'</div><div class="ctype">'+({atk:'攻击',skl:'技能',pwr:'能力'}[c.t])+(c.rar?' · 稀有':'')+'</div><div class="ctext">'+cardText(c)+'</div></div>';
+}
+/* ============ combat ============ */
+function makeEnemy(def,elite,boss){
+  const hp=Math.round(ri(def.hp[0],def.hp[1])*(G&&G.asc?1.18:1));
+  return {def,name:def.n,art:def.art,hp,maxhp:hp,block:0,str:0,vul:0,weak:0,psn:0,elite:!!elite,boss:!!boss,moveIdx:ri(0,def.moves.length-1)};
+}
+function startCombat(elite,boss){
+  let foes;
+  if(boss)foes=[makeEnemy(BOSS,false,true)];
+  else if(elite)foes=[makeEnemy(ELITES[pick(Object.keys(ELITES))],true,false)];
+  else{
+    const keys=Object.keys(ENEMIES);const n=G.floor===0?1:(rnd()<.55?2:1);
+    foes=[];for(let i=0;i<n;i++)foes.push(makeEnemy(ENEMIES[pick(keys)],false,false));
+  }
+  const maxEnergy=3+(hasRelic('lantern')?1:0);
+  G.combat={foes,draw:shuffle(G.deck.slice()),hand:[],discard:[],exhaust:[],energy:maxEnergy,maxEnergy,
+    block:hasRelic('aegis')?8:0,str:hasRelic('warbanner')?1:0,thorns:0,ritual:0,turn:0,sel:-1,firstAtk:true,
+    log:boss?'余烬暴君自余烬中升起！':elite?'一名精英挡住了去路！':'敌人逼近！'};
+  startTurn();
+}
+function drawCards(n){
+  const C=G.combat;
+  for(let i=0;i<n;i++){
+    if(!C.draw.length){C.draw=shuffle(C.discard);C.discard=[]}
+    if(!C.draw.length)break;
+    if(C.hand.length<10)C.hand.push(C.draw.pop());
+  }
+}
+function startTurn(){
+  const C=G.combat;C.turn++;G.turns++;
+  C.block=0;C.energy=C.maxEnergy+C.ritual;C.sel=-1;
+  drawCards(5+(C.turn===1&&hasRelic('hourglass')?1:0));
+  renderCombat();
+}
+function intentText(e){
+  const m=e.def.moves[e.moveIdx%e.def.moves.length];
+  if(m[0]==='atk'){let d=m[1]+e.str;if(e.weak>0)d=Math.floor(d*.75);return['⚔ '+d+(m[2]?' × '+m[2]:''),'']}
+  if(m[0]==='buff')return['▲ 力量 +'+m[1],'buff'];
+  return['▼ 诅咒','debuff'];
+}
+function badges(o,isPlayer){
+  let h='';
+  if(o.block>0)h+='<span class="badge blk">🛡 '+o.block+'</span>';
+  if(o.str)h+='<span class="badge str">▲ 力量 '+o.str+'</span>';
+  if(o.vul>0)h+='<span class="badge vul">易伤 '+o.vul+'</span>';
+  if(o.weak>0)h+='<span class="badge vul">虚弱 '+o.weak+'</span>';
+  if(o.psn>0)h+='<span class="badge psn">☠ 中毒 '+o.psn+'</span>';
+  if(isPlayer&&o.thorns)h+='<span class="badge">🌵 荆棘 '+o.thorns+'</span>';
+  if(isPlayer&&o.ritual)h+='<span class="badge str">🕯 仪式 '+o.ritual+'</span>';
+  return h;
+}
+function renderCombat(){
+  header();
+  const C=G.combat;
+  let h='<div class="screen" id="combat"><div id="enemies">';
+  C.foes.forEach((e,i)=>{
+    if(e.hp<=0)return;
+    const it=intentText(e);
+    h+='<div class="enemy '+(e.elite?'elite ':'')+(e.boss?'boss ':'')+(C.sel>=0&&needsTarget(C.hand[C.sel])?'targetable':'')+'" data-foe="'+i+'">'+
+      '<span class="intent '+it[1]+'">'+it[0]+'</span><div class="halo"></div><span class="sprite">'+e.art+'</span><div class="ename">'+e.name+'</div>'+
+      '<div class="hpbar"><i style="width:'+Math.max(0,e.hp/e.maxhp*100)+'%"></i><span>'+e.hp+' / '+e.maxhp+'</span></div>'+
+      '<div class="badges">'+badges(e,false)+'</div></div>';
+  });
+  h+='</div><div id="playerrow"><div id="hero">🧝</div><div id="energy"><b>'+C.energy+'</b><small>能量</small></div>'+
+     '<div><div class="hpbar" style="width:230px"><i style="width:'+(G.hp/G.maxhp*100)+'%"></i><span>♥ '+G.hp+' / '+G.maxhp+'</span></div>'+
+     '<div class="badges" style="justify-content:flex-start">'+badges(C,true)+'</div></div>'+
+     '<div id="log">'+C.log+'</div></div>';
+  h+='<div id="hand">';
+  C.hand.forEach((id,i)=>{
+    const c=cardDef(id);
+    const rot=(i-(C.hand.length-1)/2)*3.2, lift=Math.abs(i-(C.hand.length-1)/2)*5;
+    h+='<div data-card="'+i+'" style="transform:rotate('+rot+'deg) translateY('+lift+'px);margin:0 -4px">'+cardHTML(id).replace('class="card','class="card '+(C.sel===i?'sel ':'')+(c.c>C.energy?'unaffordable':''))+'</div>';
+  });
+  h+='</div><div class="pile" id="drawpile"><b>🂠 '+C.draw.length+'</b>抽牌堆</div>'+
+     '<div class="pile" id="discardpile"><b>🗑 '+C.discard.length+'</b>弃牌堆</div>'+
+     '<button class="btn" id="endturn">结束回合 ▶</button></div>';
+  stage.innerHTML=h;
+  stage.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>clickCard(+el.dataset.card));
+  stage.querySelectorAll('[data-foe]').forEach(el=>el.onclick=()=>clickFoe(+el.dataset.foe));
+  $('endturn').onclick=endTurn;
+}
+function needsTarget(id){if(!id)return false;const c=cardDef(id);return (c.dmg&&!c.all)||c.needsTarget}
+function clickCard(i){
+  const C=G.combat,id=C.hand[i],c=cardDef(id);
+  if(c.c>C.energy){C.log='能量不足，无法打出「'+c.n+'」。';renderCombat();return}
+  if(needsTarget(id)){C.sel=(C.sel===i?-1:i);C.log=C.sel>=0?('为「'+c.n+'」选择目标。'):C.log;renderCombat();return}
+  playCard(i,null);
+}
+function clickFoe(i){
+  const C=G.combat;
+  if(C.sel<0)return;
+  playCard(C.sel,C.foes[i]);
+}
+function damageEnemy(e,amt,src){
+  if(e.hp<=0)return;
+  if(e.vul>0)amt=Math.floor(amt*1.5);
+  const blocked=Math.min(e.block,amt);e.block-=blocked;amt-=blocked;
+  e.hp-=amt;
+  const el=stage.querySelector('[data-foe="'+G.combat.foes.indexOf(e)+'"]');
+  if(el){el.classList.add('hit');const f=document.createElement('div');f.className='float';f.textContent='-'+amt;f.style.left='60px';f.style.top='40px';el.appendChild(f)}
+  if(e.hp<=0){G.kills++;if(hasRelic('fang'))heal(2)}
+  else if(e.boss&&!e.enraged&&e.hp<=e.maxhp/2){e.enraged=true;e.str+=3;G.combat.log='余烬暴君狂暴了——火焰冲天！（力量 +3）';
+    const fl=$('flash');fl.style.opacity=1;setTimeout(()=>fl.style.opacity=0,180)}
+}
+function usePotion(i){
+  if(!G.combat||!stage.querySelector('#combat'))return;
+  const C=G.combat,p=G.potions[i];if(!p)return;
+  G.potions.splice(i,1);
+  if(p==='fire'){C.foes.filter(e=>e.hp>0).forEach(e=>damageEnemy(e,14));C.log='火焰药水在所有敌人头顶炸开！'}
+  else if(p==='block'){C.block+=14;C.log='石肤药水——皮肤化作花岗岩（格挡 +14）。'}
+  else if(p==='energy'){C.energy+=2;drawCards(1);C.log='迅捷药水——时间变慢（能量 +2，抽 1 张）。'}
+  else{heal(16);C.log='余烬补剂——暖意愈合伤口（生命 +16）。'}
+  const fl=$('flash');fl.style.opacity=1;setTimeout(()=>fl.style.opacity=0,150);
+  if(checkCombatEnd())return;
+  renderCombat();
+}
+function playCard(i,target){
+  const C=G.combat,id=C.hand[i],c=cardDef(id);
+  C.energy-=c.c;C.hand.splice(i,1);C.sel=-1;
+  (c.exhaust?C.exhaust:C.discard).push(id);
+  let msg='你打出「'+c.n+'」。';
+  if(c.selfdmg)G.hp=Math.max(1,G.hp-c.selfdmg);
+  if(c.blk)C.block+=c.blk;
+  if(c.str)C.str+=c.str;
+  if(c.thorns)C.thorns+=c.thorns;
+  if(c.ritual)C.ritual+=c.ritual;
+  if(c.energy)C.energy+=c.energy;
+  if(c.heal)heal(c.heal);
+  const targets=c.all?C.foes.filter(e=>e.hp>0):(target?[target]:[]);
+  targets.forEach(e=>{
+    if(c.vul)e.vul+=c.vul;
+    if(c.weak)e.weak+=c.weak;
+    if(c.psn)e.psn+=c.psn;
+    let dmg=c.dmg||0;
+    if(c.riposte)dmg=C.block;
+    if(dmg){
+      let total=dmg+C.str;
+      if(c.exec&&e.vul>0)total+=10;
+      if(C.firstAtk&&hasRelic('whetstone'))total+=4;
+      const hits=c.hits||1;
+      for(let k=0;k<hits;k++)damageEnemy(e,total);
+      msg+=' '+e.name+' 受到 '+total+(hits>1?' × '+hits:'')+' 点伤害。';
+    }
+  });
+  if(c.dmg||c.riposte)C.firstAtk=false;
+  if(c.draw)drawCards(c.draw);
+  C.log=msg;
+  if(checkCombatEnd())return;
+  renderCombat();
+}
+function checkCombatEnd(){
+  const C=G.combat;
+  if(G.hp<=0){showDefeat();return true}
+  if(C.foes.every(e=>e.hp<=0)){combatWon();return true}
+  return false;
+}
+function endTurn(){
+  const C=G.combat;
+  C.discard.push(...C.hand);C.hand=[];C.sel=-1;
+  for(const e of C.foes){
+    if(e.hp<=0)continue;
+    if(e.psn>0){e.hp-=e.psn;e.psn--;if(e.hp<=0){G.kills++;if(hasRelic('fang'))heal(2);continue}}
+    e.block=0;
+    const m=e.def.moves[e.moveIdx%e.def.moves.length];e.moveIdx++;
+    if(m[0]==='atk'){
+      let d=m[1]+e.str+(G.asc?1:0);if(e.weak>0)d=Math.floor(d*.75);
+      const hits=m[2]||1;
+      for(let k=0;k<hits;k++){
+        const blocked=Math.min(C.block,d);C.block-=blocked;G.hp-=(d-blocked);
+        if(d-blocked>=8){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
+        if(C.thorns>0)e.hp-=C.thorns;
+      }
+      C.log=e.name+' 对你造成 '+d+(hits>1?' × '+hits:'')+' 点伤害。';
+    }else if(m[0]==='buff'){e.str+=m[1];e.block+=6;C.log=e.name+' 变强了！'}
+    else{C.log=e.name+' 诅咒了你——你感到虚弱。';G.hp-=2}
+    if(e.vul>0)e.vul--;if(e.weak>0)e.weak--;
+    if(G.hp<=0){G.hp=0;showDefeat();return}
+  }
+  if(checkCombatEnd())return;
+  startTurn();
+}
+function combatWon(){
+  const boss=G.floors[G.floor][G.node].kind==='boss';
+  const elite=G.floors[G.floor][G.node].kind==='elite';
+  if(hasRelic('emberheart'))heal(6);
+  const gold=gainGold(boss?0:elite?ri(45,70):ri(18,34));
+  if(boss){showVictory();return}
+  header();
+  const choices=shuffle(POOL.slice()).slice(0,3);
+  let h='<h2>胜利！</h2><p class="sub">战利品：<b style="color:var(--gold)">'+gold+' 金币</b>。选择一张牌加入牌组：</p><div class="choices">';
+  choices.forEach((id,i)=>{h+='<div data-pick="'+i+'">'+cardHTML(id)+'</div>'});
+  h+='</div>';
+  if(elite){
+    const r=pick(Object.keys(RELICS).filter(x=>!G.relics.includes(x)));
+    if(r){G.relics.push(r);h+='<p class="sub">获得精英遗物：'+RELICS[r].art+' <b>'+RELICS[r].n+'</b> — '+RELICS[r].txt+'</p>'}
+  }
+  if(G.potions.length<3&&rnd()<.45){const p=pick(Object.keys(POTIONS));G.potions.push(p);
+    h+='<p class="sub">发现药水：'+POTIONS[p].art+' <b>'+POTIONS[p].n+'</b> — '+POTIONS[p].txt+'</p>'}
+  h+='<button class="btn ghost" id="skip">跳过</button>';
+  panel(h);header();
+  stage.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{G.deck.push(choices[+el.dataset.pick]);afterNode()});
+  $('skip').onclick=afterNode;
+}
+/* keyboard play: 1-9 select/play a card, Space or E ends the turn */
+document.addEventListener('keydown',ev=>{
+  if(!G||!G.combat||!stage.querySelector('#combat'))return;
+  if(ev.key>='1'&&ev.key<='9'){const i=+ev.key-1;if(i<G.combat.hand.length)clickCard(i)}
+  else if(ev.key===' '||ev.key==='e'||ev.key==='E'){ev.preventDefault();endTurn()}
+});
+/* ============ ambient embers ============ */
+(function(){
+  const cv=$('embers'),ctx=cv.getContext('2d');let W,H,parts=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(let i=0;i<70;i++)parts.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.2,s:.0006+Math.random()*.0016,drift:Math.random()*6.28});
+  (function tick(t){
+    ctx.clearRect(0,0,W,H);
+    for(const p of parts){
+      p.y-=p.s;p.x+=Math.sin(t/1600+p.drift)*.00012;
+      if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+      const tw=.35+.65*Math.abs(Math.sin(t/700+p.drift));
+      ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r,0,6.29);
+      ctx.fillStyle='rgba(242,160,60,'+(.5*tw)+')';ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })(0);
+})();
+/* ============ boot / screenshot states ============ */
+newRun();
+const shot=qs.get('shot');
+if(shot==='map'){G.floor=1;G.floors[0][0].done=true;G.floors[1][0].done=true;G.relics=['emberheart','aegis'];G.gold=124;showMap()}
+else if(shot==='battle'||shot==='play'){
+  G.floor=3;G.relics=['emberheart','warbanner'];G.gold=96;G.hp=58;
+  G.deck.push('cleave','venom','shrug','surge','heavy');
+  startCombat(true,false);
+  const C=G.combat;C.hand=['bash+','inferno','defend','venom','surge'];C.energy=3;C.block=5;G.potions=['fire','block','heal'];
+  C.foes[0].vul=2;C.foes[0].psn=3;C.log='精英蓄势待发——看清它的意图，再出手。';
+  renderCombat();
+}
+else if(shot==='reward'){
+  G.floor=2;G.gold=88;G.hp=61;G.relics=['coinpurse'];
+  G.floors[2][0].done=true;G.node=0;
+  G.combat={foes:[]};combatWon();
+}
+else if(shot==='end'){G.floor=7;G.hp=34;G.kills=13;G.turns=41;G.gold=87;G.deck.push('execute','rage','whirl','wall');G.relics=['emberheart','lantern','fang'];showVictory()}
+else showTitle();
+</script>
+</body>
+</html>
