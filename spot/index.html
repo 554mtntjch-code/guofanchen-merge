@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Twin Peaks — Spot the Difference, Dodge the Decoys!</title>
+<title>Twin Peaks — One Picture Is Lying: 18 Scenes, 95 Changes, 36 Decoy Traps &amp; a Twin That Moves Them</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1000px 600px at 20% -10%,#2b4c7e,transparent),radial-gradient(900px 500px at 110% 10%,#5b2a6e,transparent),#0d1526;color:#eef3ff;min-height:100vh}
 .wrap{max-width:1440px;margin:0 auto;padding:12px 16px 18px}header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -10,7 +10,7 @@ h1{margin:0;font-size:clamp(26px,4vw,42px);letter-spacing:-.02em}h1 span{backgro
 .boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.boards{grid-template-columns:1fr}}
 .card{position:relative;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .tag{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.8;padding:2px 4px 8px}
-canvas.board{width:100%;height:auto;display:block;border-radius:14px;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+canvas.board{width:100%;height:auto;display:block;border-radius:14px;filter:saturate(1.14) contrast(1.045);cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
 button{border:0;border-radius:999px;padding:12px 18px;min-height:46px;font-weight:800;font-size:15px;cursor:pointer;background:#ffd166;color:#231600;font-family:inherit}
 button.alt{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}
@@ -29,15 +29,25 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 .levels{display:flex;gap:6px;flex-wrap:wrap}.levels button{padding:8px 13px;min-height:42px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.14)}
 .levels button.on{background:#ff7b9c;color:#fff}
 .levels button .st{display:block;font-size:10px;letter-spacing:2px;color:#ffd166;line-height:1}
-.overlay{position:fixed;inset:0;background:rgba(5,10,22,.74);display:none;place-items:center;padding:20px;z-index:30;overflow:auto}
+.overlay{position:fixed;inset:0;background:rgba(5,10,22,.52);backdrop-filter:blur(2px);display:none;place-items:center;padding:20px;z-index:30;overflow:auto}
 .overlay.show{display:grid}
 .panel{background:#16223d;border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:26px;max-width:480px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .panel h2{margin:0 0 8px;font-size:32px}.panel p{opacity:.88;line-height:1.5}
-.stars{font-size:52px;letter-spacing:8px;color:#ffd166;min-height:48px}
+.stars{font-size:66px;letter-spacing:8px;color:#ffd166;min-height:48px}
 .stars .starPop{display:inline-block;animation:starpop .5s both}
 @keyframes starpop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
 .panel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.howto{text-align:left;margin:14px auto;max-width:360px;line-height:1.65;font-size:14.5px;opacity:.92}
+.hookstrip{margin:12px 0 4px;padding:13px 16px;border-radius:16px;background:linear-gradient(90deg,rgba(255,89,100,.32),rgba(199,125,255,.32),rgba(123,223,242,.28));border:2px solid rgba(255,209,102,.7);font-size:clamp(16px,2.6vw,22px);font-weight:900;line-height:1.35}
+.hookstrip b{color:#ffd166}
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:11px 0 2px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 13px;font-weight:900;font-size:13.5px}
+.chip b{color:#ffd166;font-size:16px}
+.wingrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.wingrid .stat{min-width:0}
+@keyframes twinwiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.12)}}
+.hookstrip .eyes{display:inline-block;animation:twinwiggle 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.hookstrip .eyes{animation:none}}
+.howto{text-align:left;margin:14px auto;max-width:580px;line-height:1.65;font-size:14.5px;opacity:.92}
 #startLevels{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
 .pop{position:absolute;font-weight:900;font-size:22px;color:#06d6a0;text-shadow:0 2px 8px rgba(0,0,0,.55);pointer-events:none;transform:translate(-50%,-50%);animation:floatup 1s ease-out both;z-index:5;white-space:nowrap}
 .pop.bad{color:#ff5964}
@@ -57,8 +67,8 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 #toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-90px);z-index:60;background:#ffd166;color:#231600;font-weight:900;font-size:17px;padding:13px 24px;border-radius:999px;box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:92vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 .pill.bounce{animation:bounce .45s}@keyframes bounce{30%{transform:scale(1.22) rotate(-2deg)}60%{transform:scale(1.08)}}
-#startLevels{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0 6px}
-#startLevels button{min-height:74px;border-radius:16px;padding:8px 4px;line-height:1.25}
+#startLevels{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 6px}
+#startLevels button{min-height:68px;border-radius:16px;padding:8px 4px;line-height:1.25}
 #startLevels .num{font-size:21px;font-weight:900;display:block}
 #startLevels .nm{font-size:11px;font-weight:700;opacity:.85;display:block}
 #startLevels .st{font-size:12px;letter-spacing:2px;color:#ffd166;display:block;min-height:15px}
@@ -101,16 +111,18 @@ footer{font-size:12px}.howto{font-size:13.5px}#toast{font-size:14.5px;padding:10
 <footer>Wrong taps cost 25 points and add 3 seconds. Decoy traps cost 50. Chain finds for streak bonuses. Every 22 seconds the living twin quietly moves an unfound difference — watch for the shimmer! Hold “compare” to blink the twin over the original. A fresh <b>daily hunt</b> is seeded every day.<br>Keyboard: <kbd>H</kbd> hint · hold <kbd>C</kbd> compare · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>D</kbd> daily · click a picture then use <kbd>←↑↓→</kbd> + <kbd>Enter</kbd> to tap.</footer>
 </div>
 
-<div class="overlay show" id="startOverlay"><div class="panel" style="max-width:660px">
+<div class="overlay show" id="startOverlay"><div class="panel" style="max-width:780px">
 <h2>Twin <span style="background:linear-gradient(90deg,#ffd166,#ff7b9c,#7bdff2);-webkit-background-clip:text;background-clip:text;color:transparent">Peaks</span></h2>
-<p id="startSub">12 scenes. Every twin hides decoy traps — and moves differences while you play.</p>
-<div class="howto">🪤 <b>Decoy differences:</b> some changes are traps (−50). The clue banner tells you what the twin really touched — only tap those!<br>👀 <b>Living twin:</b> every 22s it shimmers and moves an unfound difference.<br>🔍 Tap <b>either picture</b> · 🔥 chain finds for streak bonuses · hold <b>compare</b> to blink the twin over the original.<br>⭐ Clear a level to unlock the next. 📅 A new <b>daily hunt</b> appears every day — build your streak! Progress saves on this device.</div>
+<p id="startSub" style="font-size:16.5px;font-weight:700">One picture is lying. Some differences are traps — and the twin moves the real ones while you play.</p>
+<div class="hookstrip">🪤 <b>DECOY TRAPS</b> + <span class="eyes">👀</span> a <b>LIVING TWIN</b><br>only the clue tells the truth!</div>
+<div class="chips" id="startChips"></div>
+<div class="howto">🧩 The clue names what the twin really touched — tap only those. Decoys cost <b>−50</b>.<br>👀 Every <b>22s</b> the twin shimmers and <b>moves</b> an unfound difference. 🔥 Chain finds for streak bonuses · hold <b>compare</b> to blink the twin over the original · 📅 a fresh <b>daily hunt</b> every day!</div>
 <div id="startLevels" class="levels"></div>
 <div class="row"><button id="playBtn">▶ Play</button><button class="daily" id="dailyBtn2">📅 Daily hunt</button></div>
 <p id="startNote" style="font-size:13px;opacity:.7"></p>
 </div></div>
 
-<div class="overlay" id="overlay"><div class="panel"><div class="stars" id="stars">★★★</div><h2 id="winTitle">Level cleared!</h2><p id="winText"></p>
+<div class="overlay" id="overlay"><div class="panel" style="max-width:580px"><div class="stars" id="stars">★★★</div><h2 id="winTitle">Level cleared!</h2><div class="wingrid" id="winGrid"></div><p id="winText"></p>
 <div class="row"><button id="next">Next level →</button><button class="alt" id="replay">↺ Replay</button><button class="alt" id="menuBtn">Levels</button></div></div></div>
 
 <div class="overlay" id="pauseOverlay"><div class="panel"><h2>Paused</h2><p>Take a breath. The twin isn't going anywhere.</p>
@@ -176,15 +188,17 @@ const TEMPLATES=[
  {t:"coral",x:300,y:522,s:.8,c:"#c77dff"}]}
 ];
 /* time-of-day variants: [suffix, sky, ground, ground2] (null = template) */
-const TOD={0:[["Dawn",["#ffb3c7","#fff0d6"],"#5fb84e","#479c3a"],["Noon",null],["Dusk",["#ff9e7d","#ffd9a8"],"#57a047","#418237"]],
- 1:[["Sunrise",null],["Midday",["#7fd4ff","#e6fbff"],"#25a7b8","#1a8296"],["Dusk",["#c77dff","#ffb3c7"],"#1d7a8c","#155e6e"]],
- 2:[["Dusk",["#2a2a5e","#6b3a7a"],"#2e3554","#222842"],["Midnight",null],["Deep Night",["#0a0f2e","#241a4d"],"#1e2745","#161e33"]],
+const TOD={0:[["Dawn",["#ffb3c7","#fff0d6"],"#5fb84e","#479c3a"],["Noon",null],["Dusk",["#ff9e7d","#ffd9a8"],"#57a047","#418237"],["Twilight",["#7a5aa8","#ffb3c7"],"#4a8c46","#386e34"]],
+ 1:[["Sunrise",null],["Midday",["#7fd4ff","#e6fbff"],"#25a7b8","#1a8296"],["Dusk",["#c77dff","#ffb3c7"],"#1d7a8c","#155e6e"],["Moonrise",["#3a4a8c","#c77dff"],"#17657a","#114f61"]],
+ 2:[["Dusk",["#2a2a5e","#6b3a7a"],"#2e3554","#222842"],["Midnight",null],["Deep Night",["#0a0f2e","#241a4d"],"#1e2745","#161e33"],["Neon",["#1a0f3d","#5e1a6b"],"#2a2448","#1f1a36"]],
  3:[["Morning",null],["Golden Hour",["#ffbe78","#ffe3b3"],"#a85a1a","#84450f"],["Dusk",["#e88ca0","#ffd9c9"],"#9c5218","#7a3f10"]],
  4:[["Shallows",["#0a6e8c","#12a5b8"],"#0e6e8c","#0a5570"],["Reef",null],["Abyss",["#041e42","#073b6e"],"#083d55","#062f42"]]};
 /* [template, clue category, tod index] */
 const PLAN=[[0,"sky",0],[3,"nature",0],[2,"built",0],[4,"creatures",0],
             [1,"sky",0],[0,"nature",1],[2,"sky",1],[3,"sky",1],
-            [4,"creatures",1],[1,"built",1],[0,"sky",2],[2,"built",2]];
+            [4,"creatures",1],[1,"built",1],[0,"sky",2],[2,"built",2],
+            [1,"creatures",2],[3,"sky",2],[4,"creatures",2],[0,"nature",3],
+            [1,"built",3],[2,"sky",3]];
 function mulberry(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffled(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const ALT_COLORS=["#e63946","#2ec4b6","#4361ee","#ffd166","#9b5de5","#06d6a0","#ff7b9c","#f77f00","#ffffff","#38618c"];
@@ -195,7 +209,7 @@ function makeChange(o,i,r,decoy){
  if(o.c&&o.c[0]==="#")types.push("color","color");
  types.push("hide","scale","move");
  if(!decoy){
-  if(["fish","cat","boat","turtle","bird","sign"].includes(o.t))types.push("flip");
+  if(["fish","cat","boat","turtle","sign"].includes(o.t))types.push("flip"); /* bird is symmetric: flip would be invisible */
   if(o.t==="house"||o.t==="tree"||o.t==="lighthouse"||o.t==="turtle"||o.t==="sign")types.push("detail","detail");
  }
  const ty=types[Math.floor(r()*types.length)],ch={i};
@@ -421,7 +435,12 @@ function drawScene(c,objs,t,isRight){
       dx=REDUCED?0:Math.sin(t/700+i*1.3)*7;
      c.globalAlpha=Math.max(0,.34-i*.013);c.fillStyle="#ffe3a8";
      c.beginPath();c.ellipse(src.x+dx,ry,wd,2.2,0,0,7);c.fill()}c.globalAlpha=1}}}
- if(tpl===2){D.stars.forEach(s=>{c.globalAlpha=REDUCED?.85:.55+.4*Math.sin(t/700+s.p);circle(c,s.x,s.y,s.r,"#fff8d6")});c.globalAlpha=1}
+ if(tpl===2){ /* aurora ribbons + dense starfield (identical both sides) */
+  [[70,"rgba(6,214,160,.16)"],[118,"rgba(123,223,242,.13)"],[168,"rgba(199,125,255,.12)"]].forEach((band,bi)=>{
+   c.fillStyle=band[1];c.beginPath();c.moveTo(0,band[0]);
+   for(let x=0;x<=W;x+=80)c.quadraticCurveTo(x+40,band[0]-26+((x/80+bi)%2)*30,x+80,band[0]);
+   c.lineTo(W,band[0]+44);c.lineTo(0,band[0]+44);c.closePath();c.fill()});
+  D.stars.forEach(s=>{c.globalAlpha=REDUCED?.9:.6+.4*Math.sin(t/700+s.p);circle(c,s.x,s.y,s.r*1.25,"#fff8d6")});c.globalAlpha=1}
  if(tpl===4){ /* god rays */
   c.fillStyle="rgba(160,230,255,.10)";[90,300,520].forEach((x,i)=>{c.beginPath();c.moveTo(x,0);c.lineTo(x+70,0);c.lineTo(x+190,H);c.lineTo(x+40,H);c.closePath();c.fill()});
   D.bubbles.forEach(b=>{const y=REDUCED?b.y:H-((H-b.y+t/34*b.sp)%(H+30));c.strokeStyle="rgba(255,255,255,.4)";c.lineWidth=1.6;c.beginPath();c.arc(b.x+Math.sin(t/900+b.x)*3,y,b.r,0,7);c.stroke()})}
@@ -576,8 +595,12 @@ function updateHud(){const L=LEVELS[level];
 function buildLevelButtons(container,onPick,mapStyle){container.innerHTML="";
  LEVELS.slice(0,CAMPAIGN).forEach((L,i)=>{const b=document.createElement("button");
   const lockedLv=i+1>save.unlocked;
+  if(mapStyle){const grads=["linear-gradient(150deg,#57b84e,#2e7d5b)","linear-gradient(150deg,#f4a261,#1d7a8c)","linear-gradient(150deg,#3a2a6b,#141b3d)","linear-gradient(150deg,#e76f51,#8f4f16)","linear-gradient(150deg,#0a6e8c,#041e42)"];
+   b.style.background=grads[L.tpl];b.style.border="1px solid rgba(255,255,255,.35)";b.style.color="#fff";
+   b.style.textShadow="0 1px 4px rgba(0,0,0,.55)"}
+  const icons=["🌻","⚓","🌙","🍂","🐠"];
   b.innerHTML=mapStyle
-   ?`<span class="num">${lockedLv?"🔒":i+1}</span><span class="nm">${L.name}</span><span class="st">${save.stars[i]?starStr(save.stars[i]):""}</span>`
+   ?`<span class="num">${lockedLv?"🔒":icons[L.tpl]+" "+(i+1)}</span><span class="nm">${L.name}</span><span class="st">${save.stars[i]?starStr(save.stars[i]):""}</span>`
    :(lockedLv?"🔒":(i+1)+(save.stars[i]?`<span class="st">${starStr(save.stars[i])}</span>`:""));
   b.title=lockedLv?"Locked — clear the previous level":L.name;
   b.disabled=lockedLv;b.setAttribute("aria-label",lockedLv?`Level ${i+1} locked`:`Level ${i+1} ${L.name}`);
@@ -590,8 +613,8 @@ function refreshButtons(){buildLevelButtons($("levels"),i=>start(i));
   (save.daily.streak?`📅 Daily streak ×${save.daily.streak}${dailyDone?" (today done ✓)":""}`:"📅 Today's daily hunt is waiting!");
  const dl=dailyDone?"📅 Daily ✓":"📅 Daily hunt"+(save.daily.streak?" 🔥×"+save.daily.streak:"");
  $("dailyBtn").textContent=dl;$("dailyBtn2").textContent=dl;
- $("tagline").textContent=`12 scenes + daily hunt · ${TOTAL_DIFFS} sneaky changes · ${TOTAL_DECOYS} decoy traps · a twin that moves differences while you play`;
- $("startSub").textContent=`12 scenes + a daily hunt · ${TOTAL_DIFFS} sneaky changes · ${TOTAL_DECOYS} decoy traps. Every twin moves differences while you play.`;
+ $("tagline").textContent=`${CAMPAIGN} scenes + daily hunt · ${TOTAL_DIFFS} sneaky changes · ${TOTAL_DECOYS} decoy traps · one picture is lying — and it moves`;
+ $("startChips").innerHTML=`<span class="chip"><b>${CAMPAIGN}</b> scenes</span><span class="chip"><b>${TOTAL_DIFFS}</b> sneaky changes</span><span class="chip"><b>${TOTAL_DECOYS}</b> decoy traps</span><span class="chip"><b>${CAMPAIGN*3}</b> stars</span><span class="chip">📅 daily hunt</span>`;
  const nextUnplayed=LEVELS.slice(0,CAMPAIGN).findIndex((L,i)=>i+1<=save.unlocked&&!save.stars[i]);
  $("playBtn").textContent="▶ Play level "+((nextUnplayed>=0?nextUnplayed:0)+1);
  $("muteBtn").textContent=save.muted?"🔇":"🔊"}
@@ -706,6 +729,15 @@ function win(){locked=true;elapsedMs+=performance.now()-runStart;playing=false;
   `<span class="starPop" style="animation-delay:${(i-1)*.22}s;color:${i<=stars?"#ffd166":"#46506b"}">★</span>`).join("");
  $("winTitle").textContent=L.daily?"📅 Daily hunt cleared!":level===CAMPAIGN-1?"You cleared every twin! 🎉":"Level cleared!";
  const totalBest=Object.entries(save.best).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
+ const acc=taps?Math.round(found.size/taps*100):100;
+ const totStars=Object.entries(save.stars).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
+ $("winGrid").innerHTML=
+  `<div class="stat"><b>+${score}</b><span>Points</span></div>`+
+  `<div class="stat"><b>${fmt(secs)}</b><span>Time</span></div>`+
+  `<div class="stat"><b>${acc}%</b><span>Accuracy</span></div>`+
+  `<div class="stat"><b>🔥×${bestStreak}</b><span>Best streak</span></div>`+
+  `<div class="stat"><b>${decoysHit.size}/${L.decoys.length}</b><span>Decoys sprung</span></div>`+
+  `<div class="stat"><b>${totStars}/${CAMPAIGN*3} ★</b><span>Stars total</span></div>`;
  $("winText").textContent=`${L.name} in ${fmt(secs)} · ${mistakes} slips (${decoysHit.size} decoys sprung) · ${hints} hints · twin moved ${twinMoves}×`+
   (bestStreak>=3?` · best streak ×${bestStreak}`:"")+
   ` · +${score} points (time bonus ${bonus}). Best total ${totalBest}.`;
