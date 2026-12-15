@@ -5,7 +5,7 @@
 <meta property="og:description" content="Spot the difference, dodge the decoys, outsmart the living twin. 21 scenes + daily hunt + boss.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%A4%3C/text%3E%3C/svg%3E">
-<title>Twin Peaks — One Picture Is Lying: 21 Scenes, 126 Changes, 43 Decoy Traps, a Boss Twin &amp; 12 Badges</title>
+<title>Twin Peaks — One Picture Is Lying: 21 Scenes, 128 Changes, 43 Decoy Traps, a Boss Twin &amp; 12 Badges</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1000px 600px at 20% -10%,#2b4c7e,transparent),radial-gradient(900px 500px at 110% 10%,#5b2a6e,transparent),#0d1526;color:#eef3ff;min-height:100vh}
 .wrap{max-width:1440px;margin:0 auto;padding:12px 16px 18px}header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -189,7 +189,7 @@ const TEMPLATES=[
  {t:"sign",x:150,y:330,s:.95,c:"#8d6e63",txt:"⚓"},{t:"starfish",x:320,y:528,s:.8,c:"#ff9f1c"},
  {t:"lamp",x:648,y:478,s:.9,c:"#ffd166"},{t:"chest",x:62,y:438,s:.85,c:"#8d6e63"},
  {t:"balloon",x:300,y:200,s:.7,c:"#06d6a0"},{t:"fish",x:545,y:478,s:.7,c:"#06d6a0"},
- {t:"sign",x:735,y:452,s:.85,c:"#8d6e63",txt:"★"}]},
+ {t:"sign",x:735,y:452,s:.85,c:"#8d6e63",txt:"★"},{t:"cat",x:455,y:452,s:.75,c:"#f4a261"}]},
 {name:"Night Town",sky:["#141b3d","#3a2a6b"],ground:"#26324f",ground2:"#1b2438",objs:[
  {t:"moon",x:660,y:95,s:1,c:"#ffe9a8"},{t:"star",x:120,y:80,s:1,c:"#fff3b0"},{t:"star",x:300,y:130,s:.7,c:"#fff3b0"},
  {t:"star",x:470,y:70,s:.85,c:"#fff3b0"},{t:"house",x:170,y:360,s:1.05,c:"#5a6fa8",roof:"#2f3a5f"},
@@ -232,7 +232,7 @@ const TEMPLATES=[
  {t:"balloon",x:700,y:175,s:.85,c:"#06d6a0"},
  {t:"lamp",x:180,y:462,s:.95,c:"#ffd166"},{t:"lamp",x:625,y:458,s:.95,c:"#ffd166"},
  {t:"sign",x:60,y:415,s:.95,c:"#a9743f",txt:"♥"},{t:"cat",x:520,y:492,s:.9,c:"#5a3d2b"},
- {t:"fish",x:390,y:528,s:.8,c:"#ff7b9c"}]}
+ {t:"fish",x:390,y:528,s:.8,c:"#ff7b9c"},{t:"bird",x:590,y:215,s:.7,c:"#8c3a54"}]}
 ];
 /* time-of-day variants: [suffix, sky, ground, ground2] (null = template) */
 const TOD={0:[["Dawn",["#ffb3c7","#fff0d6"],"#5fb84e","#479c3a"],["Noon",null],["Dusk",["#ff9e7d","#ffd9a8"],"#57a047","#418237"],["Twilight",["#7a5aa8","#ffb3c7"],"#4a8c46","#386e34"]],
@@ -253,33 +253,49 @@ function shuffled(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const
 const ALT_COLORS=["#e63946","#2ec4b6","#4361ee","#ffd166","#9b5de5","#06d6a0","#ff7b9c","#f77f00","#38618c"]; /* no white: invisible on pale skies */
 function rgbDist(h1,h2){const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  const a=p(h1),b=p(h2);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])}
+/* analytic visibility gate: a candidate change must clear a minimum
+   visible magnitude or it is redrawn. Runs for initial diffs, decoys
+   AND living-twin relocations (all go through makeChange). */
+function changeVisible(o,ch){
+ if(ch.hide)return true;
+ if(ch.flip)return ["fish","cat","boat","turtle"].includes(o.t); /* sign/bird/star are symmetric: flip is invisible */
+ if(ch.x!=null)return Math.abs(ch.x-o.x)>=30; /* no boundary-clamped micro-moves */
+ if(ch.s!=null)return Math.abs(ch.s/(o.s||1)-1)>=.25;
+ if(ch.c)return rgbDist(ch.c,o.c)>=150;
+ if(ch.rot!=null)return Math.abs(ch.rot)>=.3;
+ return true} /* detail changes are shape/glyph swaps */
 function makeChange(o,i,r,decoy,tpl){
  const types=[];
  if(o.c&&o.c[0]==="#")types.push("color"); /* single weight: fewer colour-only diffs (colour-blind friendly) */
  types.push("hide","scale","move");
  if(["sign","boat","cat","fish","turtle","lamp","chest","balloon"].includes(o.t))types.push("spin","spin");
  if(!decoy){
-  if(["fish","cat","boat","turtle","sign"].includes(o.t))types.push("flip"); /* bird is symmetric: flip would be invisible */
+  if(["fish","cat","boat","turtle"].includes(o.t))types.push("flip"); /* bird/sign symmetric: flip would be invisible */
   if(["house","tree","lighthouse","turtle","sign","flower","mushroom"].includes(o.t))types.push("detail","detail");
  }
- const ty=types[Math.floor(r()*types.length)],ch={i};
- if(ty==="color"){const opts=ALT_COLORS.filter(c=>rgbDist(c,o.c)>170&&!((tpl===2||tpl===4)&&c==="#38618c")); /* dark blue vanishes in night/sea scenes */
-  ch.c=opts.length?opts[Math.floor(r()*opts.length)]:"#e63946"}
- else if(ty==="hide")ch.hide=1;
- else if(ty==="scale")ch.s=+(((o.s||1)*(r()<.5?.72:1.3)).toFixed(2));
- else if(ty==="move")ch.x=Math.max(55,Math.min(745,o.x+(r()<.5?-1:1)*(38+r()*16)|0));
- else if(ty==="flip")ch.flip=1;
- else if(ty==="spin")ch.rot=(r()<.5?-1:1)*(.34+r()*.16); /* ~20-29 degrees: clearly visible, centre unchanged */
- else if(ty==="detail"){
-  if(o.t==="house")ch.win=0;
-  else if(o.t==="tree")ch.apples=o.apples?0:1;
-  else if(o.t==="lighthouse")ch.beam=o.beam?0:1;
-  else if(o.t==="turtle")ch.spots=0;
-  else if(o.t==="sign"){const chars=["★","♥","♫","☀","☾","⚑"].filter(c=>c!==o.txt);ch.txt=chars[Math.floor(r()*chars.length)]}
-  else if(o.t==="flower")ch.petals=4; /* 6 petals -> 4: shape change, not colour */
-  else if(o.t==="mushroom")ch.spots=0;
- }
- return ch}
+ for(let attempt=0;attempt<16;attempt++){
+  const ty=types[Math.floor(r()*types.length)],ch={i};
+  if(ty==="color"){const opts=ALT_COLORS.filter(c=>rgbDist(c,o.c)>170&&!((tpl===2||tpl===4)&&c==="#38618c")); /* dark blue vanishes in night/sea scenes */
+   ch.c=opts.length?opts[Math.floor(r()*opts.length)]:"#e63946"}
+  else if(ty==="hide")ch.hide=1;
+  else if(ty==="scale")ch.s=+(((o.s||1)*(r()<.5?.72:1.3)).toFixed(2));
+  else if(ty==="move"){let dir=r()<.5?-1:1;const dist=38+r()*16;
+   let nx=o.x+dir*dist;
+   if(nx<55||nx>745){dir=-dir;nx=o.x+dir*dist} /* move inward at edges: keep full displacement */
+   ch.x=Math.max(55,Math.min(745,Math.round(nx)))}
+  else if(ty==="flip")ch.flip=1;
+  else if(ty==="spin")ch.rot=(r()<.5?-1:1)*(.34+r()*.16); /* ~20-29 degrees: clearly visible, centre unchanged */
+  else if(ty==="detail"){
+   if(o.t==="house")ch.win=0;
+   else if(o.t==="tree")ch.apples=o.apples?0:1;
+   else if(o.t==="lighthouse")ch.beam=o.beam?0:1;
+   else if(o.t==="turtle")ch.spots=0;
+   else if(o.t==="sign"){const chars=["★","♥","♫","☀","☾","⚑"].filter(c=>c!==o.txt);ch.txt=chars[Math.floor(r()*chars.length)]}
+   else if(o.t==="flower")ch.petals=4; /* 6 petals -> 4: shape change, not colour */
+   else if(o.t==="mushroom")ch.spots=0;
+  }
+  if(changeVisible(o,ch))return ch}
+ return{i,hide:1}} /* fallback: always visible */
 function makeLevel(tpl,clue,tod,li,seed,wantOverride,nameOverride,decoyWant){
  const T=TEMPLATES[tpl],r=mulberry(seed);
  const objs=T.objs.map(o=>{const c={...o};
@@ -293,10 +309,17 @@ function makeLevel(tpl,clue,tod,li,seed,wantOverride,nameOverride,decoyWant){
  const decoyPool=shuffled(far.length>=(decoyWant||2)?far:outCat,r);
  const decoyIdx=decoyPool.slice(0,decoyWant||2);
  const v=TOD[tpl][tod];
+ const diffs=diffIdx.map(i=>makeChange(objs[i],i,r,false,tpl));
+ /* decoy changes must not land on top of a true difference: a decoy
+    whose transformed centre sits inside a diff's hit disc steals taps */
+ const decoys=decoyIdx.map(i=>{let ch=makeChange(objs[i],i,r,true,tpl);
+  for(let k=0;k<8;k++){const cx=ch.x!=null?ch.x:objs[i].x;
+   if(diffs.every(d=>Math.hypot(cx-(d.x!=null?d.x:objs[d.i].x),objs[i].y-objs[d.i].y)>=95))break;
+   ch=makeChange(objs[i],i,r,true,tpl)}
+  return ch});
  return{name:nameOverride||(T.name+" "+v[0]),tpl,clue,par:45+want*12,
   sky:v[1]||T.sky,ground:v[2]||T.ground,ground2:v[3]||T.ground2,objs,
-  diffs:diffIdx.map(i=>makeChange(objs[i],i,r,false,tpl)),
-  decoys:decoyIdx.map(i=>makeChange(objs[i],i,r,true,tpl))}}
+  diffs,decoys}}
 const LEVELS=PLAN.map(([tpl,clue,tod],li)=>li===PLAN.length-1
  ?makeLevel(tpl,clue,tod,li,9000+li*131,8,"👑 BOSS · Sakura Showdown",3)
  :makeLevel(tpl,clue,tod,li,9000+li*131));
@@ -721,12 +744,20 @@ function livingTwinMove(){
  nextMoveAt=performance.now()+twinInterval();
  const L=LEVELS[level];
  const unfound=L.diffs.map((d,i)=>i).filter(i=>!found.has(i));
- const used=new Set([...L.diffs,...L.decoys].map(d=>d.i));
- const pool=L.objs.map((o,i)=>i).filter(i=>CAT[L.objs[i].t]===L.clue&&!used.has(i));
- if(unfound.length<2||!pool.length)return;
+ if(unfound.length<2)return;
  const slot=unfound[Math.floor(Math.random()*unfound.length)];
+ const used=new Set([...L.diffs,...L.decoys].map(d=>d.i));
+ /* pool: unused clue-category objects + the slot's own object (a fresh
+    change type on the same object) so small pools don't ping-pong
+    deterministically between the original and one spare */
+ const pool=L.objs.map((o,i)=>i).filter(i=>CAT[L.objs[i].t]===L.clue&&!used.has(i));
+ pool.push(L.diffs[slot].i);
  const target=pool[Math.floor(Math.random()*pool.length)];
- L.diffs[slot]=makeChange(L.objs[target],target,Math.random,false,L.tpl);
+ const prev=JSON.stringify(L.diffs[slot]);
+ let next=makeChange(L.objs[target],target,Math.random,false,L.tpl);
+ for(let k=0;k<6&&JSON.stringify(next)===prev;k++)
+  next=makeChange(L.objs[target],target,Math.random,false,L.tpl);
+ L.diffs[slot]=next;
  if(hintIdx===slot)hintIdx=-1;
  twinMoves++;shimmerUntil=performance.now()+1250;
  sfx.shimmer();
@@ -819,7 +850,7 @@ const ACH=[
  ["first","🌱","First Steps","Clear any level"],
  ["streak5","🔥","On Fire","Chain 5 finds in a row"],
  ["clean","🕊️","No Decoys","Clear a level springing zero decoys"],
- ["sharp","🎯","Sharp Eye","Clear with 100% accuracy"],
+ ["sharp","🎯","Sharp Eye","Clear with 100% accuracy (hints lower accuracy too)"],
  ["swift","⚡","Swift Eyes","Clear a level in under 45s"],
  ["nohint","🧠","Unaided","Clear a level with no hints"],
  ["daily1","📅","Daily Hunter","Clear a daily hunt"],
@@ -829,9 +860,19 @@ const ACH=[
  ["boss","👑","Twin Slayer","Defeat the BOSS twin"],
  ["allstars","🏆","Perfect Peaks","Earn every star"]];
 function achCount(){return ACH.filter(a=>save.ach[a[0]]).length}
+let achBatch=null; /* during win(): collect unlocks, one toast + one jingle */
 function unlockAch(id){if(save.ach[id])return;save.ach[id]=1;persist();
- const a=ACH.find(x=>x[0]===id);sfx.achieve();
+ const a=ACH.find(x=>x[0]===id);
+ if(achBatch){achBatch.push(a);return}
+ sfx.achieve();
  toast("🏅 Badge unlocked: "+a[1]+" "+a[2]+" ("+achCount()+"/"+ACH.length+")");
+ renderAchWall()}
+function flushAchBatch(){const batch=achBatch;achBatch=null;
+ if(!batch||!batch.length)return;
+ sfx.achieve();
+ toast(batch.length===1
+  ?"🏅 Badge unlocked: "+batch[0][1]+" "+batch[0][2]+" ("+achCount()+"/"+ACH.length+")"
+  :"🏅 Unlocked "+batch.length+" badges: "+batch.map(a=>a[1]+" "+a[2]).join(" · ")+" ("+achCount()+"/"+ACH.length+")");
  renderAchWall()}
 function renderAchWall(){const w=$("achWall");if(!w)return;
  w.innerHTML=ACH.map(a=>{const got=!!save.ach[a[0]];
@@ -905,15 +946,18 @@ function tap(ev,canvas){
  if(x<0||x>W||y<0||y>H)return;
  const L=LEVELS[level];let best=-1,bestRatio=1e9,bestDecoy=-1,decoyRatio=1e9;
  const isRight=canvas.id==="right";
- const ratioOf=d=>{const base=L.objs[d.i];
+ const ratioOf=(d,isDecoy)=>{const base=L.objs[d.i];
   const o=isRight?{...base,...Object.fromEntries(Object.entries(d).filter(([k])=>k!=="i"))}:base;
-  const rad=Math.max(42,Math.min(132,(RADIUS[o.t]||52)*(o.s||1)));
+  let rad=Math.max(42,Math.min(132,(RADIUS[o.t]||52)*(o.s||1)));
+  if(isDecoy&&d.hide)rad*=.6; /* invisible decoy: smaller trap disc, no stealing nearby finds */
   return Math.hypot(x-o.x,y-o.y)/rad};
- L.diffs.forEach((d,idx)=>{const ratio=ratioOf(d);
+ L.diffs.forEach((d,idx)=>{const ratio=ratioOf(d,false);
   if(ratio<bestRatio){bestRatio=ratio;best=idx}});
- L.decoys.forEach((d,idx)=>{const ratio=ratioOf(d);
+ L.decoys.forEach((d,idx)=>{const ratio=ratioOf(d,true);
   if(ratio<decoyRatio){decoyRatio=ratio;bestDecoy=idx}});
- if(bestDecoy>=0&&decoyRatio<=1&&decoyRatio*1.25<bestRatio){
+ /* true differences always win overlaps: a tap inside any diff disc
+    is a find, never a decoy penalty */
+ if(bestRatio>1&&bestDecoy>=0&&decoyRatio<=1){
   if(decoysHit.has(bestDecoy)){$("msg").textContent="That was a decoy — leave it.";return}
   decoysHit.add(bestDecoy);taps++;mistakes++;streak=0;
   score=Math.max(0,score-50);elapsedMs+=3000;
@@ -984,7 +1028,8 @@ function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;play
   ` · +${score} points (time bonus ${bonus}). Best total ${totalBest}.`;
  $("next").textContent=L.endless?("♾️ Round "+(endlessRound+1)+" →"):L.daily?"Back to levels":level===CAMPAIGN-1?"▶ New game":"Next level →";
  $("overlay").classList.add("show");sfx.win();confetti();updateHud();
- /* achievements */
+ /* achievements (batched: one merged toast, one jingle) */
+ achBatch=[];
  unlockAch("first");
  if(bestStreak>=5)unlockAch("streak5");
  if(decoysHit.size===0)unlockAch("clean");
@@ -997,6 +1042,7 @@ function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;play
  if(totStars>=30)unlockAch("stars30");
  if(L.boss)unlockAch("boss");
  if(totStars>=CAMPAIGN*3)unlockAch("allstars");
+ flushAchBatch();
  drawShareCard(stars,secs,acc);
  refreshButtons()}
 /* ---------- confetti ---------- */
