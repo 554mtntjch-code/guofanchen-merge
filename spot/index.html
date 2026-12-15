@@ -72,7 +72,7 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .stat{flex:1;min-width:130px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:9px 14px;text-align:center}
 .stat b{display:block;font-size:20px}.stat span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.72;font-weight:700}
-#toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-90px);z-index:60;background:#ffd166;color:#231600;font-weight:900;font-size:17px;padding:13px 24px;border-radius:999px;box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:92vw;text-align:center}
+#toast{position:fixed;top:76px;left:50%;transform:translate(-50%,-170px);z-index:60;background:#ffd166;color:#231600;font-weight:900;font-size:17px;padding:13px 24px;border-radius:999px;box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:92vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 .pill.bounce{animation:bounce .45s}@keyframes bounce{30%{transform:scale(1.22) rotate(-2deg)}60%{transform:scale(1.08)}}
 #startLevels{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 6px}
@@ -88,7 +88,7 @@ footer{opacity:.65;font-size:13px;margin-top:14px;line-height:1.6}
 .levels button{padding:6px 10px;min-height:38px}.stats{display:grid;grid-template-columns:repeat(3,1fr)}
 .stat{min-width:0;padding:7px 4px}.stat b{font-size:16px}.stat span{font-size:10px}
 .panel{padding:18px 14px}#startLevels{grid-template-columns:repeat(3,1fr)}#startLevels button{min-height:64px}
-footer{font-size:12px}.howto{font-size:13.5px}#toast{font-size:14.5px;padding:10px 16px;top:10px}}
+footer{font-size:12px}.howto{font-size:13.5px}#toast{font-size:14.5px;padding:10px 16px;top:64px}}
 .achwall{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 2px}
 .ach{width:54px;padding:6px 2px 4px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);text-align:center}
 .ach .ic{font-size:22px;display:block;line-height:1.15}
@@ -97,7 +97,7 @@ footer{font-size:12px}.howto{font-size:13.5px}#toast{font-size:14.5px;padding:10
 .ach.got{border-color:#ffd166;background:linear-gradient(160deg,rgba(255,209,102,.28),rgba(255,123,156,.2))}
 #shareCard{width:100%;max-width:460px;border-radius:16px;border:2px solid rgba(255,209,102,.6);margin-top:12px;display:none}
 button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
-#startOverlay .row{position:sticky;bottom:-6px;background:#16223d;padding:10px 0 4px;z-index:2}
+#startOverlay .row{position:sticky;bottom:-6px;background:#16223d;padding:10px 0 4px;z-index:2;box-shadow:0 -14px 18px -10px rgba(0,0,0,.65);border-top:1px solid rgba(255,255,255,.14)}
 @media(max-width:640px){.ach{width:44px}.ach .ic{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.pop,.stars .starPop{animation:none}}
 </style></head><body><div class="wrap">
@@ -135,7 +135,7 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 <p id="startSub" style="font-size:16.5px;font-weight:700">One picture is lying. Some differences are traps — and the twin moves the real ones while you play.</p>
 <div class="hookstrip">🪤 <b>DECOY TRAPS</b> + <span class="eyes">👀</span> a <b>LIVING TWIN</b><br>only the clue tells the truth!</div>
 <div class="chips" id="startChips"></div>
-<div class="howto">🧩 The clue names what the twin really touched — tap only those. Decoys cost <b>−50 and +3s</b>. Hints −40 and break your streak.<br>👀 Every <b>22s</b> the twin shimmers and <b>moves</b> an unfound difference. 🔥 Chain finds for streak bonuses · hold <b>compare</b> to blink the twin over the original · 📅 a fresh <b>daily hunt</b> every day!</div>
+<div class="howto"><b>1.</b> Read the clue — it names what the twin really touched.<br><b>2.</b> Tap only those differences. Others are 🪤 decoys: <b>−50 and +3s</b>.<br><b>3.</b> Hurry: every <b>22s</b> the twin shimmers and <b>moves</b> an unfound one. 🔥 Chain finds · hold <b>compare</b> to blink · 📅 daily hunt!</div>
 <div class="row"><button id="playBtn">▶ Play</button><button class="daily" id="dailyBtn2">📅 Daily hunt</button></div>
 <div class="achwall" id="achWall" aria-label="Achievement badges"></div>
 <div id="startLevels" class="levels"></div>
@@ -704,13 +704,13 @@ function tone(f,delay,dur,type,vol){if(save.muted)return;
   if(AC.state==="suspended")AC.resume();
   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+(delay||0);
   o.type=type||"sine";o.frequency.value=f;
-  g.gain.setValueAtTime(vol||.11,t0);g.gain.exponentialRampToValueAtTime(.001,t0+(dur||.25));
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.11,t0+.012);g.gain.exponentialRampToValueAtTime(.001,t0+(dur||.25));
   o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+(dur||.25)+.02)}catch(e){}}
 const sfx={
- find(st){const base=660*Math.pow(1.122,Math.min(st,8));tone(base,0,.22,"sine",.12);tone(base*1.5,.07,.28,"sine",.1)},
+ find(st){const base=660*Math.pow(1.122,Math.min(st,8));tone(base,0,.22,"sine",.10);tone(base*1.5,.07,.28,"sine",.1)},
  wrong(){tone(160,0,.22,"sawtooth",.05);tone(120,.05,.25,"sawtooth",.045)},
  hint(){tone(1046,0,.18,"triangle",.09);tone(1318,.1,.22,"triangle",.08)},
- win(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,i*.14,.42,"triangle",.12))},
+ win(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,i*.14,.42,"triangle",.09))},
  click(){tone(740,0,.07,"triangle",.05)},
  shimmer(){[1318,1046,1568].forEach((f,i)=>tone(f,i*.09,.3,"sine",.08))},
  decoy(){tone(392,0,.16,"square",.05);tone(311,.12,.24,"square",.05)},
@@ -891,7 +891,7 @@ function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;play
  $("winText").textContent=`${L.name} in ${fmt(secs)} · ${mistakes} slips (${decoysHit.size} decoys sprung) · ${hints} hints · twin moved ${twinMoves}×`+
   (bestStreak>=3?` · best streak ×${bestStreak}`:"")+
   ` · +${score} points (time bonus ${bonus}). Best total ${totalBest}.`;
- $("next").textContent=L.daily?"Back to levels":level===CAMPAIGN-1?"Play again ↺":"Next level →";
+ $("next").textContent=L.daily?"Back to levels":level===CAMPAIGN-1?"▶ New game":"Next level →";
  $("overlay").classList.add("show");sfx.win();confetti();updateHud();
  /* achievements */
  unlockAch("first");
