@@ -16,7 +16,7 @@ h1{margin:0;font-size:clamp(26px,4vw,42px);letter-spacing:-.02em}h1 span{backgro
 .boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.boards{grid-template-columns:1fr}}
 .card{position:relative;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .tag{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.8;padding:2px 4px 8px}
-canvas.board{width:100%;height:auto;display:block;border-radius:14px;filter:saturate(1.14) contrast(1.045);cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+canvas.board{width:100%;height:auto;display:block;border-radius:14px;filter:saturate(1.14) contrast(1.045);cursor:crosshair;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
 button{border:0;border-radius:999px;padding:12px 18px;min-height:46px;font-weight:800;font-size:15px;cursor:pointer;background:#ffd166;color:#231600;font-family:inherit}
 button.alt{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}
@@ -59,7 +59,7 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 .pop.bad{color:#ff5964}
 @keyframes floatup{0%{opacity:0;margin-top:10px}18%{opacity:1}100%{opacity:0;margin-top:-46px}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40;display:none}
-.banner{margin:10px 0 12px;padding:12px 18px;border-radius:18px;background:linear-gradient(90deg,rgba(255,89,100,.22),rgba(199,125,255,.22),rgba(123,223,242,.18));border:2px solid rgba(255,209,102,.55);display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
+.banner{position:sticky;top:6px;z-index:20;background:linear-gradient(90deg,#3d2440,#2c2a52,#1d3a4a);margin:10px 0 12px;padding:12px 18px;border-radius:18px;background:linear-gradient(90deg,rgba(255,89,100,.22),rgba(199,125,255,.22),rgba(123,223,242,.18));border:2px solid rgba(255,209,102,.55);display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
 .banner .hook{font-size:clamp(17px,2.4vw,25px);font-weight:900;letter-spacing:.01em}
 .banner .hook b{color:#ffd166}.banner .clue{font-size:clamp(14px,1.8vw,18px);font-weight:800}
 .banner .clue b{color:#7bdff2;text-transform:uppercase}
@@ -81,7 +81,7 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 footer{opacity:.65;font-size:13px;margin-top:14px;line-height:1.6}
 @media(max-width:640px){.wrap{padding:8px 8px 14px}h1{font-size:25px}.sub{font-size:12px}
 .pill{font-size:12px;padding:6px 9px;min-height:32px}.banner{padding:10px 12px;margin:8px 0}
-.banner .hook{font-size:16px}.banner .clue{font-size:13px}.boards{gap:8px}.card{padding:6px;border-radius:14px}
+.banner .hook{display:none}.banner .clue{font-size:13px}.banner{top:4px;padding:8px 10px}.boards{gap:8px}.card{padding:6px;border-radius:14px}
 .controls{gap:7px;margin-top:10px}button{padding:10px 13px;min-height:42px;font-size:14px}
 .levels button{padding:6px 10px;min-height:38px}.stats{display:grid;grid-template-columns:repeat(3,1fr)}
 .stat{min-width:0;padding:7px 4px}.stat b{font-size:16px}.stat span{font-size:10px}
@@ -115,6 +115,7 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 <button class="alt" id="restart">↺ Restart</button>
 <button class="alt" id="pauseBtn">⏸ Pause</button>
 <button class="alt" id="muteBtn" aria-label="Toggle sound">🔊</button>
+<button class="alt" id="fsBtn" aria-label="Toggle fullscreen">⛶</button>
 <button class="daily" id="dailyBtn">📅 Daily hunt</button>
 <div class="levels" id="levels"></div><div id="msg" aria-live="polite"></div></div>
 <div class="stats">
@@ -127,23 +128,23 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 <footer>Wrong taps cost 25 points and add 3 seconds. Decoy traps cost 50 points and add 3 seconds. Hints cost 40, break your streak and count as a slip toward stars. Compare has a 3-second cooldown. Chain finds for streak bonuses. Every 22 seconds the living twin quietly moves an unfound difference — watch for the shimmer! Hold “compare” to blink the twin over the original. A fresh <b>daily hunt</b> is seeded every day. Clear scenes to earn <b>🏅 12 badges</b> — and face the <b>👑 BOSS twin</b> in the final scene, where it moves every 12 seconds!<br>Keyboard: <kbd>H</kbd> hint · hold <kbd>C</kbd> compare · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>D</kbd> daily · click a picture then use <kbd>←↑↓→</kbd> + <kbd>Enter</kbd> to tap.</footer>
 </div>
 
-<div class="overlay show" id="startOverlay"><div class="panel" style="max-width:780px">
+<div class="overlay show" id="startOverlay"><div class="panel" role="dialog" aria-modal="true" aria-label="Twin Peaks start menu" style="max-width:780px">
 <h2>Twin <span style="background:linear-gradient(90deg,#ffd166,#ff7b9c,#7bdff2);-webkit-background-clip:text;background-clip:text;color:transparent">Peaks</span></h2>
 <p id="startSub" style="font-size:16.5px;font-weight:700">One picture is lying. Some differences are traps — and the twin moves the real ones while you play.</p>
 <div class="hookstrip">🪤 <b>DECOY TRAPS</b> + <span class="eyes">👀</span> a <b>LIVING TWIN</b><br>only the clue tells the truth!</div>
 <div class="chips" id="startChips"></div>
 <div class="howto">🧩 The clue names what the twin really touched — tap only those. Decoys cost <b>−50 and +3s</b>. Hints −40 and break your streak.<br>👀 Every <b>22s</b> the twin shimmers and <b>moves</b> an unfound difference. 🔥 Chain finds for streak bonuses · hold <b>compare</b> to blink the twin over the original · 📅 a fresh <b>daily hunt</b> every day!</div>
+<div class="row"><button id="playBtn">▶ Play</button><button class="daily" id="dailyBtn2">📅 Daily hunt</button></div>
 <div class="achwall" id="achWall" aria-label="Achievement badges"></div>
 <div id="startLevels" class="levels"></div>
-<div class="row"><button id="playBtn">▶ Play</button><button class="daily" id="dailyBtn2">📅 Daily hunt</button></div>
 <p id="startNote" style="font-size:13px;opacity:.7"></p>
 </div></div>
 
-<div class="overlay" id="overlay"><div class="panel" style="max-width:580px"><div class="stars" id="stars">★★★</div><h2 id="winTitle">Level cleared!</h2><div class="wingrid" id="winGrid"></div><p id="winText"></p>
+<div class="overlay" id="overlay"><div class="panel" role="dialog" aria-modal="true" aria-label="Level cleared" style="max-width:580px"><div class="stars" id="stars">★★★</div><h2 id="winTitle">Level cleared!</h2><div class="wingrid" id="winGrid"></div><p id="winText"></p>
 <canvas id="shareCard" width="920" height="540" aria-label="Shareable score card"></canvas>
 <div class="row"><button id="next">Next level →</button><button class="alt" id="replay">↺ Replay</button><button class="alt" id="shareBtn">🖼 Save score card</button><button class="alt" id="menuBtn">Levels</button></div></div></div>
 
-<div class="overlay" id="pauseOverlay"><div class="panel"><h2>Paused</h2><p>Take a breath. The twin isn't going anywhere.</p>
+<div class="overlay" id="pauseOverlay"><div class="panel" role="dialog" aria-modal="true" aria-label="Paused"><h2>Paused</h2><p>Take a breath. The twin isn't going anywhere.</p>
 <div class="row"><button id="resumeBtn">▶ Resume</button><button class="alt" id="pauseMenuBtn">Levels</button></div></div></div>
 
 <div id="toast" aria-live="polite"></div>
@@ -314,6 +315,12 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);
  if(p&&typeof p==="object"){save.unlocked=Math.min(CAMPAIGN,Math.max(1,p.unlocked|0||1));
   if(p.stars&&typeof p.stars==="object")save.stars=p.stars;
   if(p.best&&typeof p.best==="object")save.best=p.best;
+  /* migration: pre-expansion daily wrote stars/best at old index 12;
+     if campaign progress never passed it, that entry was the daily */
+  if(save.unlocked<=12){delete save.stars[12];delete save.best[12]}
+  Object.keys(save.stars).forEach(k=>{if(+k>=CAMPAIGN)delete save.stars[k]});
+  Object.keys(save.best).forEach(k=>{if(+k>=CAMPAIGN)delete save.best[k]});
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}
   save.muted=!!p.muted;
   if(p.ach&&typeof p.ach==="object")save.ach=p.ach;
   if(p.daily&&typeof p.daily==="object")save.daily={last:String(p.daily.last||""),streak:p.daily.streak|0,best:p.daily.best|0};}}}catch(e){}
@@ -323,7 +330,15 @@ let level=0,found=new Set(),score=0,mistakes=0,hints=0,streak=0,bestStreak=0;
 let elapsedMs=0,runStart=0,playing=false,locked=true,comparing=false;
 let moveRemain=0,hintIdx=-1,hintUntil=0,foundAt={},wrongMarks=[],decoysHit=new Set(),particles=[],shimmerUntil=0,nextMoveAt=0,twinMoves=0,taps=0;
 const ctxL=$("left").getContext("2d"),ctxR=$("right").getContext("2d");
-ctxL.scale(2,2);ctxR.scale(2,2);
+function fitBoards(){[["left",ctxL],["right",ctxR]].forEach(([id,c])=>{const cv=$(id);
+ const cssW=cv.getBoundingClientRect().width||800;
+ const bw=Math.max(400,Math.min(1600,Math.round(cssW*Math.min(devicePixelRatio||1,2))));
+ if(cv.width!==bw){cv.width=bw;cv.height=Math.round(bw*H/W)}
+ const sc=cv.width/W;c.setTransform(sc,0,0,sc,0,0);
+ c.__noisePat=null;c.__brushPat=null})}
+fitBoards();
+let fitTimer=null;
+addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitBoards,180)});
 function clone(o){return JSON.parse(JSON.stringify(o))}
 let _roCache={key:"",objs:null};
 function rightObjs(){const L=LEVELS[level];
@@ -474,7 +489,7 @@ function drawScene(c,objs,t,isRight){
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);
  c.fillStyle=g;c.fillRect(0,0,W,H);
  c.globalAlpha=.35;hills(c,L.ground2,398,86);c.globalAlpha=.22;hills(c,L.ground,424,58);c.globalAlpha=1;
- {const src=L.objs.find(o=>o.t==="sun"||o.t==="moon");
+ {const src=objs.find(o=>(o.t==="sun"||o.t==="moon")&&!o.hide);
   if(src){const gg=c.createRadialGradient(src.x,src.y,10,src.x,src.y,240);
    gg.addColorStop(0,tpl===2?"rgba(255,240,190,.34)":"rgba(255,230,160,.42)");
    gg.addColorStop(1,"rgba(255,230,160,0)");c.fillStyle=gg;c.fillRect(0,0,W,H);
@@ -528,7 +543,7 @@ function drawScene(c,objs,t,isRight){
   D.weed.forEach(wd=>{const sway=REDUCED?0:Math.sin(t/1100+wd.p)*9;c.beginPath();c.moveTo(wd.x,548);
    c.quadraticCurveTo(wd.x+sway,548-wd.h*.55,wd.x+sway*1.6,548-wd.h);c.stroke()})}
  /* soft ground shadows (from original layout, identical both sides) */
- L.objs.forEach(o=>{if(o.y>300&&o.t!=="bubble"){c.fillStyle="rgba(20,30,20,.16)";
+ objs.forEach(o=>{if(!o.hide&&o.y>300&&o.t!=="bubble"){c.fillStyle="rgba(20,30,20,.16)";
   c.beginPath();c.ellipse(o.x,o.y+58*(o.s||1),44*(o.s||1),9*(o.s||1),0,0,7);c.fill()}});
  objs.forEach((o,i)=>drawObj(c,o,i,t));
  /* warm light wash + water sparkle (identical both sides) */
@@ -558,15 +573,16 @@ function drawScene(c,objs,t,isRight){
  v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.14)");
  c.fillStyle=v;c.fillRect(0,0,W,H);
  /* found rings (pop-in) + hint ring + wrong marks */
- L.diffs.forEach((d,idx)=>{if(!found.has(idx))return;const o=L.objs[d.i];
+ const posOf=d=>isRight?objs[d.i]:L.objs[d.i];
+ L.diffs.forEach((d,idx)=>{if(!found.has(idx))return;const o=posOf(d);
   const age=performance.now()-(foundAt[idx]||0),raw=REDUCED?1:Math.min(1,age/300);
   const pop=1+2.2*Math.pow(raw-1,3)+1.2*Math.pow(raw-1,2);
   const r=(RADIUS[o.t]||52)*(o.s||1)*.92*(0.4+0.6*pop)+8;
   ring(c,o.x,o.y,r,"#06d6a0");
   if(raw<1){c.globalAlpha=1-raw;ring(c,o.x,o.y,r+30*raw,"#06d6a0");c.globalAlpha=1}});
- if(hintIdx>=0&&performance.now()<hintUntil){const o=L.objs[L.diffs[hintIdx].i];
+ if(hintIdx>=0&&performance.now()<hintUntil){const o=posOf(L.diffs[hintIdx]);
   const r=118+(REDUCED?0:Math.sin(performance.now()/160)*10);ring(c,o.x,o.y,r,"#ffd166")}
- L.decoys.forEach((d,idx)=>{if(!decoysHit.has(idx))return;const o=L.objs[d.i];
+ L.decoys.forEach((d,idx)=>{if(!decoysHit.has(idx))return;const o=posOf(d);
   c.save();c.setLineDash([10,8]);ring(c,o.x,o.y,(RADIUS[o.t]||52)*(o.s||1)*.92+8,"#c77dff");c.restore();
   c.fillStyle="#c77dff";c.font="900 17px system-ui,sans-serif";c.textAlign="center";
   c.fillText("DECOY",o.x,o.y-(RADIUS[o.t]||52)*(o.s||1)-16)});
@@ -621,7 +637,8 @@ function livingTwinMove(){
  if(hintIdx===slot)hintIdx=-1;
  twinMoves++;shimmerUntil=performance.now()+1250;
  sfx.shimmer();
- toast(level===0&&twinMoves===1?"👀 Living twin! It just moved a difference — watch the shimmer!"
+ toast(REDUCED?"👀 Living twin! It just moved a difference — the clue still holds!"
+       :level===0&&twinMoves===1?"👀 Living twin! It just moved a difference — watch the shimmer!"
        :"👀 The twin shimmered… a difference moved!");
  $("msg").textContent="👀 A difference just moved. The clue still holds!";
  updateHud()}
@@ -641,7 +658,7 @@ function updateHud(){const L=LEVELS[level];
   L.decoys.map((d,i)=>`<div class="slot decoy${decoysHit.has(i)?" on":""}" role="img" aria-label="decoy trap ${decoysHit.has(i)?"sprung":"armed"}" title="decoy trap">${decoysHit.has(i)?"✕":"🪤"}</div>`).join("");
  const totalBest=Object.entries(save.best).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
  const totalStars=Object.entries(save.stars).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
- $("stBest").textContent=save.best[level]||"—";
+ $("stBest").textContent=(L.daily?save.daily.best:save.best[level])||"—";
  $("stTotal").textContent=totalBest;
  $("stStars").textContent=totalStars+"/"+(CAMPAIGN*3);
  $("stAcc").textContent=taps?Math.round(found.size/taps*100)+"%":"—";
@@ -754,7 +771,14 @@ function drawShareCard(stars,secs,acc){
  c.fillText(CAMPAIGN+" scenes · "+TOTAL_DIFFS+" changes · "+TOTAL_DECOYS+" decoy traps · a twin that moves them",W2/2,H2-34);
  cv.style.display="block"}
 /* ---------- game flow ---------- */
-function start(lv){level=lv;const L0=LEVELS[lv];
+let wakeLock=null;
+async function keepAwake(){try{if("wakeLock" in navigator&&!wakeLock){
+ wakeLock=await navigator.wakeLock.request("screen");
+ wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}}
+function letSleep(){try{if(wakeLock)wakeLock.release()}catch(e){}wakeLock=null}
+function start(lv){level=lv;const L0=LEVELS[lv];keepAwake();
+ if(!L0.baseDiffs){L0.baseDiffs=JSON.parse(JSON.stringify(L0.diffs));
+  L0.baseDecoys=JSON.parse(JSON.stringify(L0.decoys))}
  L0.diffs=JSON.parse(JSON.stringify(L0.baseDiffs));
  L0.decoys=JSON.parse(JSON.stringify(L0.baseDecoys));
  found=new Set();foundAt={};wrongMarks=[];
@@ -768,11 +792,11 @@ function start(lv){level=lv;const L0=LEVELS[lv];
  if(matchMedia("(hover:hover)").matches)$("left").focus({preventScroll:true});
  if(LEVELS[lv].boss){sfx.boss();toast("👑 BOSS TWIN! 8 changes, 3 decoys — it moves every 12s!")}}
 function pauseGame(){if(!playing||locked)return;
- cmpOff();
+ cmpOff();letSleep();
  elapsedMs+=performance.now()-runStart;playing=false;
  moveRemain=Math.max(0,nextMoveAt-performance.now());
  $("pauseOverlay").classList.add("show")}
-function resumeGame(){if(playing||locked)return;
+function resumeGame(){if(playing||locked)return;keepAwake();
  runStart=performance.now();playing=true;
  nextMoveAt=performance.now()+(moveRemain||twinInterval());
  $("pauseOverlay").classList.remove("show")}
@@ -790,7 +814,7 @@ function tap(ev,canvas){
  const isRight=canvas.id==="right";
  const ratioOf=d=>{const base=L.objs[d.i];
   const o=isRight?{...base,...Object.fromEntries(Object.entries(d).filter(([k])=>k!=="i"))}:base;
-  const rad=Math.max(42,Math.min(92,(RADIUS[o.t]||52)*(o.s||1)));
+  const rad=Math.max(42,Math.min(132,(RADIUS[o.t]||52)*(o.s||1)));
   return Math.hypot(x-o.x,y-o.y)/rad};
  L.diffs.forEach((d,idx)=>{const ratio=ratioOf(d);
   if(ratio<bestRatio){bestRatio=ratio;best=idx}});
@@ -814,8 +838,9 @@ function tap(ev,canvas){
   const gain=120+Math.min(80,(streak-1)*20);score+=gain;hintIdx=-1;
   sfx.find(streak);
   popup(canvas,x,y,"+"+gain+(streak>=2?" 🔥×"+streak:""));
-  {const o=L.objs[L.diffs[best].i],cols=["#06d6a0","#ffd166","#ff7b9c","#7bdff2"];
-   ["L","R"].forEach(side=>{for(let k=0;k<(lowFx?8:16);k++){const a=Math.random()*6.28,v=60+Math.random()*150;
+  {const cols=["#06d6a0","#ffd166","#ff7b9c","#7bdff2"];
+   ["L","R"].forEach(side=>{const o=side==="R"?rightObjs()[L.diffs[best].i]:L.objs[L.diffs[best].i];
+    for(let k=0;k<(lowFx?8:16);k++){const a=Math.random()*6.28,v=60+Math.random()*150;
     particles.push({side,x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,
      r:2.5+Math.random()*3.5,col:cols[k%4],at:performance.now()})}})}
   const sp=$("streakPill");sp.classList.remove("bounce");void sp.offsetWidth;sp.classList.add("bounce");
@@ -832,13 +857,13 @@ function tap(ev,canvas){
    [{transform:"translateX(0)"},{transform:"translateX(-7px)"},{transform:"translateX(7px)"},{transform:"translateX(0)"}],
    {duration:260});
   updateHud()}}
-function win(){locked=true;elapsedMs+=performance.now()-runStart;playing=false;
+function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;playing=false;
  const secs=seconds(),L=LEVELS[level];
  const bonus=Math.max(0,300-secs*2);score+=bonus;
  const slips=mistakes+hints;
  const stars=(slips<=1||(slips<=2&&secs<=L.par))?3:slips<=4?2:1;
- save.stars[level]=Math.max(save.stars[level]||0,stars);
- save.best[level]=Math.max(save.best[level]||0,score);
+ if(!L.daily){save.stars[level]=Math.max(save.stars[level]||0,stars);
+  save.best[level]=Math.max(save.best[level]||0,score)}
  if(L.daily){if(save.daily.last!==L.daily){
    const y=new Date();y.setDate(y.getDate()-1);
    const yKey=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
@@ -894,8 +919,12 @@ function confetti(){if(REDUCED)return;const cv=$("confetti"),c=cv.getContext("2d
   if(t-t0<2600)requestAnimationFrame(frame);
   else{cv.style.display="none";c.clearRect(0,0,cv.width,cv.height)}})(t0)}
 /* ---------- controls ---------- */
-$("left").addEventListener("pointerdown",e=>tap(e,$("left")));
-$("right").addEventListener("pointerdown",e=>tap(e,$("right")));
+[["left"],["right"]].forEach(([id])=>{const cv=$(id);let downAt=null;
+ cv.addEventListener("pointerdown",e=>{downAt={x:e.clientX,y:e.clientY,id:e.pointerId}});
+ cv.addEventListener("pointerup",e=>{if(!downAt||downAt.id!==e.pointerId)return;
+  const moved=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y);downAt=null;
+  if(moved<8)tap(e,cv)});
+ cv.addEventListener("pointercancel",()=>{downAt=null})});
 $("hint").onclick=()=>{if(locked||!playing)return;
  if(hintIdx>=0&&performance.now()<hintUntil)return;
  const left=LEVELS[level].diffs.map((d,i)=>i).filter(i=>!found.has(i));
@@ -918,6 +947,7 @@ cmp.addEventListener("keyup",cmpOff);
 $("restart").onclick=()=>{sfx.click();start(level)};
 $("pauseBtn").onclick=()=>{sfx.click();pauseGame()};
 $("resumeBtn").onclick=()=>{sfx.click();resumeGame()};
+$("fsBtn").onclick=()=>{sfx.click();try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}};
 $("muteBtn").onclick=()=>{save.muted=!save.muted;persist();refreshButtons();if(!save.muted)sfx.click()};
 $("next").onclick=()=>{sfx.click();if(LEVELS[level].daily)toMenu();else start(level===CAMPAIGN-1?0:level+1)};
 $("replay").onclick=()=>{sfx.click();start(level)};
@@ -934,12 +964,18 @@ $("playBtn").onclick=()=>{sfx.click();
 $("dailyBtn").onclick=()=>{sfx.click();start(CAMPAIGN)};
 $("dailyBtn2").onclick=()=>{sfx.click();start(CAMPAIGN)};
 [["left","L"],["right","R"]].forEach(([id,side])=>{const cv=$(id);
- cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();
+ cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")kbCursor.active=false;
+  const r=cv.getBoundingClientRect();
   hoverPos={side,x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}});
  cv.addEventListener("pointerleave",()=>{if(hoverPos&&hoverPos.side===side)hoverPos=null});
  cv.addEventListener("focus",()=>{kbCursor.side=side;kbCursor.active=true});
  cv.addEventListener("blur",()=>{kbCursor.active=false})});
 document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  if($("pauseOverlay").classList.contains("show"))resumeGame();
+  else if($("overlay").classList.contains("show"))toMenu();
+  else if(playing&&!locked)pauseGame();
+  return}
  const tag=(document.activeElement||{}).tagName;
  if(tag==="CANVAS"){kbCursor.active=true;kbCursor.side=document.activeElement.id==="right"?"R":"L"}
  if(e.key==="c"||e.key==="C"){if(!e.repeat)cmpOn();return}
@@ -959,9 +995,10 @@ document.addEventListener("keydown",e=>{
  else if(kbCursor.active&&(e.key==="Enter"||e.key===" ")&&tag==="CANVAS"){
   e.preventDefault();tap({__x:kbCursor.x,__y:kbCursor.y},$(kbCursor.side==="L"?"left":"right"))}});
 document.addEventListener("keyup",e=>{if(e.key==="c"||e.key==="C")cmpOff()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseGame()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseGame();else if(playing)keepAwake()});
 addEventListener("resize",()=>{const cv=$("confetti");if(cv.style.display==="block"){cv.width=innerWidth;cv.height=innerHeight}});
 /* test hook (read-only state for automated checks) */
+if(location.protocol==="file:"||/^(localhost|127\.)/.test(location.hostname)||/[?&]debug\b/.test(location.search))
 window.__tp={levels:LEVELS,state:()=>({level,found:[...found],decoysHit:[...decoysHit],score,mistakes,hints,streak,twinMoves,playing,locked,unlocked:save.unlocked,totalDiffs:TOTAL_DIFFS,totalDecoys:TOTAL_DECOYS,campaign:CAMPAIGN,daily:DAILY.daily,dailyStreak:save.daily.streak,ach:achCount(),boss:!!LEVELS[level].boss,frameEMA:+frameEMA.toFixed(1),lowFx})};
 refreshButtons();updateHud();requestAnimationFrame(loop);
 /* daily hunt rolls over at midnight */
