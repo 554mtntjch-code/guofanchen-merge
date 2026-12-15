@@ -100,9 +100,12 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 #startOverlay .row{position:sticky;bottom:-6px;background:#16223d;padding:10px 0 4px;z-index:2;box-shadow:0 -14px 18px -10px rgba(0,0,0,.65);border-top:1px solid rgba(255,255,255,.14)}
 @media(max-width:640px){.ach{width:44px}.ach .ic{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.pop,.stars .starPop{animation:none}}
+body.bigtext .sub,body.bigtext .howto,body.bigtext footer{font-size:17px}
+body.bigtext .pill{font-size:16.5px}body.bigtext button{font-size:17.5px}
+body.bigtext .banner .clue{font-size:19px}body.bigtext .stat span{font-size:13px}
 </style></head><body><div class="wrap">
 <header><div><h1>Twin <span>Peaks</span></h1><div class="sub" id="tagline">Spot the difference — but dodge the decoys!</div></div>
-<div class="hud"><div class="pill" id="levelPill">Level 1 · Meadow</div><div class="pill" id="foundPill">Found 0/5</div><div class="pill" id="timePill">⏱ 0:00</div><div class="pill" id="scorePill">Score 0</div><div class="pill hot" id="streakPill" style="display:none">🔥 Streak ×2</div></div></header>
+<div class="hud"><div class="pill" id="levelPill">Level 1 · Meadow</div><div class="pill" id="foundPill">Found 0/5</div><div class="pill" id="timePill">⏱ 0:00</div><div class="pill" id="scorePill">Score 0</div><div class="pill hot" id="streakPill" style="visibility:hidden">🔥 Streak ×2</div></div></header>
 <div class="banner"><div><div class="hook">🪤 <b>DECOY TRAPS</b> + 👀 a <b>LIVING TWIN</b> — only the clue tells the truth!</div>
 <div class="clue" id="clueLine">🧩 Clue: the twin only touched the <b>sky</b> — 2 decoy traps hide elsewhere. Tap a decoy, lose 50!</div></div>
 <div style="text-align:right"><div class="slots" id="slots"></div><div id="twinTimer" style="font-weight:800;font-size:13.5px;margin-top:6px;opacity:.9">👀 twin moves in —</div></div></div>
@@ -119,6 +122,8 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 <button class="alt icon" id="muteBtn" aria-label="Toggle sound">🔊</button>
 <button class="alt icon" id="fsBtn" aria-label="Toggle fullscreen">⛶</button>
 <button class="daily" id="dailyBtn">📅 Daily hunt</button>
+<button class="alt" id="endlessBtn" aria-label="Endless hunt: random scenes, the twin gets faster every round">♾️ Endless</button>
+<button class="alt icon" id="textBtn" aria-label="Toggle larger text">A+</button>
 <div class="levels" id="levels"></div><div id="msg" aria-live="polite"></div></div>
 <div class="stats">
 <div class="stat"><b id="stBest">—</b><span>Level best</span></div>
@@ -127,7 +132,7 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 <div class="stat"><b id="stAcc">—</b><span>Accuracy</span></div>
 <div class="stat"><b id="stMoves">0</b><span>Twin moves</span></div>
 <div class="stat"><b>≤1 slip</b><span>★★★ (or ≤2 &amp; fast)</span></div></div>
-<footer>Wrong taps cost 25 points and add 3 seconds. Decoy traps cost 50 points and add 3 seconds. Hints cost 40, break your streak and count as a slip toward stars. Compare has a 3-second cooldown. Chain finds for streak bonuses. Every 22 seconds the living twin quietly moves an unfound difference — watch for the shimmer! Hold “compare” to blink the twin over the original. A fresh <b>daily hunt</b> is seeded every day. Clear scenes to earn <b>🏅 12 badges</b> — and face the <b>👑 BOSS twin</b> in the final scene, where it moves every 12 seconds!<br>Keyboard: <kbd>H</kbd> hint · hold <kbd>C</kbd> compare · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>D</kbd> daily · click a picture then use <kbd>←↑↓→</kbd> + <kbd>Enter</kbd> to tap.</footer>
+<footer>Wrong taps cost 25 points and add 3 seconds. Decoy traps cost 50 points and add 3 seconds. Hints cost 40, break your streak and count as a slip toward stars. Compare has a 3-second cooldown. Chain finds for streak bonuses. Every 22 seconds the living twin quietly moves an unfound difference — watch for the shimmer! Hold “compare” to blink the twin over the original. A fresh <b>daily hunt</b> is seeded every day. Changes can hide, move, shrink, flip, <b>spin</b> or lose their details — most are shape changes, not just colour. Clear scenes to earn <b>🏅 12 badges</b> — and face the <b>👑 BOSS twin</b> in the final scene, where it moves every 12 seconds!<br>Keyboard: <kbd>H</kbd> hint · hold <kbd>C</kbd> compare · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>D</kbd> daily · click a picture then use <kbd>←↑↓→</kbd> + <kbd>Enter</kbd> to tap.</footer>
 </div>
 
 <div class="overlay show" id="startOverlay"><div class="panel" role="dialog" aria-modal="true" aria-label="Twin Peaks start menu" style="max-width:780px">
@@ -135,8 +140,8 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 <p id="startSub" style="font-size:16.5px;font-weight:700">One picture is lying. Some differences are traps — and the twin moves the real ones while you play.</p>
 <div class="hookstrip">🪤 <b>DECOY TRAPS</b> + <span class="eyes">👀</span> a <b>LIVING TWIN</b><br>only the clue tells the truth!</div>
 <div class="chips" id="startChips"></div>
-<div class="howto"><b>1.</b> Read the clue — it names what the twin really touched.<br><b>2.</b> Tap only those differences. Others are 🪤 decoys: <b>−50 and +3s</b>.<br><b>3.</b> Hurry: every <b>22s</b> the twin shimmers and <b>moves</b> an unfound one. 🔥 Chain finds · hold <b>compare</b> to blink · 📅 daily hunt!</div>
-<div class="row"><button id="playBtn">▶ Play</button><button class="daily" id="dailyBtn2">📅 Daily hunt</button></div>
+<div class="howto"><b>1.</b> Read the clue — it names what the twin really touched.<br><b>2.</b> Tap only those differences. Others are 🪤 decoys: <b>−50 and +3s</b>.<br><b>3.</b> Hurry: every <b>22s</b> the twin shimmers and <b>moves</b> an unfound one. 🔥 Chain finds · hold <b>compare</b> to blink · 📅 daily · ♾️ endless!</div>
+<div class="row"><button id="playBtn">▶ Play</button><button class="daily" id="dailyBtn2">📅 Daily hunt</button><button class="alt" id="endlessBtn2">♾️ Endless hunt</button></div>
 <div class="achwall" id="achWall" aria-label="Achievement badges"></div>
 <div id="startLevels" class="levels"></div>
 <p id="startNote" style="font-size:13px;opacity:.7"></p>
@@ -250,11 +255,12 @@ function rgbDist(h1,h2){const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3
  const a=p(h1),b=p(h2);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])}
 function makeChange(o,i,r,decoy,tpl){
  const types=[];
- if(o.c&&o.c[0]==="#")types.push("color","color");
+ if(o.c&&o.c[0]==="#")types.push("color"); /* single weight: fewer colour-only diffs (colour-blind friendly) */
  types.push("hide","scale","move");
+ if(["sign","boat","cat","fish","turtle","lamp","chest","balloon"].includes(o.t))types.push("spin","spin");
  if(!decoy){
   if(["fish","cat","boat","turtle","sign"].includes(o.t))types.push("flip"); /* bird is symmetric: flip would be invisible */
-  if(o.t==="house"||o.t==="tree"||o.t==="lighthouse"||o.t==="turtle"||o.t==="sign")types.push("detail","detail");
+  if(["house","tree","lighthouse","turtle","sign","flower","mushroom"].includes(o.t))types.push("detail","detail");
  }
  const ty=types[Math.floor(r()*types.length)],ch={i};
  if(ty==="color"){const opts=ALT_COLORS.filter(c=>rgbDist(c,o.c)>170&&!((tpl===2||tpl===4)&&c==="#38618c")); /* dark blue vanishes in night/sea scenes */
@@ -263,12 +269,15 @@ function makeChange(o,i,r,decoy,tpl){
  else if(ty==="scale")ch.s=+(((o.s||1)*(r()<.5?.72:1.3)).toFixed(2));
  else if(ty==="move")ch.x=Math.max(55,Math.min(745,o.x+(r()<.5?-1:1)*(38+r()*16)|0));
  else if(ty==="flip")ch.flip=1;
+ else if(ty==="spin")ch.rot=(r()<.5?-1:1)*(.34+r()*.16); /* ~20-29 degrees: clearly visible, centre unchanged */
  else if(ty==="detail"){
   if(o.t==="house")ch.win=0;
   else if(o.t==="tree")ch.apples=o.apples?0:1;
   else if(o.t==="lighthouse")ch.beam=o.beam?0:1;
   else if(o.t==="turtle")ch.spots=0;
   else if(o.t==="sign"){const chars=["★","♥","♫","☀","☾","⚑"].filter(c=>c!==o.txt);ch.txt=chars[Math.floor(r()*chars.length)]}
+  else if(o.t==="flower")ch.petals=4; /* 6 petals -> 4: shape change, not colour */
+  else if(o.t==="mushroom")ch.spots=0;
  }
  return ch}
 function makeLevel(tpl,clue,tod,li,seed,wantOverride,nameOverride,decoyWant){
@@ -280,7 +289,9 @@ function makeLevel(tpl,clue,tod,li,seed,wantOverride,nameOverride,decoyWant){
  const outCat=objs.map((o,i)=>i).filter(i=>CAT[objs[i].t]!==clue);
  const want=Math.min(wantOverride||(li<3?5:li<9?6:7),inCat.length-1);
  const diffIdx=shuffled(inCat,r).slice(0,want);
- const decoyIdx=shuffled(outCat,r).slice(0,decoyWant||2);
+ const far=outCat.filter(i=>diffIdx.every(j=>Math.hypot(objs[i].x-objs[j].x,objs[i].y-objs[j].y)>=95));
+ const decoyPool=shuffled(far.length>=(decoyWant||2)?far:outCat,r);
+ const decoyIdx=decoyPool.slice(0,decoyWant||2);
  const v=TOD[tpl][tod];
  return{name:nameOverride||(T.name+" "+v[0]),tpl,clue,par:45+want*12,
   sky:v[1]||T.sky,ground:v[2]||T.ground,ground2:v[3]||T.ground2,objs,
@@ -306,13 +317,27 @@ const DAILY=(()=>{const now=new Date(),key=now.getFullYear()+"-"+(now.getMonth()
  const lv=makeLevel(tpl,clue,tod,99,dayNum*7919+13,7,"Daily Hunt · "+mon+" "+now.getDate());
  lv.daily=key;return lv})();
 LEVELS.push(DAILY);
+const ENDLESS_IDX=LEVELS.length;
+LEVELS.push(makeLevel(0,"sky",0,98,1,6,"♾️ Endless Hunt",2)); /* placeholder, regenerated per round */
+let endlessRound=0;
+function rollEndless(round){
+ const clues=["sky","nature","built","creatures"];
+ const combos=[];TEMPLATES.forEach((T,ti)=>clues.forEach(cl=>{
+  if(T.objs.filter(o=>CAT[o.t]===cl).length>=6)combos.push([ti,cl])}));
+ const pick=combos[Math.floor(Math.random()*combos.length)];
+ const tpl=pick[0],tod=Math.floor(Math.random()*TOD[tpl].length);
+ const lv=makeLevel(tpl,pick[1],tod,98,(Math.random()*1e9)|0,
+  Math.min(8,6+Math.floor(round/2)),"♾️ Endless · Round "+round,round>=3?3:2);
+ lv.endless=true;lv.baseDiffs=JSON.parse(JSON.stringify(lv.diffs));
+ lv.baseDecoys=JSON.parse(JSON.stringify(lv.decoys));
+ LEVELS[ENDLESS_IDX]=lv;return lv}
 const TOTAL_DIFFS=LEVELS.slice(0,CAMPAIGN).reduce((a,L)=>a+L.diffs.length,0);
 const TOTAL_DECOYS=LEVELS.slice(0,CAMPAIGN).reduce((a,L)=>a+L.decoys.length,0);
 const RADIUS={sun:64,moon:52,cloud:62,star:38,tree:66,house:80,balloon:54,flower:42,bird:46,mushroom:50,boat:82,lighthouse:62,fish:58,lamp:46,cat:54,turtle:74,jelly:56,coral:56,starfish:42,bubble:36,sign:50,chest:56};
 const $=id=>document.getElementById(id);
 /* ---------- save (corrupt-proof) ---------- */
 const SAVE_KEY="twinPeaksSaveV1";
-let save={unlocked:1,stars:{},best:{},muted:false,ach:{},daily:{last:"",streak:0,best:0}};
+let save={unlocked:1,stars:{},best:{},muted:false,ach:{},daily:{last:"",streak:0,best:0},endlessBest:0,bigText:false};
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);
  if(p&&typeof p==="object"){save.unlocked=Math.min(CAMPAIGN,Math.max(1,p.unlocked|0||1));
   if(p.stars&&typeof p.stars==="object")save.stars=p.stars;
@@ -325,6 +350,7 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);
   save.muted=!!p.muted;
   if(p.ach&&typeof p.ach==="object")save.ach=p.ach;
   if(p.daily&&typeof p.daily==="object")save.daily={last:String(p.daily.last||""),streak:p.daily.streak|0,best:p.daily.best|0};
+  save.endlessBest=p.endlessBest|0;save.bigText=!!p.bigText;
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
 /* ---------- state ---------- */
@@ -384,7 +410,7 @@ const GROUND_T={tree:92,house:88,flower:44,mushroom:40,lamp:58,cat:38,coral:34,s
 function drawObj(c,o,idx,t){
  if(o.hide)return;const s=o.s||1,off=animOff(o,idx,t);
  if(GROUND_T[o.t]!=null){c.fillStyle="rgba(0,0,0,.16)";c.beginPath();c.ellipse(o.x,o.y+GROUND_T[o.t]*s,52*s,10*s,0,0,7);c.fill()}
- c.save();c.translate(o.x+off.x,o.y+off.y);c.scale(s*(o.flip?-1:1),s);
+ c.save();c.translate(o.x+off.x,o.y+off.y);if(o.rot)c.rotate(o.rot);c.scale(s*(o.flip?-1:1),s);
  switch(o.t){
  case"sun":{const rot=REDUCED?0:t/9000;for(let i=0;i<8;i++){const a=rot+i*Math.PI/4;c.strokeStyle=o.c;c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(Math.cos(a)*52,Math.sin(a)*52);c.lineTo(Math.cos(a)*72,Math.sin(a)*72);c.stroke()}
   const g=c.createRadialGradient(-14,-14,8,0,0,46);g.addColorStop(0,shade(o.c,34));g.addColorStop(1,o.c);circle(c,0,0,44,g);
@@ -414,14 +440,14 @@ function drawObj(c,o,idx,t){
   c.strokeStyle="#555";c.lineWidth=2;c.beginPath();c.moveTo(0,24);c.quadraticCurveTo(10,48,-4,74);c.stroke();break}
  case"flower":c.strokeStyle="#2e9e5b";c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(4,22,0,44);c.stroke();
   c.fillStyle="#35b26f";c.beginPath();c.ellipse(11,26,11,5.5,-.6,0,7);c.fill();
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;circle(c,Math.cos(a)*17,Math.sin(a)*17-8,13,o.c)}
+  {const np=o.petals||6;for(let i=0;i<np;i++){const a=i*2*Math.PI/np-Math.PI/2;circle(c,Math.cos(a)*17,Math.sin(a)*17-8,13,o.c)}}
   circle(c,0,-8,11,"#fff3b0");circle(c,-3,-11,3,"#e8a13a");circle(c,4,-5,2.6,"#e8a13a");break;
  case"bird":{const flap=REDUCED?0:Math.sin(t/260+idx*2)*7;c.strokeStyle=o.c;c.lineWidth=6;c.lineCap="round";
   c.beginPath();c.arc(-18,flap*.4,18,Math.PI*1.05,Math.PI*1.95);c.stroke();
   c.beginPath();c.arc(18,flap*.4,18,Math.PI*1.05,Math.PI*1.95);c.stroke();break}
  case"mushroom":rr(c,-13,0,26,38,9,"#fff1d6");{const g=c.createLinearGradient(0,-44,0,4);g.addColorStop(0,shade(o.c,30));g.addColorStop(1,o.c);
   c.fillStyle=g;c.beginPath();c.arc(0,2,42,Math.PI,0);c.closePath();c.fill()}
-  circle(c,-18,-18,7,"#fff");circle(c,14,-26,6,"#fff");circle(c,24,-8,5,"#fff");break;
+  if(o.spots!==0){circle(c,-18,-18,7,"#fff");circle(c,14,-26,6,"#fff");circle(c,24,-8,5,"#fff")}break;
  case"boat":tri(c,0,-95,0,10,62,10,o.sail);tri(c,-6,-80,-6,10,-48,10,shade(o.sail,-18));
   c.fillStyle=o.c;c.beginPath();c.moveTo(-78,18);c.lineTo(82,18);c.lineTo(52,58);c.lineTo(-48,58);c.closePath();c.fill();
   rr(c,-66,24,132,9,4,"rgba(255,255,255,.55)");rr(c,-3,-105,6,120,3,"#5a3d2b");
@@ -545,6 +571,68 @@ function drawScene(c,objs,t,isRight){
   c.strokeStyle="#1d9e75";c.lineWidth=6;c.lineCap="round";
   D.weed.forEach(wd=>{const sway=REDUCED?0:Math.sin(t/1100+wd.p)*9;c.beginPath();c.moveTo(wd.x,548);
    c.quadraticCurveTo(wd.x+sway,548-wd.h*.55,wd.x+sway*1.6,548-wd.h);c.stroke()})}
+ /* background landmarks: denser, more painterly scenes (identical both sides) */
+ if(tpl===0){c.fillStyle="rgba(46,125,80,.5)";[30,120,660,750].forEach((x,i)=>{const h=70+(i%3)*22;
+   tri(c,x-30,448,x,448-h,x+30,448,"rgba(46,125,80,.5)");rr(c,x-4,448-h*.32,8,h*.32,3,"rgba(90,60,35,.55)")});
+  c.strokeStyle="rgba(56,97,140,.55)";c.lineWidth=3;c.lineCap="round";
+  [[250,120],[560,86],[690,150]].forEach((b,i)=>{const f=REDUCED?0:Math.sin(t/300+i*2)*3;
+   c.beginPath();c.arc(b[0]-11,b[1]+f,11,Math.PI*1.1,Math.PI*1.9);c.stroke();
+   c.beginPath();c.arc(b[0]+11,b[1]+f,11,Math.PI*1.1,Math.PI*1.9);c.stroke()});
+  if(!REDUCED)[[180,300],[620,260]].forEach((b,i)=>{const bx=b[0]+Math.sin(t/900+i*2.4)*22,by=b[1]+Math.sin(t/620+i)*12,
+    flap=Math.abs(Math.sin(t/130+i))*0.75+0.25;
+   c.save();c.translate(bx,by);c.scale(flap,1);
+   c.fillStyle=i?"#c77dff":"#ff9f1c";
+   c.beginPath();c.ellipse(-9,0,10,6,-.5,0,7);c.fill();c.beginPath();c.ellipse(9,0,10,6,.5,0,7);c.fill();
+   c.restore();circle(c,bx,by,2.6,"#333")})}
+ if(tpl===1){c.fillStyle="rgba(40,70,110,.4)";
+  [[90,300],[470,286],[700,318]].forEach((b,i)=>{tri(c,b[0],b[1]-64,b[0],b[1]+6,b[0]+40,b[1]+6,"rgba(255,255,255,.5)");
+   c.beginPath();c.moveTo(b[0]-34,b[1]+12);c.lineTo(b[0]+48,b[1]+12);c.lineTo(b[0]+34,b[1]+26);c.lineTo(b[0]-20,b[1]+26);c.closePath();c.fill()});
+  [[330,486],[640,520]].forEach((b,i)=>{const bob=REDUCED?0:Math.sin(t/900+i*2)*3;
+   c.fillStyle="#e63946";c.beginPath();c.moveTo(b[0]-13,b[1]+bob);c.lineTo(b[0]+13,b[1]+bob);c.lineTo(b[0]+7,b[1]+16+bob);c.lineTo(b[0]-7,b[1]+16+bob);c.closePath();c.fill();
+   c.fillStyle="#fff";c.fillRect(b[0]-10,b[1]+4+bob,20,5);circle(c,b[0],b[1]-6+bob,5,"#ffd166")});
+  c.strokeStyle="rgba(90,61,43,.5)";c.lineWidth=3;
+  [[210,110],[620,96]].forEach((b,i)=>{const f=REDUCED?0:Math.sin(t/280+i*2)*3;
+   c.beginPath();c.arc(b[0]-10,b[1]+f,10,Math.PI*1.1,Math.PI*1.9);c.stroke();
+   c.beginPath();c.arc(b[0]+10,b[1]+f,10,Math.PI*1.1,Math.PI*1.9);c.stroke()})}
+ if(tpl===2){[150,400,650].forEach(x=>{const gg=c.createRadialGradient(x,486,6,x,486,86);
+   gg.addColorStop(0,"rgba(255,209,102,.20)");gg.addColorStop(1,"rgba(255,209,102,0)");
+   c.fillStyle=gg;c.fillRect(x-90,392,180,150)});
+  c.fillStyle="rgba(10,14,34,.85)";[60,330,590].forEach((x,i)=>{rr(c,x,252-(i%2)*26,16,64,3,"rgba(10,14,34,.85)");
+   if(!REDUCED)for(let k=0;k<3;k++){const ph=((t/2200)+k/3+i*.2)%1;
+    circle(c,x+8+ph*22,244-(i%2)*26-ph*52,5+ph*10,"rgba(200,205,230,"+(.28*(1-ph))+")")}});
+  c.strokeStyle="rgba(168,184,232,.5)";c.lineWidth=2.6;
+  [[180,96],[470,76]].forEach((b,i)=>{const f=REDUCED?0:Math.sin(t/320+i*2)*3;
+   c.beginPath();c.arc(b[0]-9,b[1]+f,9,Math.PI*1.1,Math.PI*1.9);c.stroke();
+   c.beginPath();c.arc(b[0]+9,b[1]+f,9,Math.PI*1.1,Math.PI*1.9);c.stroke()})}
+ if(tpl===3){c.fillStyle="rgba(122,63,16,.55)";
+  [[16,470],[742,462],[392,486]].forEach((b,i)=>{circle(c,b[0],b[1],34+(i%2)*8,"rgba(160,82,26,.75)");
+   circle(c,b[0]+26,b[1]+8,24,"rgba(183,94,30,.75)");circle(c,b[0]-24,b[1]+10,22,"rgba(140,70,22,.75)")});
+  c.strokeStyle="rgba(106,4,15,.5)";c.lineWidth=3;
+  [[300,110],[540,92]].forEach((b,i)=>{const f=REDUCED?0:Math.sin(t/300+i*2)*3;
+   c.beginPath();c.arc(b[0]-10,b[1]+f,10,Math.PI*1.1,Math.PI*1.9);c.stroke();
+   c.beginPath();c.arc(b[0]+10,b[1]+f,10,Math.PI*1.1,Math.PI*1.9);c.stroke()})}
+ if(tpl===4){c.fillStyle="rgba(6,44,66,.8)";
+  [[-14,470],[714,452]].forEach((b,i)=>{c.beginPath();c.moveTo(b[0],560);c.lineTo(b[0]+18,b[1]);
+   c.lineTo(b[0]+62,b[1]+34);c.lineTo(b[0]+96,560);c.closePath();c.fill()});
+  c.strokeStyle="rgba(170,235,255,.20)";c.lineWidth=3;c.lineCap="round";
+  for(let i=0;i<12;i++){const cx=(i*137)%W,cy=492+((i*53)%52),w=24+(i%4)*10,
+    dx=REDUCED?0:Math.sin(t/800+i*1.4)*6;
+   c.beginPath();c.arc(cx+dx,cy,w/2,Math.PI*1.1,Math.PI*1.9);c.stroke()}
+  if(!REDUCED)[[200,240],[600,150]].forEach((b,i)=>{const fx=b[0]+Math.sin(t/1700+i*2.2)*30,
+    fy=b[1]+Math.sin(t/1100+i)*9;c.globalAlpha=.5;
+   c.fillStyle="#0a4a66";c.beginPath();c.ellipse(fx,fy,17,9,0,0,7);c.fill();
+   tri(c,fx+15,fy,fx+29,fy-9,fx+29,fy+9,"#0a4a66");c.globalAlpha=1})}
+ if(tpl===5){c.fillStyle="rgba(150,60,90,.5)";
+  rr(c,352,268,13,118,4,"rgba(160,64,92,.62)");rr(c,435,268,13,118,4,"rgba(160,64,92,.62)");
+  rr(c,330,244,140,17,7,"rgba(175,72,104,.66)");rr(c,344,292,112,12,6,"rgba(160,64,92,.6)");
+  [[96,452],[668,446]].forEach(b=>{rr(c,b[0]-7,b[1],14,42,4,"rgba(120,110,105,.85)");
+   rr(c,b[0]-17,b[1]-24,34,26,6,"rgba(140,130,125,.9)");
+   circle(c,b[0],b[1]-11,7,"rgba(255,220,150,.95)");
+   tri(c,b[0]-22,b[1]-24,b[0],b[1]-44,b[0]+22,b[1]-24,"rgba(110,100,96,.9)")});
+  c.strokeStyle="rgba(140,58,84,.5)";c.lineWidth=3;
+  [[260,104],[580,84]].forEach((b,i)=>{const f=REDUCED?0:Math.sin(t/300+i*2)*3;
+   c.beginPath();c.arc(b[0]-10,b[1]+f,10,Math.PI*1.1,Math.PI*1.9);c.stroke();
+   c.beginPath();c.arc(b[0]+10,b[1]+f,10,Math.PI*1.1,Math.PI*1.9);c.stroke()})}
  /* soft ground shadows (from original layout, identical both sides) */
  objs.forEach(o=>{if(!o.hide&&o.y>300&&o.t!=="bubble"){c.fillStyle="rgba(20,30,20,.16)";
   c.beginPath();c.ellipse(o.x,o.y+58*(o.s||1),44*(o.s||1),9*(o.s||1),0,0,7);c.fill()}});
@@ -626,7 +714,9 @@ function loop(t){
 let toastTimer=null;
 function toast(text){const el=$("toast");el.textContent=text;el.classList.add("show");
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
-function twinInterval(){return LEVELS[level].boss?12000:22000}
+function twinInterval(){const L=LEVELS[level];
+ if(L.endless)return Math.max(10000,22000-(endlessRound-1)*1500);
+ return L.boss?12000:22000}
 function livingTwinMove(){
  nextMoveAt=performance.now()+twinInterval();
  const L=LEVELS[level];
@@ -649,11 +739,11 @@ function livingTwinMove(){
 function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function starStr(n){return n?"★".repeat(n)+"☆".repeat(3-n):""}
 function updateHud(){const L=LEVELS[level];
- $("levelPill").textContent=L.daily?`📅 ${L.name}`:`Level ${level+1} · ${L.name}`;
+ $("levelPill").textContent=(L.daily||L.endless)?L.name:`Level ${level+1} · ${L.name}`;
  $("foundPill").textContent=`Found ${found.size}/${L.diffs.length}`;
  $("timePill").textContent="⏱ "+fmt(seconds());
  $("scorePill").textContent="Score "+score;
- const sp=$("streakPill");sp.style.display=streak>=2?"flex":"none";
+ const sp=$("streakPill");sp.style.visibility=streak>=2?"visible":"hidden"; /* reserve space: no layout shift mid-aim */
  if(streak>=2)sp.textContent="🔥 Streak ×"+streak;
  $("clueLine").innerHTML=(L.boss?"👑 <b>BOSS</b> — the twin moves every <b>12s</b>! ":"")+"🧩 Clue: the twin only touched <b>"+CLUE_TXT[L.clue]+"</b> — "+
   L.decoys.length+" decoy traps hide elsewhere. Tap a decoy: −50 and +3s!";
@@ -661,7 +751,7 @@ function updateHud(){const L=LEVELS[level];
   L.decoys.map((d,i)=>`<div class="slot decoy${decoysHit.has(i)?" on":""}" role="img" aria-label="decoy trap ${decoysHit.has(i)?"sprung":"armed"}" title="decoy trap">${decoysHit.has(i)?"✕":"🪤"}</div>`).join("");
  const totalBest=Object.entries(save.best).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
  const totalStars=Object.entries(save.stars).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
- $("stBest").textContent=(L.daily?save.daily.best:save.best[level])||"—";
+ $("stBest").textContent=(L.endless?("R"+(save.endlessBest||0)):L.daily?save.daily.best:save.best[level])||"—";
  $("stTotal").textContent=totalBest;
  $("stStars").textContent=totalStars+"/"+(CAMPAIGN*3);
  $("stAcc").textContent=(taps+hints)?Math.round(found.size/(taps+hints)*100)+"%":"—";
@@ -692,7 +782,7 @@ function refreshButtons(){buildLevelButtons($("levels"),i=>start(i));
  const dl=dailyDone?"📅 Daily ✓":"📅 Daily hunt"+(save.daily.streak?" 🔥×"+save.daily.streak:"");
  $("dailyBtn").textContent=dl;$("dailyBtn2").textContent=dl;
  $("tagline").textContent=`${CAMPAIGN} scenes + daily hunt · ${TOTAL_DIFFS} sneaky changes · ${TOTAL_DECOYS} decoy traps · 👑 boss twin · 🏅 ${ACH.length} badges`;
- $("startChips").innerHTML=`<span class="chip"><b>${CAMPAIGN}</b> scenes</span><span class="chip"><b>${TOTAL_DIFFS}</b> sneaky changes</span><span class="chip"><b>${TOTAL_DECOYS}</b> decoy traps</span><span class="chip"><b>${CAMPAIGN*3}</b> stars</span><span class="chip">👑 boss</span><span class="chip">🏅 <b>${achCount()}/${ACH.length}</b> badges</span><span class="chip">📅 daily hunt</span>`;
+ $("startChips").innerHTML=`<span class="chip"><b>${CAMPAIGN}</b> scenes</span><span class="chip"><b>${TOTAL_DIFFS}</b> sneaky changes</span><span class="chip"><b>${TOTAL_DECOYS}</b> decoy traps</span><span class="chip"><b>${CAMPAIGN*3}</b> stars</span><span class="chip">👑 boss</span><span class="chip">🏅 <b>${achCount()}/${ACH.length}</b> badges</span><span class="chip">📅 daily hunt</span><span class="chip">♾️ endless${save.endlessBest?" · best round <b>"+save.endlessBest+"</b>":""}</span>`;
  renderAchWall();
  const nextUnplayed=LEVELS.slice(0,CAMPAIGN).findIndex((L,i)=>i+1<=save.unlocked&&!save.stars[i]);
  $("playBtn").textContent="▶ Play level "+((nextUnplayed>=0?nextUnplayed:0)+1);
@@ -823,7 +913,7 @@ function tap(ev,canvas){
   if(ratio<bestRatio){bestRatio=ratio;best=idx}});
  L.decoys.forEach((d,idx)=>{const ratio=ratioOf(d);
   if(ratio<decoyRatio){decoyRatio=ratio;bestDecoy=idx}});
- if(bestDecoy>=0&&decoyRatio<=1&&decoyRatio<=bestRatio){
+ if(bestDecoy>=0&&decoyRatio<=1&&decoyRatio*1.25<bestRatio){
   if(decoysHit.has(bestDecoy)){$("msg").textContent="That was a decoy — leave it.";return}
   decoysHit.add(bestDecoy);taps++;mistakes++;streak=0;
   score=Math.max(0,score-50);elapsedMs+=3000;
@@ -865,7 +955,8 @@ function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;play
  const bonus=Math.max(0,300-secs*2);score+=bonus;
  const slips=mistakes+hints;
  const stars=(slips<=1||(slips<=2&&secs<=L.par))?3:slips<=4?2:1;
- if(!L.daily){save.stars[level]=Math.max(save.stars[level]||0,stars);
+ if(L.endless){save.endlessBest=Math.max(save.endlessBest,endlessRound)}
+ else if(!L.daily){save.stars[level]=Math.max(save.stars[level]||0,stars);
   save.best[level]=Math.max(save.best[level]||0,score)}
  if(L.daily){if(save.daily.last!==L.daily){
    const y=new Date();y.setDate(y.getDate()-1);
@@ -873,11 +964,11 @@ function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;play
    save.daily.streak=save.daily.last===yKey?save.daily.streak+1:1;
    save.daily.last=L.daily}
   save.daily.best=Math.max(save.daily.best,score)}
- else save.unlocked=Math.max(save.unlocked,Math.min(CAMPAIGN,level+2));
+ else if(!L.endless)save.unlocked=Math.max(save.unlocked,Math.min(CAMPAIGN,level+2));
  persist();refreshButtons();
  $("stars").innerHTML=[1,2,3].map(i=>
   `<span class="starPop" style="animation-delay:${(i-1)*.22}s;color:${i<=stars?"#ffd166":"#46506b"}">★</span>`).join("");
- $("winTitle").textContent=L.daily?"📅 Daily hunt cleared!":L.boss?"👑 BOSS TWIN DEFEATED! 🎉":level===CAMPAIGN-1?"You cleared every twin! 🎉":"Level cleared!";
+ $("winTitle").textContent=L.endless?("♾️ Round "+endlessRound+" cleared — twin speeds up!"):L.daily?"📅 Daily hunt cleared!":L.boss?"👑 BOSS TWIN DEFEATED! 🎉":level===CAMPAIGN-1?"You cleared every twin! 🎉":"Level cleared!";
  const totalBest=Object.entries(save.best).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
  const acc=(taps+hints)?Math.round(found.size/(taps+hints)*100):100;
  const totStars=Object.entries(save.stars).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
@@ -891,7 +982,7 @@ function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;play
  $("winText").textContent=`${L.name} in ${fmt(secs)} · ${mistakes} slips (${decoysHit.size} decoys sprung) · ${hints} hints · twin moved ${twinMoves}×`+
   (bestStreak>=3?` · best streak ×${bestStreak}`:"")+
   ` · +${score} points (time bonus ${bonus}). Best total ${totalBest}.`;
- $("next").textContent=L.daily?"Back to levels":level===CAMPAIGN-1?"▶ New game":"Next level →";
+ $("next").textContent=L.endless?("♾️ Round "+(endlessRound+1)+" →"):L.daily?"Back to levels":level===CAMPAIGN-1?"▶ New game":"Next level →";
  $("overlay").classList.add("show");sfx.win();confetti();updateHud();
  /* achievements */
  unlockAch("first");
@@ -952,8 +1043,18 @@ $("restart").onclick=()=>{sfx.click();start(level)};
 $("pauseBtn").onclick=()=>{sfx.click();pauseGame()};
 $("resumeBtn").onclick=()=>{sfx.click();resumeGame()};
 $("fsBtn").onclick=()=>{sfx.click();try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+function applyTextSize(){document.body.classList.toggle("bigtext",!!save.bigText);
+ $("textBtn").textContent=save.bigText?"A−":"A+";
+ $("textBtn").setAttribute("aria-label",save.bigText?"Use normal text size":"Use larger text")}
+$("textBtn").onclick=()=>{save.bigText=!save.bigText;persist();applyTextSize();sfx.click()};
 $("muteBtn").onclick=()=>{save.muted=!save.muted;persist();refreshButtons();if(!save.muted)sfx.click()};
-$("next").onclick=()=>{sfx.click();if(LEVELS[level].daily)toMenu();else start(level===CAMPAIGN-1?0:level+1)};
+$("next").onclick=()=>{sfx.click();const L=LEVELS[level];
+ if(L.endless){endlessRound++;rollEndless(endlessRound);start(ENDLESS_IDX)}
+ else if(L.daily)toMenu();else start(level===CAMPAIGN-1?0:level+1)};
+function startEndless(){endlessRound=1;rollEndless(1);start(ENDLESS_IDX);
+ toast("♾️ Endless hunt! Random scenes — the twin moves faster every round.")}
+$("endlessBtn").onclick=()=>{sfx.click();startEndless()};
+$("endlessBtn2").onclick=()=>{sfx.click();startEndless()};
 $("replay").onclick=()=>{sfx.click();start(level)};
 $("shareBtn").onclick=()=>{sfx.click();const a=document.createElement("a");
  a.download="twin-peaks-score.png";a.href=$("shareCard").toDataURL("image/png");a.click();
@@ -1004,7 +1105,7 @@ addEventListener("resize",()=>{const cv=$("confetti");if(cv.style.display==="blo
 /* test hook (read-only state for automated checks) */
 if(location.protocol==="file:"||/^(localhost|127\.)/.test(location.hostname)||/[?&]debug\b/.test(location.search))
 window.__tp={levels:LEVELS,state:()=>({level,found:[...found],decoysHit:[...decoysHit],score,mistakes,hints,streak,twinMoves,playing,locked,unlocked:save.unlocked,totalDiffs:TOTAL_DIFFS,totalDecoys:TOTAL_DECOYS,campaign:CAMPAIGN,daily:DAILY.daily,dailyStreak:save.daily.streak,ach:achCount(),boss:!!LEVELS[level].boss,frameEMA:+frameEMA.toFixed(1),lowFx})};
-refreshButtons();updateHud();requestAnimationFrame(loop);
+refreshButtons();updateHud();applyTextSize();requestAnimationFrame(loop);
 /* daily hunt rolls over at midnight */
 setInterval(()=>{const n=new Date(),k=n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate();
  if(k!==DAILY.daily&&!playing)location.reload()},30000);
