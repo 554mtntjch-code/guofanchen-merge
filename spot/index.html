@@ -1,23 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Twin Peaks — spot the difference, dodge the decoy traps, and catch the living twin that moves differences while you play. 21 scenes, 128 changes, 43 decoy traps, a boss twin, endless mode, daily hunts and 12 badges.">
 <meta name="theme-color" content="#16223d">
-<meta property="og:title" content="Twin Peaks — One Picture Is Lying">
-<meta property="og:description" content="Spot the difference, dodge the decoys, outsmart the living twin. 21 scenes, 128 changes, 43 decoy traps + daily hunt + endless + boss.">
+<meta property="og:title" content="Twin Peaks — Spot the Lying Picture!">
+<meta property="og:description" content="Spot the lying picture! Dodge the decoys, outsmart the living twin. 21 scenes, 128 changes, 43 decoy traps + daily hunt + endless + boss.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guofanchen.xyz/spot/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%A4%3C/text%3E%3C/svg%3E">
-<title>Twin Peaks — One Picture Is Lying: 21 Scenes, 128 Changes, 43 Decoy Traps, a Boss Twin &amp; 12 Badges</title>
+<title>Twin Peaks — Spot the Lying Picture! 21 Scenes, 128 Changes, 43 Decoy Traps &amp; a Living Twin</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1000px 600px at 20% -10%,#2b4c7e,transparent),radial-gradient(900px 500px at 110% 10%,#5b2a6e,transparent),#0d1526;color:#eef3ff;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1100px 640px at 50% -12%,rgba(255,209,102,.20),transparent 62%),radial-gradient(900px 560px at 112% 6%,rgba(123,223,242,.13),transparent),repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 2px,transparent 2px 46px),linear-gradient(180deg,#1c2742,#101a30 46%,#0a1120);color:#eef3ff;min-height:100vh}
 .wrap{max-width:1440px;margin:0 auto;padding:12px 16px 18px}header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:clamp(26px,4vw,42px);letter-spacing:-.02em}h1 span{background:linear-gradient(90deg,#ffd166,#ff7b9c,#7bdff2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{opacity:.82;margin-top:4px;font-size:14px}.hud{display:flex;gap:8px;flex-wrap:wrap}.pill{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);padding:8px 12px;border-radius:999px;font-weight:700;font-size:14px;min-height:38px;display:flex;align-items:center}
-.pill.hot{background:linear-gradient(90deg,#ff7b9c,#ffb703);color:#2b0a16;border-color:transparent}
+.pill.hot{background:linear-gradient(90deg,#ff7b9c,#ffb703);color:#2b0a16;border-color:transparent}#foundPill{background:linear-gradient(180deg,#ffe9a8,#ffb703);color:#3a2400;border:2px solid #fff0c2;font-size:19px;padding:9px 20px;box-shadow:0 6px 22px rgba(255,183,3,.4)}
 .bar{height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff7b9c);transition:width .35s}
 .boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.boards{grid-template-columns:1fr}}
-.card{position:relative;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.tag{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.8;padding:2px 4px 8px}
-canvas.board{width:100%;height:auto;display:block;border-radius:14px;filter:saturate(1.14) contrast(1.045);cursor:crosshair;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.card{position:relative;border-radius:10px;padding:16px 16px 12px;background:linear-gradient(145deg,#8a5a33,#6b4226 30%,#7d4f2a 52%,#54331d 78%,#6f472a);border:1px solid #3d2716;box-shadow:inset 0 2px 3px rgba(255,220,170,.55),inset 0 -3px 6px rgba(0,0,0,.55),inset 3px 0 5px rgba(0,0,0,.35),inset -3px 0 5px rgba(255,220,170,.22),0 26px 60px rgba(0,0,0,.6)}.card::before{content:"";position:absolute;inset:7px;border-radius:6px;border:2px solid rgba(255,209,102,.85);box-shadow:inset 0 0 0 2px rgba(90,55,20,.9),0 1px 2px rgba(0,0,0,.5);pointer-events:none;z-index:3}.card::after{content:"";position:absolute;left:12%;right:12%;bottom:-16px;height:22px;background:radial-gradient(50% 100% at 50% 0,rgba(0,0,0,.55),transparent 70%);pointer-events:none}
+.tag{position:relative;z-index:4;width:max-content;max-width:92%;margin:2px auto 10px;padding:4px 20px;font-size:13px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#4a3208;background:linear-gradient(180deg,#ffe9a8,#e8b64c 55%,#c9932f);border:1px solid #8a6420;border-radius:4px;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 2px 5px rgba(0,0,0,.45);text-align:center}
+canvas.board{position:relative;z-index:1;width:100%;height:auto;display:block;border-radius:3px;filter:saturate(1.22) contrast(1.06);cursor:crosshair;touch-action:pan-y;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 2px rgba(40,24,10,.85),0 2px 10px rgba(0,0,0,.5)}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
 button{border:0;border-radius:999px;padding:12px 18px;min-height:46px;font-weight:800;font-size:15px;cursor:pointer;background:#ffd166;color:#231600;font-family:inherit}
 button.alt{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}
@@ -84,7 +84,7 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 footer{opacity:.65;font-size:13px;margin-top:14px;line-height:1.6}
 @media(max-width:640px){.wrap{padding:8px 8px 14px}h1{font-size:25px}.sub{font-size:12px}
 .pill{font-size:12px;padding:6px 9px;min-height:32px}.banner{padding:10px 12px;margin:8px 0}
-.banner .hook{display:none}.banner .clue{font-size:13px}.banner{top:4px;padding:8px 10px}.boards{gap:8px}.card{padding:6px;border-radius:14px}
+.banner .hook{display:none}.banner .clue{font-size:13px}.banner{top:4px;padding:8px 10px}.boards{gap:8px}.card{padding:10px 10px 8px;border-radius:8px}.tag{font-size:11px;padding:3px 14px;margin-bottom:7px}#foundPill{font-size:15px;padding:7px 14px}
 .controls{gap:7px;margin-top:10px}button{padding:10px 13px;min-height:42px;font-size:14px}
 .levels button{padding:6px 10px;min-height:38px}.stats{display:grid;grid-template-columns:repeat(3,1fr)}
 .stat{min-width:0;padding:7px 4px}.stat b{font-size:16px}.stat span{font-size:10px}
@@ -438,6 +438,7 @@ function drawObj(c,o,idx,t){
  if(o.hide)return;const s=o.s||1,off=animOff(o,idx,t);
  if(GROUND_T[o.t]!=null){c.fillStyle="rgba(0,0,0,.16)";c.beginPath();c.ellipse(o.x,o.y+GROUND_T[o.t]*s,52*s,10*s,0,0,7);c.fill()}
  c.save();c.translate(o.x+off.x,o.y+off.y);if(o.rot)c.rotate(o.rot);c.scale(s*(o.flip?-1:1),s);
+ if(!lowFx){c.shadowColor="rgba(24,18,40,.38)";c.shadowBlur=9;c.shadowOffsetY=5}
  switch(o.t){
  case"sun":{const rot=REDUCED?0:t/9000;for(let i=0;i<8;i++){const a=rot+i*Math.PI/4;c.strokeStyle=o.c;c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(Math.cos(a)*52,Math.sin(a)*52);c.lineTo(Math.cos(a)*72,Math.sin(a)*72);c.stroke()}
   const g=c.createRadialGradient(-14,-14,8,0,0,46);g.addColorStop(0,shade(o.c,34));g.addColorStop(1,o.c);circle(c,0,0,44,g);
@@ -542,9 +543,15 @@ const BRUSH=(()=>{const n=document.createElement("canvas");n.width=n.height=360;
 let hoverPos=null,kbCursor={x:400,y:280,side:"L",active:false};
 function drawScene(c,objs,t,isRight){
  const L=LEVELS[level],D=DECOR[L.tpl],tpl=L.tpl;
- const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,shade(L.sky[0],-26));g.addColorStop(.42,L.sky[0]);g.addColorStop(.78,L.sky[1]);g.addColorStop(1,shade(L.sky[1],-14));
  c.fillStyle=g;c.fillRect(0,0,W,H);
- c.globalAlpha=.35;hills(c,L.ground2,398,86);c.globalAlpha=.22;hills(c,L.ground,424,58);c.globalAlpha=1;
+ /* distant ridge silhouette (identical both sides) */
+ c.fillStyle=tpl===4?"rgba(4,40,66,.5)":tpl===2?"rgba(16,20,52,.75)":"rgba(70,110,140,.34)";
+ c.beginPath();c.moveTo(0,404);c.lineTo(90,318);c.lineTo(168,378);c.lineTo(262,296);c.lineTo(352,372);
+ c.lineTo(452,306);c.lineTo(548,380);c.lineTo(648,322);c.lineTo(728,384);c.lineTo(W,340);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();
+ c.fillStyle="rgba(255,255,255,.5)";
+ [[262,296],[452,306],[90,318]].forEach(pk=>{c.beginPath();c.moveTo(pk[0]-17,pk[1]+24);c.lineTo(pk[0],pk[1]);c.lineTo(pk[0]+17,pk[1]+24);c.lineTo(pk[0]+6,pk[1]+16);c.lineTo(pk[0],pk[1]+24);c.lineTo(pk[0]-7,pk[1]+15);c.closePath();c.fill()});
+ c.globalAlpha=.5;hills(c,L.ground2,404,80);c.globalAlpha=.34;hills(c,L.ground,428,54);c.globalAlpha=1;
  {const src=objs.find(o=>(o.t==="sun"||o.t==="moon")&&!o.hide);
   if(src){const gg=c.createRadialGradient(src.x,src.y,10,src.x,src.y,240);
    gg.addColorStop(0,tpl===2?"rgba(255,240,190,.34)":"rgba(255,230,160,.42)");
@@ -570,6 +577,8 @@ function drawScene(c,objs,t,isRight){
    c.fillStyle="rgba(255,220,140,.85)";for(let wy=b[2]+18;wy<H-30;wy+=34)for(let wx=b[0]+14;wx<b[0]+b[1]-16;wx+=30)
     if(((wx*7+wy*13)%5)<2)c.fillRect(wx,wy,11,15);c.fillStyle="#1a2242"})}
  hills(c,L.ground,432,42);
+ {const gg2=c.createLinearGradient(0,400,0,H);gg2.addColorStop(0,"rgba(255,255,255,.14)");gg2.addColorStop(.45,"rgba(255,255,255,0)");gg2.addColorStop(1,"rgba(0,0,0,.20)");
+  c.fillStyle=gg2;c.fillRect(0,400,W,H-400)}
  c.fillStyle=L.ground2;c.globalAlpha=.45;c.beginPath();c.moveTo(0,500);
  c.quadraticCurveTo(280,462,560,502);c.quadraticCurveTo(700,520,W,498);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.globalAlpha=1;
  if(tpl===0){ /* path + fence + grass + tiny flowers */
@@ -673,8 +682,8 @@ function drawScene(c,objs,t,isRight){
    for(let i=0;i<26;i++){const sx=(i*173)%W,sy=448+((i*67)%96);
     const tw=REDUCED?.6:.35+.55*Math.abs(Math.sin(t/650+i*1.7));
     c.globalAlpha=tw;c.beginPath();c.ellipse(sx,sy,7,1.8,0,0,7);c.fill()}c.globalAlpha=1}}
- c.globalAlpha=.05;c.fillStyle=c.__noisePat||(c.__noisePat=c.createPattern(NOISE,"repeat"));c.fillRect(0,0,W,H);c.globalAlpha=1;
- if(!lowFx){c.globalAlpha=.5;c.fillStyle=c.__brushPat||(c.__brushPat=c.createPattern(BRUSH,"repeat"));c.fillRect(0,0,W,H);c.globalAlpha=1}
+ c.globalAlpha=.028;c.fillStyle=c.__noisePat||(c.__noisePat=c.createPattern(NOISE,"repeat"));c.fillRect(0,0,W,H);c.globalAlpha=1;
+ if(!lowFx){c.globalAlpha=.16;c.fillStyle=c.__brushPat||(c.__brushPat=c.createPattern(BRUSH,"repeat"));c.fillRect(0,0,W,H);c.globalAlpha=1}
  {const fg=tpl===4?"rgba(3,32,52,.4)":tpl===2?"rgba(8,12,32,.45)":"rgba(24,52,26,.3)";
   c.fillStyle=fg;
   [[-30,H+16,120],[W+30,H+16,130],[-16,H-38,64],[W+16,H-44,72]].forEach(p=>{
@@ -688,7 +697,7 @@ function drawScene(c,objs,t,isRight){
   c.fillStyle=sg;c.save();c.transform(1,0,-.35,1,0,0);c.fillRect(x0,-60,240,H+120);c.restore()}
  /* vignette */
  const v=c.createRadialGradient(W/2,H/2,H*.55,W/2,H/2,H*1.05);
- v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.14)");
+ v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(10,8,24,.30)");
  c.fillStyle=v;c.fillRect(0,0,W,H);
  /* found rings (pop-in) + hint ring + wrong marks */
  const posOf=d=>(isRight||comparing)?objs[d.i]:L.objs[d.i];
@@ -696,10 +705,11 @@ function drawScene(c,objs,t,isRight){
   const age=performance.now()-(foundAt[idx]||0),raw=REDUCED?1:Math.min(1,age/300);
   const pop=1+2.2*Math.pow(raw-1,3)+1.2*Math.pow(raw-1,2);
   const r=(RADIUS[o.t]||52)*(o.s||1)*.92*(0.4+0.6*pop)+8;
-  ring(c,o.x,o.y,r,"#06d6a0");
-  if(raw<1){c.globalAlpha=1-raw;ring(c,o.x,o.y,r+30*raw,"#06d6a0");c.globalAlpha=1}});
+  const pulse=REDUCED?0:Math.sin(performance.now()/340+idx*1.3)*3;
+  ring(c,o.x,o.y,r+pulse,"#ffb703");
+  if(raw<1){c.globalAlpha=1-raw;ring(c,o.x,o.y,r+30*raw,"#ffd166");c.globalAlpha=1}});
  if(hintIdx>=0&&performance.now()<hintUntil){const o=posOf(L.diffs[hintIdx]);
-  const r=118+(REDUCED?0:Math.sin(performance.now()/160)*10);ring(c,o.x,o.y,r,"#ffd166")}
+  const r=118+(REDUCED?0:Math.sin(performance.now()/160)*10);ring(c,o.x,o.y,r,"#22d3ee")}
  L.decoys.forEach((d,idx)=>{if(!decoysHit.has(idx))return;const o=posOf(d);
   c.save();c.setLineDash([10,8]);ring(c,o.x,o.y,(RADIUS[o.t]||52)*(o.s||1)*.92+8,"#c77dff");c.restore();
   c.fillStyle="#c77dff";c.font="900 17px system-ui,sans-serif";c.textAlign="center";
@@ -721,8 +731,10 @@ function drawScene(c,objs,t,isRight){
  wrongMarks.forEach(m=>{const a=1-(now-m.at)/650;c.globalAlpha=a;c.strokeStyle="#ff5964";c.lineWidth=6;c.lineCap="round";
   c.beginPath();c.moveTo(m.x-15,m.y-15);c.lineTo(m.x+15,m.y+15);c.moveTo(m.x+15,m.y-15);c.lineTo(m.x-15,m.y+15);c.stroke();c.globalAlpha=1});
 }
-function ring(c,x,y,r,col){c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.arc(x,y,r,0,7);c.stroke();
- c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=2;c.beginPath();c.arc(x,y,r+5,0,7);c.stroke()}
+function ring(c,x,y,r,col){c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=7;
+ c.strokeStyle=col;c.lineWidth=9;c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore();
+ c.strokeStyle="#fffbe8";c.lineWidth=3;c.beginPath();c.arc(x,y,r+6,0,7);c.stroke();
+ c.strokeStyle="rgba(60,36,0,.65)";c.lineWidth=2;c.beginPath();c.arc(x,y,r-6,0,7);c.stroke()}
 function render(t){
  drawScene(ctxL,comparing?rightObjs():LEVELS[level].objs,t,false);
  drawScene(ctxR,rightObjs(),t,true);
@@ -1176,5 +1188,5 @@ refreshButtons();updateHud();applyTextSize();requestAnimationFrame(loop);
 setInterval(()=>{const n=new Date(),k=n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate();
  if(k!==DAILY.daily&&!playing)location.reload()},30000);
 </script>
-<!-- Twin Peaks v11: decoy traps + living twin + share card. Keyboard: H hint, C compare, P pause, R restart, D daily, M mute. -->
+<!-- Twin Peaks v12: gallery frames + decoy traps + living twin. Keyboard: H hint, C compare, P pause, R restart, D daily, M mute. -->
 </body></html>
