@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Twin Peaks — spot the difference, dodge the decoy traps, and catch the living twin that moves differences while you play. 21 scenes, a boss twin, daily hunts and 12 badges.">
+<meta name="description" content="Twin Peaks — spot the difference, dodge the decoy traps, and catch the living twin that moves differences while you play. 21 scenes, 128 changes, 43 decoy traps, a boss twin, endless mode, daily hunts and 12 badges.">
 <meta name="theme-color" content="#16223d">
 <meta property="og:title" content="Twin Peaks — One Picture Is Lying">
-<meta property="og:description" content="Spot the difference, dodge the decoys, outsmart the living twin. 21 scenes + daily hunt + boss.">
+<meta property="og:description" content="Spot the difference, dodge the decoys, outsmart the living twin. 21 scenes, 128 changes, 43 decoy traps + daily hunt + endless + boss.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://guofanchen.xyz/spot/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%A4%3C/text%3E%3C/svg%3E">
 <title>Twin Peaks — One Picture Is Lying: 21 Scenes, 128 Changes, 43 Decoy Traps, a Boss Twin &amp; 12 Badges</title>
 <style>
@@ -40,7 +41,7 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 .overlay.show{display:grid}
 .panel{margin:auto;background:#16223d;border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:26px;max-width:480px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .panel h2{margin:0 0 8px;font-size:32px}.panel p{opacity:.88;line-height:1.5}
-.stars{font-size:66px;letter-spacing:8px;color:#ffd166;min-height:48px}
+.stars{font-size:56px;letter-spacing:8px;color:#ffd166;min-height:48px}
 .stars .starPop{display:inline-block;animation:starpop .5s both}
 @keyframes starpop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
 .panel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
@@ -60,7 +61,7 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 .pop.bad{color:#ff5964}
 @keyframes floatup{0%{opacity:0;margin-top:10px}18%{opacity:1}100%{opacity:0;margin-top:-46px}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40;display:none}
-.banner{position:sticky;top:6px;z-index:20;background:linear-gradient(90deg,#3d2440,#2c2a52,#1d3a4a);margin:10px 0 12px;padding:12px 18px;border-radius:18px;background:linear-gradient(90deg,rgba(255,89,100,.22),rgba(199,125,255,.22),rgba(123,223,242,.18));border:2px solid rgba(255,209,102,.55);display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
+.banner{position:sticky;top:6px;z-index:20;background:linear-gradient(90deg,#3d2440,#2c2a52,#1d3a4a);margin:10px 0 12px;padding:12px 18px;border-radius:18px;border:2px solid rgba(255,209,102,.55);box-shadow:0 12px 32px rgba(0,0,0,.45);pointer-events:none;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
 .banner .hook{font-size:clamp(17px,2.4vw,25px);font-weight:900;letter-spacing:.01em}
 .banner .hook b{color:#ffd166}.banner .clue{font-size:clamp(14px,1.8vw,18px);font-weight:800}
 .banner .clue b{color:#7bdff2;text-transform:uppercase}
@@ -72,7 +73,7 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);borde
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .stat{flex:1;min-width:130px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:9px 14px;text-align:center}
 .stat b{display:block;font-size:20px}.stat span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.72;font-weight:700}
-#toast{position:fixed;top:76px;left:50%;transform:translate(-50%,-170px);z-index:60;background:#ffd166;color:#231600;font-weight:900;font-size:17px;padding:13px 24px;border-radius:999px;box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:92vw;text-align:center}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,190px);z-index:60;background:#ffd166;color:#231600;font-weight:900;font-size:17px;padding:13px 24px;border-radius:999px;box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:92vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 .pill.bounce{animation:bounce .45s}@keyframes bounce{30%{transform:scale(1.22) rotate(-2deg)}60%{transform:scale(1.08)}}
 #startLevels{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 6px}
@@ -88,7 +89,7 @@ footer{opacity:.65;font-size:13px;margin-top:14px;line-height:1.6}
 .levels button{padding:6px 10px;min-height:38px}.stats{display:grid;grid-template-columns:repeat(3,1fr)}
 .stat{min-width:0;padding:7px 4px}.stat b{font-size:16px}.stat span{font-size:10px}
 .panel{padding:18px 14px}#startLevels{grid-template-columns:repeat(3,1fr)}#startLevels button{min-height:64px}
-footer{font-size:12px}.howto{font-size:13.5px}#toast{font-size:14.5px;padding:10px 16px;top:64px}}
+footer{font-size:12px}.howto{font-size:13.5px}#toast{font-size:14.5px;padding:10px 16px;bottom:16px}}
 .achwall{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 2px}
 .ach{width:54px;padding:6px 2px 4px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);text-align:center}
 .ach .ic{font-size:22px;display:block;line-height:1.15}
@@ -103,6 +104,7 @@ button.bossbtn{background:linear-gradient(90deg,#ffd166,#ff5964);color:#2b0a16}
 body.bigtext .sub,body.bigtext .howto,body.bigtext footer{font-size:17px}
 body.bigtext .pill{font-size:16.5px}body.bigtext button{font-size:17.5px}
 body.bigtext .banner .clue{font-size:19px}body.bigtext .stat span{font-size:13px}
+@media(max-height:480px){.banner .hook{display:none}.banner{padding:4px 10px;margin:6px 0 8px;top:4px}.banner .clue{font-size:13px}#twinTimer{display:none}}
 </style></head><body><div class="wrap">
 <header><div><h1>Twin <span>Peaks</span></h1><div class="sub" id="tagline">Spot the difference — but dodge the decoys!</div></div>
 <div class="hud"><div class="pill" id="levelPill">Level 1 · Meadow</div><div class="pill" id="foundPill">Found 0/5</div><div class="pill" id="timePill">⏱ 0:00</div><div class="pill" id="scorePill">Score 0</div><div class="pill hot" id="streakPill" style="visibility:hidden">🔥 Streak ×2</div></div></header>
@@ -148,8 +150,8 @@ body.bigtext .banner .clue{font-size:19px}body.bigtext .stat span{font-size:13px
 </div></div>
 
 <div class="overlay" id="overlay"><div class="panel" role="dialog" aria-modal="true" aria-label="Level cleared" style="max-width:580px"><div class="stars" id="stars">★★★</div><h2 id="winTitle">Level cleared!</h2><div class="wingrid" id="winGrid"></div><p id="winText"></p>
-<canvas id="shareCard" width="920" height="540" aria-label="Shareable score card"></canvas>
-<div class="row"><button id="next">Next level →</button><button class="alt" id="replay">↺ Replay</button><button class="alt" id="shareBtn">🖼 Save score card</button><button class="alt" id="menuBtn">Levels</button></div></div></div>
+<div class="row"><button id="next">Next level →</button><button class="alt" id="replay">↺ Replay</button><button class="alt" id="shareBtn">🖼 Save score card</button><button class="alt" id="menuBtn">Levels</button></div>
+<canvas id="shareCard" width="920" height="540" aria-label="Shareable score card"></canvas></div></div>
 
 <div class="overlay" id="pauseOverlay"><div class="panel" role="dialog" aria-modal="true" aria-label="Paused"><h2>Paused</h2><p>Take a breath. The twin isn't going anywhere.</p>
 <div class="row"><button id="resumeBtn">▶ Resume</button><button class="alt" id="pauseMenuBtn">Levels</button></div></div></div>
@@ -360,7 +362,7 @@ const RADIUS={sun:64,moon:52,cloud:62,star:38,tree:66,house:80,balloon:54,flower
 const $=id=>document.getElementById(id);
 /* ---------- save (corrupt-proof) ---------- */
 const SAVE_KEY="twinPeaksSaveV1";
-let save={unlocked:1,stars:{},best:{},muted:false,ach:{},daily:{last:"",streak:0,best:0},endlessBest:0,bigText:false};
+let save={unlocked:1,stars:{},best:{},muted:false,ach:{},achProg:{clean:{},swift:{},sharp:{}},daily:{last:"",streak:0,best:0},endlessBest:0,bigText:false};
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);
  if(p&&typeof p==="object"){save.unlocked=Math.min(CAMPAIGN,Math.max(1,p.unlocked|0||1));
   if(p.stars&&typeof p.stars==="object")save.stars=p.stars;
@@ -372,6 +374,8 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);
   Object.keys(save.best).forEach(k=>{if(+k>=CAMPAIGN)delete save.best[k]});
   save.muted=!!p.muted;
   if(p.ach&&typeof p.ach==="object")save.ach=p.ach;
+  if(p.achProg&&typeof p.achProg==="object")["clean","swift","sharp"].forEach(k=>{
+   if(p.achProg[k]&&typeof p.achProg[k]==="object")save.achProg[k]=p.achProg[k]});
   if(p.daily&&typeof p.daily==="object")save.daily={last:String(p.daily.last||""),streak:p.daily.streak|0,best:p.daily.best|0};
   save.endlessBest=p.endlessBest|0;save.bigText=!!p.bigText;
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}}}catch(e){}
@@ -849,9 +853,9 @@ function popup(canvas,x,y,text,bad){
 const ACH=[
  ["first","🌱","First Steps","Clear any level"],
  ["streak5","🔥","On Fire","Chain 5 finds in a row"],
- ["clean","🕊️","No Decoys","Clear a level springing zero decoys"],
- ["sharp","🎯","Sharp Eye","Clear with 100% accuracy (hints lower accuracy too)"],
- ["swift","⚡","Swift Eyes","Clear a level in under 45s"],
+ ["clean","🕊️","No Decoys","Clear 3 scenes springing zero decoys"],
+ ["sharp","🎯","Sharp Eye","Clear 3 scenes at 100% accuracy (hints lower it too)"],
+ ["swift","⚡","Swift Eyes","Clear 3 scenes in under 45s each"],
  ["nohint","🧠","Unaided","Clear a level with no hints"],
  ["daily1","📅","Daily Hunter","Clear a daily hunt"],
  ["daily3","🗓️","Regular","Reach a 3-day daily streak"],
@@ -867,12 +871,16 @@ function unlockAch(id){if(save.ach[id])return;save.ach[id]=1;persist();
  sfx.achieve();
  toast("🏅 Badge unlocked: "+a[1]+" "+a[2]+" ("+achCount()+"/"+ACH.length+")");
  renderAchWall()}
+function recordAchProg(id){const L=LEVELS[level];
+ const key=L.daily?"daily:"+L.daily:L.endless?"endless:"+endlessRound:"lv"+level;
+ save.achProg[id][key]=1;persist();
+ if(Object.keys(save.achProg[id]).length>=3)unlockAch(id)}
 function flushAchBatch(){const batch=achBatch;achBatch=null;
  if(!batch||!batch.length)return;
  sfx.achieve();
  toast(batch.length===1
   ?"🏅 Badge unlocked: "+batch[0][1]+" "+batch[0][2]+" ("+achCount()+"/"+ACH.length+")"
-  :"🏅 Unlocked "+batch.length+" badges: "+batch.map(a=>a[1]+" "+a[2]).join(" · ")+" ("+achCount()+"/"+ACH.length+")");
+  :"🏅 "+batch.length+" badges unlocked ("+achCount()+"/"+ACH.length+")");
  renderAchWall()}
 function renderAchWall(){const w=$("achWall");if(!w)return;
  w.innerHTML=ACH.map(a=>{const got=!!save.ach[a[0]];
@@ -892,7 +900,11 @@ function drawShareCard(stars,secs,acc){
  c.font="900 44px system-ui,sans-serif";c.fillStyle="#fff";
  c.fillText((L.boss?"👑 BOSS · ":"")+L.name.replace("👑 BOSS · ",""),W2/2,204);
  c.font="72px system-ui,sans-serif";
- c.fillText("★".repeat(stars)+"☆".repeat(3-stars),W2/2,292);
+ const starTxt="★".repeat(stars),emptyTxt="☆".repeat(3-stars);
+ const starW=c.measureText(starTxt+emptyTxt).width;
+ c.textAlign="left";c.fillStyle="#ffd166";c.fillText(starTxt,W2/2-starW/2,292);
+ c.fillStyle="rgba(255,255,255,.35)";c.fillText(emptyTxt,W2/2-starW/2+c.measureText(starTxt).width,292);
+ c.textAlign="center";
  const totStars=Object.entries(save.stars).filter(([k])=>+k<CAMPAIGN).reduce((a,[,b])=>a+(+b||0),0);
  const cells=[["+"+score,"POINTS"],[fmt(secs),"TIME"],[acc+"%","ACCURACY"],
   ["🔥×"+bestStreak,"BEST STREAK"],[totStars+"/"+(CAMPAIGN*3)+" ★","STARS"],
@@ -902,8 +914,10 @@ function drawShareCard(stars,secs,acc){
   c.fillStyle="#fff";c.font="900 34px system-ui,sans-serif";c.fillText(cell[0],x,y-4);
   c.fillStyle="rgba(255,255,255,.75)";c.font="800 15px system-ui,sans-serif";c.fillText(cell[1],x,y+20)});
  c.fillStyle="rgba(255,255,255,.85)";c.font="700 21px system-ui,sans-serif";
- c.fillText(CAMPAIGN+" scenes · "+TOTAL_DIFFS+" changes · "+TOTAL_DECOYS+" decoy traps · a twin that moves them",W2/2,H2-34);
- cv.style.display="block"}
+ c.fillText(CAMPAIGN+" scenes · "+TOTAL_DIFFS+" changes · "+TOTAL_DECOYS+" decoy traps · a twin that moves them",W2/2,H2-58);
+ c.fillStyle="#ffd166";c.font="900 27px system-ui,sans-serif";
+ c.fillText("▶ Play free: guofanchen.xyz/spot",W2/2,H2-22);
+ cv.style.display="none"}
 /* ---------- game flow ---------- */
 let wakeLock=null;
 async function keepAwake(){try{if("wakeLock" in navigator&&!wakeLock){
@@ -934,16 +948,19 @@ function resumeGame(){if(playing||locked)return;keepAwake();
  runStart=performance.now();playing=true;
  nextMoveAt=performance.now()+(moveRemain||twinInterval());
  $("pauseOverlay").classList.remove("show")}
-let activePointer=null;
+let lastTap=null;
 function tap(ev,canvas){
  if(locked||!playing)return;
  if(ev.pointerType&&ev.pointerType!=="touch"&&ev.button!=null&&ev.button!==0)return;
- if(ev.pointerId!=null){if(activePointer!=null&&activePointer!==ev.pointerId)return;
-  activePointer=ev.pointerId;setTimeout(()=>{if(activePointer===ev.pointerId)activePointer=null},350)}
  const r=canvas.getBoundingClientRect();
  const x=ev.__x!=null?ev.__x:(ev.clientX-r.left)*W/r.width,
        y=ev.__y!=null?ev.__y:(ev.clientY-r.top)*H/r.height;
  if(x<0||x>W||y<0||y>H)return;
+ /* swallow only a true duplicate fire (same spot, same canvas, <90ms);
+    rapid taps on two different differences both count */
+ const now=performance.now();
+ if(lastTap&&lastTap.id===canvas.id&&now-lastTap.at<90&&Math.hypot(x-lastTap.x,y-lastTap.y)<14)return;
+ lastTap={id:canvas.id,x,y,at:now};
  const L=LEVELS[level];let best=-1,bestRatio=1e9,bestDecoy=-1,decoyRatio=1e9;
  const isRight=canvas.id==="right";
  const ratioOf=(d,isDecoy)=>{const base=L.objs[d.i];
@@ -1032,9 +1049,9 @@ function win(){letSleep();locked=true;elapsedMs+=performance.now()-runStart;play
  achBatch=[];
  unlockAch("first");
  if(bestStreak>=5)unlockAch("streak5");
- if(decoysHit.size===0)unlockAch("clean");
- if(acc===100)unlockAch("sharp");
- if(secs<45)unlockAch("swift");
+ if(decoysHit.size===0)recordAchProg("clean");
+ if(acc===100)recordAchProg("sharp");
+ if(secs<45)recordAchProg("swift");
  if(hints===0)unlockAch("nohint");
  if(L.daily){unlockAch("daily1");if(save.daily.streak>=3)unlockAch("daily3")}
  const cleared=Object.keys(save.stars).filter(k=>+k<CAMPAIGN).length;
@@ -1102,7 +1119,9 @@ function startEndless(){endlessRound=1;rollEndless(1);start(ENDLESS_IDX);
 $("endlessBtn").onclick=()=>{sfx.click();startEndless()};
 $("endlessBtn2").onclick=()=>{sfx.click();startEndless()};
 $("replay").onclick=()=>{sfx.click();start(level)};
-$("shareBtn").onclick=()=>{sfx.click();const a=document.createElement("a");
+$("shareBtn").onclick=()=>{sfx.click();const cv=$("shareCard");cv.style.display="block";
+ cv.scrollIntoView({block:"nearest",behavior:REDUCED?"auto":"smooth"});
+ const a=document.createElement("a");
  a.download="twin-peaks-score.png";a.href=$("shareCard").toDataURL("image/png");a.click();
  toast("🖼 Score card saved — share it!")};
 function toMenu(){$("overlay").classList.remove("show");$("pauseOverlay").classList.remove("show");
@@ -1119,7 +1138,7 @@ $("dailyBtn2").onclick=()=>{sfx.click();start(CAMPAIGN)};
   const r=cv.getBoundingClientRect();
   hoverPos={side,x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}});
  cv.addEventListener("pointerleave",()=>{if(hoverPos&&hoverPos.side===side)hoverPos=null});
- cv.addEventListener("focus",()=>{kbCursor.side=side;kbCursor.active=true});
+ cv.addEventListener("focus",()=>{kbCursor.side=side}); /* ring appears on first arrow/Enter, not on programmatic focus */
  cv.addEventListener("blur",()=>{kbCursor.active=false})});
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){
@@ -1128,7 +1147,8 @@ document.addEventListener("keydown",e=>{
   else if(playing&&!locked)pauseGame();
   return}
  const tag=(document.activeElement||{}).tagName;
- if(tag==="CANVAS"){kbCursor.active=true;kbCursor.side=document.activeElement.id==="right"?"R":"L"}
+ if(tag==="CANVAS"&&(e.key.startsWith("Arrow")||e.key==="Enter"||e.key===" ")){
+  kbCursor.active=true;kbCursor.side=document.activeElement.id==="right"?"R":"L"}
  if(e.key==="c"||e.key==="C"){if(!e.repeat)cmpOn();return}
  if(e.repeat&&!e.key.startsWith("Arrow"))return;
  const k=e.key.toLowerCase();
@@ -1155,4 +1175,6 @@ refreshButtons();updateHud();applyTextSize();requestAnimationFrame(loop);
 /* daily hunt rolls over at midnight */
 setInterval(()=>{const n=new Date(),k=n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate();
  if(k!==DAILY.daily&&!playing)location.reload()},30000);
-</script></body></html>
+</script>
+<!-- Twin Peaks v11: decoy traps + living twin + share card. Keyboard: H hint, C compare, P pause, R restart, D daily, M mute. -->
+</body></html>
