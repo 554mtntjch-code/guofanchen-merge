@@ -238,6 +238,36 @@ header{gap:8px}header .title{font-size:17px}.stat{font-size:13px}
 #combat:has(#tutbar) #tutbar{font-size:12.5px;padding:5px 8px}
 #combat:has(#tutbar) #hand{align-items:center;padding-bottom:8px}}
 @media(max-width:760px){#hinttoast{top:122px;font-size:13px;padding:7px 12px}}
+
+/* zh4: wide-screen ember side fill (no pure-black bars) */
+@media(min-width:1320px){
+ body::before,body::after{content:'';position:fixed;top:0;bottom:0;width:calc((100vw - 1280px)/2);z-index:0;pointer-events:none;
+  background:
+   radial-gradient(420px 320px at 50% 90%,rgba(201,106,31,.42),transparent 70%),
+   radial-gradient(300px 240px at 50% 10%,rgba(122,58,110,.38),transparent 70%),
+   repeating-radial-gradient(circle at 18px 18px,rgba(242,181,68,.16) 0 2px,transparent 2px 46px),
+   repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 26px),
+   linear-gradient(180deg,#2e1838 0%,#211126 45%,#381824 78%,#552712 100%)}
+ body::before{left:0;border-right:1px solid rgba(201,138,75,.5);box-shadow:inset -30px 0 46px -16px rgba(242,181,68,.28)}
+ body::after{right:0;border-left:1px solid rgba(201,138,75,.5);box-shadow:inset 30px 0 46px -16px rgba(242,181,68,.28)}
+ #app{border-left:1px solid rgba(107,74,115,.45);border-right:1px solid rgba(107,74,115,.45)}
+}
+/* zh4: settlement share image */
+.sharebox{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sharebox img{width:min(300px,78vw);border-radius:14px;border:1px solid #c98a4b;box-shadow:0 14px 36px #000a}
+.sharehint{color:var(--dim);font-size:13.5px;text-align:center}
+/* zh4: combat log stays visible on mobile (block absorption etc.) */
+@media(max-width:760px){#playerrow{flex-wrap:wrap}#log{display:block;order:5;flex:1 1 100%;min-height:0;font-size:12.5px;line-height:1.4}}
+
+/* zh4 fix: tall/narrow combat fit (log line added) */
+#hand{padding-bottom:16px}
+@media(max-width:760px){#combat{padding-bottom:8px}#hand{padding-bottom:14px}
+.enemy .sprite .ico{width:54px;height:54px}.enemy.boss .sprite .ico{width:76px;height:76px}
+.badges{min-height:20px}#enemies{padding-top:4px}}
+
+/* zh4 mobile compact */
+@media(max-width:760px){header{padding:2px 2px;gap:6px}.potion{width:30px;height:30px}.relic{width:28px;height:28px}
+.toolbtn{width:30px;height:30px}#energy{width:58px;height:58px}#hero .ico{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -245,7 +275,7 @@ header{gap:8px}header .title{font-size:17px}.stat{font-size:13px}
 <div id="app">
 <header style="display:none">
   <div class="title">✦ 余烬之塔</div>
-  <div class="stat">♥ <b class="hp" id="h-hp">–</b></div>
+  <div class="stat"><span id="h-heart" style="color:#ff8a8a"></span> <b class="hp" id="h-hp">–</b></div>
   <div class="stat">◉ <b class="gold" id="h-gold">–</b></div>
   <div class="stat">牌组 <b id="h-deck">–</b></div>
   <div class="stat" id="h-floor"></div>
@@ -263,7 +293,7 @@ function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|s
 const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
 const pick=a=>a[Math.floor(rnd()*a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const ICON_PATHS={"sword": "<path d=\"M5 19 17 7M14 3l7 7-4 1-4-4zM8 16l-3 3M6 13l5 5\"/>", "shield": "<path d=\"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z\"/>", "hammer": "<path d=\"M14 4l6 6M11 7l6-3 4 4-3 6M11 7L4 20M9 5l4 4\"/>", "axe": "<path d=\"M6 21L16 8M13 3c4 1 7 4 8 8-4-1-7-4-8-8zM13 3l3 5\"/>", "dagger": "<path d=\"M5 19l9-9M13 4l7 7-5 1-3-3zM7 14l3 3M4 20l2-2\"/>", "burst": "<path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/>", "snake": "<path d=\"M6 20c6 0 12-3 12-8 0-4-4-5-7-3M11 9c-1-3 1-5 4-6M15 3l2 2M15 3l3-1\"/><circle cx=\"15\" cy=\"6\" r=\".6\"/>", "drop": "<path d=\"M12 3c3 5 6 8 6 12a6 6 0 1 1-12 0c0-4 3-7 6-12z\"/>", "whirl": "<path d=\"M4 8h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M6 18h8\"/>", "skull": "<path d=\"M6 10a6 6 0 1 1 12 0c0 3-1 4-2 5v3H8v-3c-1-1-2-2-2-5zM9 18v-2M12 18v-2M15 18v-2\"/><circle cx=\"9.5\" cy=\"11\" r=\"1\"/><circle cx=\"14.5\" cy=\"11\" r=\"1\"/>", "wall": "<path d=\"M4 20V8l3-2v3h4V6h2v3h4V6l3 2v12zM4 14h16M9 20v-6M15 20v-6\"/>", "arm": "<path d=\"M7 21v-6a5 5 0 0 1 5-5h1a4 4 0 1 0-4-4M7 21h6M13 10l4-5\"/>", "bolt": "<path d=\"M13 2L5 13h5l-1 9 8-11h-5z\"/>", "eye": "<path d=\"M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7S5 17 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "moon": "<path d=\"M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z\"/>", "castle": "<path d=\"M5 21V9h3V5h3v4h2V5h3v4h3v12zM10 21v-5a2 2 0 0 1 4 0v5\"/>", "dice": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/>", "cross": "<path d=\"M9 4h6v5h5v6h-5v5H9v-5H4V9h5z\"/>", "flame": "<path d=\"M12 3c1 4-4 6-4 11a4.5 4.5 0 0 0 9 0c0-2-1-3-2-5 0 2-1 3-2 3 1-3 0-6-1-9z\"/>", "cactus": "<path d=\"M12 21V8a2 2 0 0 1 4 0v3h3M12 13H8a2 2 0 0 1-2-2V8M9 21h6\"/>", "candle": "<path d=\"M9 21v-9h6v9zM12 12V9M12 5c1 1.5 1 3 0 4-1-1-1-2.5 0-4zM6 21h12\"/>", "cloud": "<path d=\"M7 18a4 4 0 1 1 1-7.9A5.5 5.5 0 0 1 18.5 12 3.5 3.5 0 0 1 17 18z\"/>", "fence": "<path d=\"M6 21V6l3-2v17M12 21V6l3-2v17M18 21V6l3-2v17M4 11h18M4 17h18\"/>", "flag": "<path d=\"M6 21V4M6 5c4-2 7 2 12 0v8c-5 2-8-2-12 0\"/>", "volcano": "<path d=\"M4 21l5-11h6l5 11zM10 10c0-3-2-3-2-6M14 10c0-3 2-3 2-6M12 14v3\"/>", "feather": "<path d=\"M20 4c-7 0-13 5-14 13l-2 3M20 4c1 7-4 13-12 14M6 18C9 13 13 9 18 6\"/>", "mirror": "<circle cx=\"12\" cy=\"10\" r=\"6\"/><path d=\"M12 16v5M9 21h6M9 8l3 4\"/>", "heart": "<path d=\"M12 20C6 16 4 13 4 10a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 3-2 6-8 10z\"/>", "diamond": "<path d=\"M7 4h10l3 5-8 11L4 9zM4 9h16M12 20L9 9l2-5M12 20l3-11-2-5\"/>", "purse": "<path d=\"M6 8h13v11H6zM6 8c0-3 3-4 6-4l-1 4M15 13h4v4h-4z\"/>", "stone": "<path d=\"M5 19l-1-8 6-6 8 2 2 8-5 5zM10 5l2 7 8 3\"/>", "hourglass": "<path d=\"M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9\"/>", "fang": "<path d=\"M7 4c0 7 2 12 5 16 3-4 5-9 5-16-3 2-7 2-10 0z\"/>", "lantern": "<path d=\"M9 3h6M10 3v3h4V3M7 8c-1 5 1 9 5 9s6-4 5-9M7 8h10M12 17v4M9 21h6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "wizard": "<path d=\"M12 3l5 11H7zM4 18c5-2 11-2 16 0M9 14h6\"/>", "slime": "<path d=\"M5 19a7 7 0 0 1 14 0zM4 19h16\"/><circle cx=\"9.5\" cy=\"14\" r=\"1\"/><circle cx=\"14.5\" cy=\"14\" r=\"1\"/>", "bat": "<path d=\"M12 8c-2-3-6-4-9-2 1 1 1 3 0 5 2-1 3 0 4 2 1-1 3-1 5 1 2-2 4-2 5-1 1-2 2-3 4-2-1-2-1-4 0-5-3-2-7-1-9 2z\"/><circle cx=\"12\" cy=\"11\" r=\"1.6\"/>", "golem": "<path d=\"M7 21v-8l-2-4 4-5h6l4 5-2 4v8M7 13h10M10 21v-4h4v4\"/><circle cx=\"10\" cy=\"8\" r=\".7\"/><circle cx=\"14\" cy=\"8\" r=\".7\"/>", "spider": "<circle cx=\"12\" cy=\"13\" r=\"4\"/><circle cx=\"12\" cy=\"7\" r=\"2.4\"/><path d=\"M8 11L3 7M8 14l-5 1M9 17l-4 4M16 11l5-4M16 14l5 1M15 17l4 4\"/>", "knight": "<path d=\"M7 21v-6c0-5 2-9 7-11l-2 5 5 2-4 3v7zM7 15h6\"/><circle cx=\"12\" cy=\"9\" r=\".8\"/>", "imp": "<path d=\"M7 4l3 4M17 4l-3 4\"/><circle cx=\"12\" cy=\"13\" r=\"6\"/><path d=\"M9 15l1.5 2L12 15l1.5 2L15 15\"/><circle cx=\"9.5\" cy=\"11.5\" r=\".7\"/><circle cx=\"14.5\" cy=\"11.5\" r=\".7\"/>", "ghost": "<path d=\"M6 21V11a6 6 0 0 1 12 0v10l-3-2.5L12 21l-3-2.5z\"/><circle cx=\"9.5\" cy=\"11\" r=\"1\"/><circle cx=\"14.5\" cy=\"11\" r=\"1\"/>", "ogre": "<path d=\"M6 3l2 5M18 3l-2 5\"/><circle cx=\"12\" cy=\"13\" r=\"7\"/><path d=\"M8 16l2 3 2-3 2 3 2-3\"/><circle cx=\"9\" cy=\"11\" r=\".8\"/><circle cx=\"15\" cy=\"11\" r=\".8\"/>", "broom": "<path d=\"M15 3L9 13M9 13l-4 7c3 1 7 0 9-2l-3-4M7 15l5 4\"/>", "dragon": "<path d=\"M5 20c6 0 12-4 13-11l3-4-5 1c-1-2-3-3-6-3l2 4c-4 1-7 5-7 13zM5 20l-2 1M14 9h.01\"/>", "flask": "<path d=\"M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3M8 15h8\"/>", "sake": "<path d=\"M10 3h4l-1 5c2 1 3 3 3 6a5 5 0 0 1-10 0c0-3 1-5 3-6zM7 21h10\"/>", "cup": "<path d=\"M5 10h12v5a5 5 0 0 1-10 0zM17 11h2a2.5 2.5 0 0 1 0 5h-2M8 6c0-1.5 1-1.5 1-3M12 6c0-1.5 1-1.5 1-3\"/>", "tower": "<path d=\"M12 3v4M9 21l1.5-12h3L15 21M7 21h10M10.5 14h3M8.5 17.5h7\"/>", "cart": "<path d=\"M3 4h3l2.5 12h10L21 8H7\"/><circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"17\" cy=\"20\" r=\"1.4\"/>", "question": "<path d=\"M9 9a3 3 0 1 1 4.5 2.6c-1 .5-1.5 1.2-1.5 2.4\"/><circle cx=\"12\" cy=\"18\" r=\".8\"/>", "crown": "<path d=\"M4 18l-1-9 5 4 4-7 4 7 5-4-1 9zM4 21h16\"/>", "chest": "<path d=\"M4 10h16v9H4zM4 10c0-3 4-5 8-5s8 2 8 5M4 14h16M10 12h4v4h-4z\"/>", "shrine": "<path d=\"M4 5h16M7 5v3M17 5v3M6 8h12M8 8v13M16 8v13M8 14h8\"/>", "fountain": "<path d=\"M12 21v-6M6 21h12M5 15c2 2 12 2 14 0M12 15V9M8 9c0-3 8-3 8 0M12 6V3\"/>", "book": "<path d=\"M5 4h13v16H5zM5 4c0 12 0 12 0 16M9 8h6M9 12h6\"/>", "hat": "<path d=\"M8 17V7a4 4 0 0 1 8 0v10M3 20c6-2 12-2 18 0M8 14h8\"/>", "hero": "<path d=\"M12 4l6 5-2 8H8L6 9zM6 9l-3-3M18 9l3-3\"/><circle cx=\"12\" cy=\"11\" r=\"2.6\"/><path d=\"M9 21c1-2 5-2 6 0\"/>", "cards": "<rect x=\"6\" y=\"4\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M6 8l-2 1v11M10 10h4M10 14h4\"/>", "trash": "<path d=\"M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6\"/>", "speaker": "<path d=\"M4 10v4h3l5 4V6l-5 4zM15 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10\"/>", "mute": "<path d=\"M4 10v4h3l5 4V6l-5 4zM16 10l5 5M21 10l-5 5\"/>", "pause": "<path d=\"M9 5v14M15 5v14\"/>", "deck": "<rect x=\"7\" y=\"4\" width=\"11\" height=\"16\" rx=\"2\"/><path d=\"M4 8v12h11\"/>"};
+const ICON_PATHS={"sword": "<path d=\"M5 19 17 7M14 3l7 7-4 1-4-4zM8 16l-3 3M6 13l5 5\"/>", "shield": "<path d=\"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z\"/>", "hammer": "<path d=\"M14 4l6 6M11 7l6-3 4 4-3 6M11 7L4 20M9 5l4 4\"/>", "axe": "<path d=\"M6 21L16 8M13 3c4 1 7 4 8 8-4-1-7-4-8-8zM13 3l3 5\"/>", "dagger": "<path d=\"M5 19l9-9M13 4l7 7-5 1-3-3zM7 14l3 3M4 20l2-2\"/>", "burst": "<path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/>", "snake": "<path d=\"M6 20c6 0 12-3 12-8 0-4-4-5-7-3M11 9c-1-3 1-5 4-6M15 3l2 2M15 3l3-1\"/><circle cx=\"15\" cy=\"6\" r=\".6\"/>", "drop": "<path d=\"M12 3c3 5 6 8 6 12a6 6 0 1 1-12 0c0-4 3-7 6-12z\"/>", "whirl": "<path d=\"M4 8h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M6 18h8\"/>", "skull": "<path d=\"M6 10a6 6 0 1 1 12 0c0 3-1 4-2 5v3H8v-3c-1-1-2-2-2-5zM9 18v-2M12 18v-2M15 18v-2\"/><circle cx=\"9.5\" cy=\"11\" r=\"1\"/><circle cx=\"14.5\" cy=\"11\" r=\"1\"/>", "wall": "<path d=\"M4 20V8l3-2v3h4V6h2v3h4V6l3 2v12zM4 14h16M9 20v-6M15 20v-6\"/>", "arm": "<path d=\"M7 21v-6a5 5 0 0 1 5-5h1a4 4 0 1 0-4-4M7 21h6M13 10l4-5\"/>", "bolt": "<path d=\"M13 2L5 13h5l-1 9 8-11h-5z\"/>", "eye": "<path d=\"M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7S5 17 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "moon": "<path d=\"M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z\"/>", "castle": "<path d=\"M5 21V9h3V5h3v4h2V5h3v4h3v12zM10 21v-5a2 2 0 0 1 4 0v5\"/>", "dice": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"9\" r=\"1\"/><circle cx=\"15\" cy=\"9\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/>", "cross": "<path d=\"M9 4h6v5h5v6h-5v5H9v-5H4V9h5z\"/>", "flame": "<path d=\"M12 3c1 4-4 6-4 11a4.5 4.5 0 0 0 9 0c0-2-1-3-2-5 0 2-1 3-2 3 1-3 0-6-1-9z\"/>", "cactus": "<path d=\"M12 21V8a2 2 0 0 1 4 0v3h3M12 13H8a2 2 0 0 1-2-2V8M9 21h6\"/>", "candle": "<path d=\"M9 21v-9h6v9zM12 12V9M12 5c1 1.5 1 3 0 4-1-1-1-2.5 0-4zM6 21h12\"/>", "cloud": "<path d=\"M7 18a4 4 0 1 1 1-7.9A5.5 5.5 0 0 1 18.5 12 3.5 3.5 0 0 1 17 18z\"/>", "fence": "<path d=\"M6 21V6l3-2v17M12 21V6l3-2v17M18 21V6l3-2v17M4 11h18M4 17h18\"/>", "flag": "<path d=\"M6 21V4M6 5c4-2 7 2 12 0v8c-5 2-8-2-12 0\"/>", "volcano": "<path d=\"M4 21l5-11h6l5 11zM10 10c0-3-2-3-2-6M14 10c0-3 2-3 2-6M12 14v3\"/>", "feather": "<path d=\"M20 4c-7 0-13 5-14 13l-2 3M20 4c1 7-4 13-12 14M6 18C9 13 13 9 18 6\"/>", "mirror": "<circle cx=\"12\" cy=\"10\" r=\"6\"/><path d=\"M12 16v5M9 21h6M9 8l3 4\"/>", "heart": "<path d=\"M12 20C6 16 4 13 4 10a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 3-2 6-8 10z\"/>", "diamond": "<path d=\"M7 4h10l3 5-8 11L4 9zM4 9h16M12 20L9 9l2-5M12 20l3-11-2-5\"/>", "purse": "<path d=\"M6 8h13v11H6zM6 8c0-3 3-4 6-4l-1 4M15 13h4v4h-4z\"/>", "stone": "<path d=\"M5 19l-1-8 6-6 8 2 2 8-5 5zM10 5l2 7 8 3\"/>", "hourglass": "<path d=\"M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9\"/>", "fang": "<path d=\"M7 4c0 7 2 12 5 16 3-4 5-9 5-16-3 2-7 2-10 0z\"/>", "lantern": "<path d=\"M9 3h6M10 3v3h4V3M7 8c-1 5 1 9 5 9s6-4 5-9M7 8h10M12 17v4M9 21h6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "wizard": "<path d=\"M12 3l5 11H7zM4 18c5-2 11-2 16 0M9 14h6\"/>", "slime": "<path d=\"M5 19a7 7 0 0 1 14 0zM4 19h16\"/><circle cx=\"9.5\" cy=\"14\" r=\"1\"/><circle cx=\"14.5\" cy=\"14\" r=\"1\"/>", "bat": "<path d=\"M12 8c-2-3-6-4-9-2 1 1 1 3 0 5 2-1 3 0 4 2 1-1 3-1 5 1 2-2 4-2 5-1 1-2 2-3 4-2-1-2-1-4 0-5-3-2-7-1-9 2z\"/><circle cx=\"12\" cy=\"11\" r=\"1.6\"/>", "golem": "<path d=\"M7 21v-8l-2-4 4-5h6l4 5-2 4v8M7 13h10M10 21v-4h4v4\"/><circle cx=\"10\" cy=\"8\" r=\".7\"/><circle cx=\"14\" cy=\"8\" r=\".7\"/>", "spider": "<circle cx=\"12\" cy=\"13\" r=\"4\"/><circle cx=\"12\" cy=\"7\" r=\"2.4\"/><path d=\"M8 11L3 7M8 14l-5 1M9 17l-4 4M16 11l5-4M16 14l5 1M15 17l4 4\"/>", "knight": "<path d=\"M7 21v-6c0-5 2-9 7-11l-2 5 5 2-4 3v7zM7 15h6\"/><circle cx=\"12\" cy=\"9\" r=\".8\"/>", "imp": "<path d=\"M7 4l3 4M17 4l-3 4\"/><circle cx=\"12\" cy=\"13\" r=\"6\"/><path d=\"M9 15l1.5 2L12 15l1.5 2L15 15\"/><circle cx=\"9.5\" cy=\"11.5\" r=\".7\"/><circle cx=\"14.5\" cy=\"11.5\" r=\".7\"/>", "ghost": "<path d=\"M6 21V11a6 6 0 0 1 12 0v10l-3-2.5L12 21l-3-2.5z\"/><circle cx=\"9.5\" cy=\"11\" r=\"1\"/><circle cx=\"14.5\" cy=\"11\" r=\"1\"/>", "ogre": "<path d=\"M6 3l2 5M18 3l-2 5\"/><circle cx=\"12\" cy=\"13\" r=\"7\"/><path d=\"M8 16l2 3 2-3 2 3 2-3\"/><circle cx=\"9\" cy=\"11\" r=\".8\"/><circle cx=\"15\" cy=\"11\" r=\".8\"/>", "broom": "<path d=\"M15 3L9 13M9 13l-4 7c3 1 7 0 9-2l-3-4M7 15l5 4\"/>", "dragon": "<path d=\"M5 20c6 0 12-4 13-11l3-4-5 1c-1-2-3-3-6-3l2 4c-4 1-7 5-7 13zM5 20l-2 1M14 9h.01\"/>", "flask": "<path d=\"M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3M8 15h8\"/>", "sake": "<path d=\"M10 3h4l-1 5c2 1 3 3 3 6a5 5 0 0 1-10 0c0-3 1-5 3-6zM7 21h10\"/>", "cup": "<path d=\"M5 10h12v5a5 5 0 0 1-10 0zM17 11h2a2.5 2.5 0 0 1 0 5h-2M8 6c0-1.5 1-1.5 1-3M12 6c0-1.5 1-1.5 1-3\"/>", "tower": "<path d=\"M12 3v4M9 21l1.5-12h3L15 21M7 21h10M10.5 14h3M8.5 17.5h7\"/>", "cart": "<path d=\"M3 4h3l2.5 12h10L21 8H7\"/><circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"17\" cy=\"20\" r=\"1.4\"/>", "question": "<path d=\"M9 9a3 3 0 1 1 4.5 2.6c-1 .5-1.5 1.2-1.5 2.4\"/><circle cx=\"12\" cy=\"18\" r=\".8\"/>", "crown": "<path d=\"M4 18l-1-9 5 4 4-7 4 7 5-4-1 9zM4 21h16\"/>", "chest": "<path d=\"M4 10h16v9H4zM4 10c0-3 4-5 8-5s8 2 8 5M4 14h16M10 12h4v4h-4z\"/>", "shrine": "<path d=\"M4 5h16M7 5v3M17 5v3M6 8h12M8 8v13M16 8v13M8 14h8\"/>", "fountain": "<path d=\"M12 21v-6M6 21h12M5 15c2 2 12 2 14 0M12 15V9M8 9c0-3 8-3 8 0M12 6V3\"/>", "book": "<path d=\"M5 4h13v16H5zM5 4c0 12 0 12 0 16M9 8h6M9 12h6\"/>", "hat": "<path d=\"M8 17V7a4 4 0 0 1 8 0v10M3 20c6-2 12-2 18 0M8 14h8\"/>", "hero": "<path d=\"M12 4l6 5-2 8H8L6 9zM6 9l-3-3M18 9l3-3\"/><circle cx=\"12\" cy=\"11\" r=\"2.6\"/><path d=\"M9 21c1-2 5-2 6 0\"/>", "cards": "<rect x=\"6\" y=\"4\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M6 8l-2 1v11M10 10h4M10 14h4\"/>", "trash": "<path d=\"M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6\"/>", "speaker": "<path d=\"M4 10v4h3l5 4V6l-5 4zM15 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10\"/>", "mute": "<path d=\"M4 10v4h3l5 4V6l-5 4zM16 10l5 5M21 10l-5 5\"/>", "pause": "<path d=\"M9 5v14M15 5v14\"/>", "deck": "<rect x=\"7\" y=\"4\" width=\"11\" height=\"16\" rx=\"2\"/><path d=\"M4 8v12h11\"/>", "play": "<path d=\"M7 4l13 8-13 8z\"/>"};
 const EMOJI_ICON={"⚔": "sword", "🛡": "shield", "🔨": "hammer", "🪓": "axe", "🗡": "dagger", "💥": "burst", "🐍": "snake", "🩸": "drop", "🌪": "whirl", "☠": "skull", "🧱": "wall", "💪": "arm", "⚡": "bolt", "👁": "eye", "🌑": "moon", "🏰": "castle", "🎲": "dice", "✚": "cross", "🔥": "flame", "🌵": "cactus", "🕯": "candle", "☁": "cloud", "🤺": "sword", "🏳": "flag", "🌋": "volcano", "🪶": "feather", "🪞": "mirror", "❤": "heart", "🚩": "flag", "🔷": "diamond", "👛": "purse", "🪨": "stone", "⏳": "hourglass", "🦷": "fang", "🏮": "lantern", "🧙": "wizard", "🟠": "slime", "🦇": "bat", "🗿": "golem", "🕷": "spider", "♞": "knight", "👺": "imp", "👻": "ghost", "👹": "ogre", "🧹": "broom", "🐲": "dragon", "🧪": "flask", "🍶": "sake", "⚗": "flask", "🍵": "cup", "🗼": "tower", "💀": "skull", "🛒": "cart", "❓": "question", "⚒": "hammer", "⛩": "shrine", "🧰": "chest", "⛲": "fountain", "📚": "book", "🎩": "hat", "👑": "crown", "🧝": "hero", "🂠": "cards", "🗑": "trash"};
 function ico(a){const n=EMOJI_ICON[a]||a;return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICON_PATHS[n]||ICON_PATHS.flame)+'</svg>'}
 /* sound (WebAudio, toggle in header) */
@@ -370,7 +400,7 @@ const $=id=>document.getElementById(id);
 const stage=$('stage');
 function header(){
   document.querySelector('header').style.display=(G&&(G.started||G.floor>=0))?'':'none';
-  $('deckbtn').innerHTML=ico('deck');$('pausebtn').innerHTML=ico('pause');
+  $('h-heart').innerHTML=ico('heart');$('deckbtn').innerHTML=ico('deck');$('pausebtn').innerHTML=ico('pause');
   $('sndbtn').innerHTML=ico(sndOn?'speaker':'mute');
   $('deckbtn').onclick=showDeck;$('pausebtn').onclick=showPause;
   $('sndbtn').onclick=()=>{sndOn=!sndOn;localStorage.setItem('ember-snd',sndOn?'1':'0');header();if(sndOn)sfx('skl')};
@@ -408,12 +438,76 @@ $('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeOverla
 function hasRelic(r){return G.relics.includes(r)}
 function gainGold(n){if(hasRelic('coinpurse'))n=Math.round(n*1.25);G.gold+=n;return n}
 function heal(n){G.hp=Math.min(G.maxhp,G.hp+n)}
+
+/* ============ zh4: terms taught when first met + settlement share image ============ */
+const TERM_TXT={heat:'升温：攻击牌每打出一次温度 +1、伤害 +2；温度 5 时再打出会烧成灰，本局从牌组消失。',relic:'遗物：整局都生效的宝物，图标在顶部，悬停或长按可看说明。',potion:'药水：战斗中点顶部药水图标使用，不耗能量，每瓶只能用一次。',block:'格挡：先替你吸收伤害，日志会写清吸收了多少、还剩多少；格挡在你的回合开始时清零。',status:'状态：易伤让敌人多受 50% 伤害，虚弱让敌人少打 25%，中毒每回合掉血；数字是剩余回合。',upgrade:'升级：升级过的牌整局更强（伤害、格挡、治疗更高），牌名带 + 号。'};
+let termQueue=[],termShowing=false;
+function termHint(key){try{if(localStorage.getItem('ember-term-'+key))return;localStorage.setItem('ember-term-'+key,'1')}catch(e){}
+  if(TERM_TXT[key]){termQueue.push(TERM_TXT[key]);showTermHint()}}
+function showTermHint(){if(termShowing||!termQueue.length)return;termShowing=true;
+  const t=document.createElement('div');t.id='hinttoast';t.textContent=termQueue.shift();document.body.appendChild(t);
+  setTimeout(()=>t.classList.add('fade'),3400);setTimeout(()=>{t.remove();termShowing=false;showTermHint()},4100)}
+function gainRelic(r){G.relics.push(r);termHint('relic')}
+function gainPotion(p){G.potions.push(p);termHint('potion')}
+const SHARE_URL='https://guofanchen.xyz/ember/';
+const QR_ROWS=['11111110011010100111101111111','10000010100111000011001000001','10111010010000010001101011101','10111010001011001010101011101','10111010110001001011001011101','10000010000010111111101000001','11111110101010101010101111111','00000000001010010111000000000','10101010011100001101000010010','01011000110111011000111001001','01011010000100111000101000111','01111101110011101111000000010','11100010111010110101011001011','10001000111000110100111001001','01111010001111000110110101011','00011101011010010100111011010','11000010101010001101111001011','00011000110011011100011001101','10100110101100111000101110011','01010001110101101110101001010','10110011100000110101111110000','00000000100110110111100010111','11111110010101000111101011011','10000010000100010100100011000','10111010100110001110111110010','10111010010010011000000010100','10111010111000011101100111001','10000010010101101111111010010','11111110110010011011101110011'];
+function sharePanelHTML(won){const n=won?8:(G.floor+1);
+  return '<div class="choices" style="margin-bottom:2px"><button class="btn" id="sharebtn">'+(won?'生成分享图 · 爬到第 8 层':'生成分享图 · 爬到第 '+n+' 层')+'</button></div><div class="sharebox" id="sharebox"></div>'}
+function bindShare(won){const b=$('sharebtn');if(b)b.onclick=()=>makeShareImage(won)}
+function makeShareImage(won){
+  const n=won?8:(G.floor+1),sc=runScore(won);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+  const bg=x.createLinearGradient(0,0,0,1350);bg.addColorStop(0,'#2e1838');bg.addColorStop(.55,'#1d1024');bg.addColorStop(1,'#4a2113');
+  x.fillStyle=bg;x.fillRect(0,0,1080,1350);
+  let s=1234567;const rnd2=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+  for(let i=0;i<150;i++){x.beginPath();x.arc(rnd2()*1080,rnd2()*1350,.8+rnd2()*2.6,0,6.29);
+    x.fillStyle='rgba(242,160,60,'+(.18+rnd2()*.5)+')';x.fill()}
+  x.strokeStyle='rgba(201,138,75,.65)';x.lineWidth=4;x.strokeRect(36,36,1008,1278);
+  x.textAlign='center';
+  x.fillStyle='#f2b544';x.font='700 44px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText('余 烬 之 塔',540,128);
+  x.fillStyle='#170d1e';x.beginPath();
+  x.moveTo(430,560);x.lineTo(470,300);x.lineTo(470,262);x.lineTo(505,262);x.lineTo(505,300);
+  x.lineTo(540,300);x.lineTo(540,262);x.lineTo(575,262);x.lineTo(575,300);x.lineTo(610,300);
+  x.lineTo(610,262);x.lineTo(645,262);x.lineTo(645,300);x.lineTo(650,560);x.closePath();x.fill();
+  x.strokeStyle='rgba(242,181,68,.8)';x.lineWidth=3;x.stroke();
+  x.fillStyle='rgba(255,209,107,.92)';[[505,360],[558,360],[531,425],[505,490],[558,490]].forEach(w=>x.fillRect(w[0],w[1],17,26));
+  const fl=x.createRadialGradient(540,215,4,540,215,58);fl.addColorStop(0,'#ffe1a3');fl.addColorStop(.55,'#f28a2a');fl.addColorStop(1,'rgba(214,60,20,0)');
+  x.fillStyle=fl;x.beginPath();x.arc(540,215,58,0,6.29);x.fill();
+  x.fillStyle='#ffe1a3';x.font='700 104px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText(''+'爬到第 '+n+' 层'+'',540,700);
+  x.fillStyle='#f3e9d2';x.font='40px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText(won?'登顶！余烬暴君已成灰烬':'止步于此——下次再爬',540,762);
+  x.fillStyle='#b9a48c';x.font='36px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText(''+'分数 '+sc+' · 评级 '+grade(sc)+' · 斩杀 '+G.kills+' 名敌人'+'',540,832);
+  x.fillText(''+'回合 '+G.turns+' · 牌组 '+G.deck.length+' 张 · 遗物 '+G.relics.length+' 件'+'',540,888);
+  const q=300,qx=(1080-q)/2,qy=940,cell=q/37;
+  x.fillStyle='#fff';x.beginPath();
+  if(x.roundRect)x.roundRect(qx-14,qy-14,q+28,q+28,22);else x.rect(qx-14,qy-14,q+28,q+28);
+  x.fill();x.fillStyle='#1d1024';
+  for(let r=0;r<29;r++)for(let c=0;c<29;c++)if(QR_ROWS[r][c]==='1')
+    x.fillRect(qx+(c+4)*cell,qy+(r+4)*cell,cell+1,cell+1);
+  x.fillStyle='#f2b544';x.font='700 34px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText('扫码来爬塔 · guofanchen.xyz/ember/',540,1312);
+  cv.toBlob(blob=>{
+    const url=URL.createObjectURL(blob),box=$('sharebox');if(!box)return;
+    box.innerHTML='<img alt="分享图" src="'+url+'"><a class="btn" href="'+url+'" download="ember-floor-'+n+'.png">保存图片</a><div class="sharehint">长按图片也可保存 · 二维码指向 guofanchen.xyz/ember/</div>';
+    if(navigator.canShare){const f=new File([blob],'ember-floor-'+n+'.png',{type:'image/png'});
+      if(navigator.canShare({files:[f]})){const sb=document.createElement('button');sb.className='btn ghost';
+        sb.textContent='分享到…';
+        sb.onclick=()=>navigator.share({files:[f],title:'余烬之塔',text:''+'我在《余烬之塔》爬到第 '+n+' 层，你能爬多高？'+' '+SHARE_URL}).catch(()=>{});
+        box.appendChild(sb)}}
+  },'image/png');
+}
+
 /* ============ screens ============ */
 function showRules(){
   $('overlay').innerHTML='<div class="panel"><h2>规则</h2>'+
-  '<p class="sub" style="text-align:left">攀登燃烧之塔的八层。一张张构筑你的牌组，读懂每个敌人的意图，在塔顶斩杀余烬暴君——或者化作灰烬。</p>'+
-  '<p class="sub" style="text-align:left"><b style="color:var(--gold)">余烬升温</b>：攻击牌每次打出温度 +1、伤害 +2（牌面右上角火焰数字与圆点）；温度到 5 再打出，结算后烧成灰，本局从牌组消失。技能牌不升温。</p>'+
-  '<p class="sub" style="text-align:left">点一张牌即可打出（只有一个敌人时自动锁定；多个敌人先点牌、再点敌人）；也可拖拽出牌。数字键 1–9 选牌，空格结束回合，D 查看牌组，Esc 暂停。进阶难度：敌人更强，分数更高。</p>'+
+  '<p class="sub" style="text-align:left"><b style="color:var(--gold)">先知道这两件，就够开打</b></p>'+
+  '<p class="sub" style="text-align:left"><b style="color:var(--gold)">能量</b>：金色圆圈是你的能量，每张牌左上角的数字是费用。能量每回合回满，不够就打不出那张牌。</p>'+
+  '<p class="sub" style="text-align:left"><b style="color:var(--gold)">敌人意图</b>：敌人头顶的标记是它下回合要做的事——数字是将对你造成的伤害。先看意图，决定攻还是防，再出牌。</p>'+
+  '<p class="sub" style="text-align:left">点一张牌即可打出（只有一个敌人时自动锁定；多个敌人先点牌、再点敌人）；也可拖拽出牌。数字键 1–9 选牌，空格结束回合，D 查看牌组，Esc 暂停。</p>'+
+  '<p class="sub" style="text-align:left"><b style="color:var(--gold)">后面遇到了再看</b>（第一次遇到时游戏也会提醒）：升温——攻击牌越用越烫、伤害越高，温度 5 再打出烧成灰；格挡——先替你吸收伤害，回合开始时清零；遗物——整局生效的宝物；药水——战斗中点顶部图标使用、不耗能量；升级——让一张牌整局更强。</p>'+
   '<div class="choices"><button class="btn" id="ov-close">关闭</button></div></div>';
   $('overlay').className='open';$('ov-close').onclick=closeOverlay;
 }
@@ -469,7 +563,7 @@ function showRest(){
   $('r-forge').onclick=showForge;
 }
 function showForge(){
-  header();
+  header();termHint('upgrade');
   const idx=G.deck.map((id,i)=>i).filter(i=>!G.deck[i].endsWith('+'));
   let h='<div class="panelico">'+ico('⚒')+'</div><h2>锻造</h2><p class="sub">选择一张牌永久升级（伤害、格挡、治疗提升）。</p><div class="choices" style="max-height:52vh;overflow-y:auto">';
   idx.forEach(i=>{h+='<div data-forge="'+i+'">'+cardHTML(G.deck[i])+'</div>'});
@@ -484,14 +578,14 @@ function showShop(){
   const rel=pick(Object.keys(RELICS).filter(r=>!G.relics.includes(r)));
   let h='<h2>'+ico('🛒')+' 灰烬商人</h2><p class="sub">金币：<b style="color:var(--gold)">'+G.gold+'</b></p><div class="choices">';
   cards.forEach((c,i)=>{h+='<div class="shopitem">'+cardHTML(c.id)+'<div class="price">◉ '+c.price+'</div><button class="btn ghost" data-buy="'+i+'">购买</button></div>'});
-  if(rel)h+='<div class="shopitem"><div class="card pwr" style="cursor:default"><div class="cname">'+RELICS[rel].n+'</div><div class="cart">'+RELICS[rel].art+'</div><div class="ctype">遗物</div><div class="ctext">'+RELICS[rel].txt+'</div></div><div class="price">◉ 140</div><button class="btn ghost" id="buy-relic">购买</button></div>';
+  if(rel)h+='<div class="shopitem"><div class="card pwr" style="cursor:default"><div class="cname">'+RELICS[rel].n+'</div><div class="cart">'+ico(RELICS[rel].art)+'</div><div class="ctype">遗物</div><div class="ctext">'+RELICS[rel].txt+'</div></div><div class="price">◉ 140</div><button class="btn ghost" id="buy-relic">购买</button></div>';
   const pot=pick(Object.keys(POTIONS));
-  h+='<div class="shopitem"><div class="card skl" style="cursor:default"><div class="cname">'+POTIONS[pot].n+'</div><div class="cart">'+POTIONS[pot].art+'</div><div class="ctype">药水</div><div class="ctext">'+POTIONS[pot].txt+'</div></div><div class="price">◉ 50</div><button class="btn ghost" id="buy-potion">购买</button></div>';
+  h+='<div class="shopitem"><div class="card skl" style="cursor:default"><div class="cname">'+POTIONS[pot].n+'</div><div class="cart">'+ico(POTIONS[pot].art)+'</div><div class="ctype">药水</div><div class="ctext">'+POTIONS[pot].txt+'</div></div><div class="price">◉ 50</div><button class="btn ghost" id="buy-potion">购买</button></div>';
   h+='</div><button class="btn" id="leave">离开</button>';
   panel(h);
   stage.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.buy];if(G.gold>=c.price){G.gold-=c.price;G.deck.push(c.id);b.disabled=true;b.textContent='已售';header()}});
-  const br=$('buy-relic');if(br)br.onclick=()=>{if(G.gold>=140){G.gold-=140;G.relics.push(rel);br.disabled=true;br.textContent='已售';header()}};
-  $('buy-potion').onclick=e=>{if(G.gold>=50&&G.potions.length<3){G.gold-=50;G.potions.push(pot);e.target.disabled=true;e.target.textContent='已售';header()}};
+  const br=$('buy-relic');if(br)br.onclick=()=>{if(G.gold>=140){G.gold-=140;gainRelic(rel);br.disabled=true;br.textContent='已售';header()}};
+  $('buy-potion').onclick=e=>{if(G.gold>=50&&G.potions.length<3){G.gold-=50;gainPotion(pot);e.target.disabled=true;e.target.textContent='已售';header()}};
   $('leave').onclick=afterNode;
 }
 function showEvent(){
@@ -500,7 +594,7 @@ function showEvent(){
   if(ev==='shrine'){
     panel('<div class="panelico">'+ico('⛩')+'</div><h2>余烬神龛</h2><p class="sub">献祭鲜血换取力量，或祈求怜悯。</p>'+
     '<div class="choices"><button class="btn" id="e1">献祭 8 点生命 — 获得随机遗物</button><button class="btn ghost" id="e2">祈祷 — 恢复 12 点生命</button></div>');
-    $('e1').onclick=()=>{G.hp=Math.max(1,G.hp-8);const r=pick(Object.keys(RELICS).filter(x=>!G.relics.includes(x)));if(r)G.relics.push(r);afterNode()};
+    $('e1').onclick=()=>{G.hp=Math.max(1,G.hp-8);const r=pick(Object.keys(RELICS).filter(x=>!G.relics.includes(x)));if(r)gainRelic(r);afterNode()};
     $('e2').onclick=()=>{heal(12);afterNode()};
   }else if(ev==='cache'){
     const g=gainGold(ri(40,80));
@@ -515,7 +609,7 @@ function showEvent(){
     panel('<div class="panelico">'+ico('⛲')+'</div><h2>净化之泉</h2><p class="sub">火焰之塔中的清凉泉水。痛饮一番，或装瓶带走。</p>'+
     '<div class="choices"><button class="btn" id="e1">痛饮 — 恢复 18 点生命</button><button class="btn ghost" id="e2">装瓶 — 获得余烬补剂</button></div>');
     $('e1').onclick=()=>{heal(18);afterNode()};
-    $('e2').onclick=()=>{if(G.potions.length<3)G.potions.push('heal');afterNode()};
+    $('e2').onclick=()=>{if(G.potions.length<3)gainPotion('heal');afterNode()};
   }else if(ev==='library'){
     const choices=shuffle(POOL.slice()).slice(0,3);
     let h='<div class="panelico">'+ico('📚')+'</div><h2>燃烧的图书馆</h2><p class="sub">在书架倒塌前抢一本书：</p><div class="choices">';
@@ -542,7 +636,9 @@ function showVictory(){
   panel('<div class="panelico">'+ico('👑')+'</div><h2>高塔归于寂静</h2><p class="sub">余烬暴君已成灰烬。你以 '+G.hp+' 点剩余生命登顶 8 层，'+
   '牌组 '+G.deck.length+' 张、遗物 '+G.relics.length+' 件'+(G.asc?'（进阶难度）':'')+'。高塔冷却下来。你赢了。</p>'+
   '<div class="chips"><span class="chip">分数 <b>'+sc+'</b></span><span class="chip">评级 <b>'+grade(sc)+'</b></span><span class="chip">斩杀敌人 <b>'+G.kills+'</b></span><span class="chip">回合数 <b>'+G.turns+'</b></span></div>'+
+  sharePanelHTML(true)+
   '<button class="btn" id="again">再次攀登</button>');
+  bindShare(true);
   $('again').onclick=()=>{newRun();G.started=true;showMap()};
 }
 function showDefeat(){
@@ -550,7 +646,9 @@ function showDefeat(){
   const sc=runScore(false);
   panel('<div class="panelico">'+ico('💀')+'</div><h2>你已成灰</h2><p class="sub">你的攀登止步于第 '+(G.floor+1)+' 层，斩杀了 '+G.kills+' 名敌人。高塔收走了你的牌组。</p>'+
   '<div class="chips"><span class="chip">分数 <b>'+sc+'</b></span><span class="chip">评级 <b>'+grade(sc)+'</b></span></div>'+
+  sharePanelHTML(false)+
   '<button class="btn" id="again">再试一次</button>');
+  bindShare(false);
   $('again').onclick=()=>{newRun();G.started=true;showMap()};
 }
 /* ============ cards ============ */
@@ -582,9 +680,6 @@ function startCombat(elite,boss){
     log:boss?'余烬暴君自余烬中升起！':elite?'一名精英挡住了去路！':'敌人逼近！'};
   G.tut=(!elite&&!boss&&G.floor===0&&!localStorage.getItem('ember-tutorial-done'))?1:0;
   startTurn();
-  if(!localStorage.getItem('ember-first-hint')){try{localStorage.setItem('ember-first-hint','1')}catch(e){}
-    const t=document.createElement('div');t.id='hinttoast';t.textContent='攻击牌越用越烫：每次打出温度 +1、伤害 +2，温度 5 再打出烧成灰。';document.body.appendChild(t);
-    setTimeout(()=>t.classList.add('fade'),3000);setTimeout(()=>t.remove(),3700)}
 }
 function drawCards(n){
   const C=G.combat;
@@ -618,9 +713,9 @@ function badges(o,isPlayer){
   return h;
 }
 function tutBar(){
-  const steps={1:'① 点一张攻击牌打出（只有一个敌人时自动锁定）。攻击牌越用越烫、伤害越高，温度到 5 再打出会烧成灰。',
-    2:'② 看敌人头顶的意图：数字是它下回合对你的伤害，先决定攻还是防。',
-    3:'③ 能量用完后，点「结束回合」。'};
+  const steps={1:'① 金色圆圈是能量，牌左上角数字是费用。点一张打得起的牌打出（只有一个敌人时自动锁定）。',
+    2:'② 看敌人头顶的意图：数字是它下回合对你的伤害。先看意图，再决定攻还是防。',
+    3:'③ 能量用完（或想留牌）后，点「结束回合」，敌人会按意图行动。'};
   return '<div id="tutbar"><span>'+steps[G.tut]+'</span>'+(G.tut===2?'<button class="btn" id="tut-next">知道了</button>':'')+'<button class="btn ghost" id="tut-skip">跳过引导</button></div>';
 }
 function finishTut(){G.tut=0;try{localStorage.setItem('ember-tutorial-done','1')}catch(e){}}
@@ -641,11 +736,11 @@ function renderCombat(){
       '<div class="badges">'+badges(e,false)+'</div></div>';
   });
   h+='</div><div id="playerrow"><div id="hero">'+ico('🧝')+'</div><div id="energy"><b>'+C.energy+'</b><small>能量</small></div>'+
-     '<div><div class="hpbar" style="width:230px"><i style="width:'+(G.hp/G.maxhp*100)+'%"></i><span>♥ '+G.hp+' / '+G.maxhp+'</span></div>'+
+     '<div><div class="hpbar" style="width:230px"><i style="width:'+(G.hp/G.maxhp*100)+'%"></i><span>'+ico('heart')+' '+G.hp+' / '+G.maxhp+'</span></div>'+
      '<div class="badges" style="justify-content:flex-start">'+badges(C,true)+'</div></div>'+
      '<div id="log">'+C.log+'</div></div>';
   if(G.tut)h+=tutBar();
-  h+='<div id="actionband"><div class="pile" id="drawpile"><b>'+ico('🂠')+' '+C.draw.length+'</b>抽牌堆</div><div class="pile" id="discardpile"><b>'+ico('🗑')+' '+C.discard.length+'</b>弃牌堆</div><button class="btn'+(G.tut===3?' tut-hl':'')+'" id="endturn">结束回合 ▶</button></div><div id="hand"'+(G.tut===1?' class="tut-hl"':'')+'>';
+  h+='<div id="actionband"><div class="pile" id="drawpile"><b>'+ico('🂠')+' '+C.draw.length+'</b>抽牌堆</div><div class="pile" id="discardpile"><b>'+ico('🗑')+' '+C.discard.length+'</b>弃牌堆</div><button class="btn'+(G.tut===3?' tut-hl':'')+'" id="endturn">结束回合 '+ico('play')+'</button></div><div id="hand"'+(G.tut===1?' class="tut-hl"':'')+'>';
   C.hand.forEach((id,i)=>{
     const c=cardDef(id);
     const rot=(i-(C.hand.length-1)/2)*3.2, lift=Math.abs(i-(C.hand.length-1)/2)*5;
@@ -672,7 +767,7 @@ function clickFoe(i){
   playCard(C.sel,C.foes[i]);
 }
 function damageEnemy(e,amt,src){
-  if(e.hp<=0)return;
+  if(e.hp<=0)return{blocked:0,through:0,left:e.block};
   if(e.vul>0)amt=Math.floor(amt*1.5);
   const blocked=Math.min(e.block,amt);e.block-=blocked;amt-=blocked;
   e.hp-=amt;
@@ -681,10 +776,11 @@ function damageEnemy(e,amt,src){
   if(e.hp<=0){G.kills++;if(hasRelic('fang'))heal(2)}
   else if(e.boss&&!e.enraged&&e.hp<=e.maxhp/2){e.enraged=true;e.str+=3;G.combat.log='余烬暴君狂暴了——火焰冲天！（力量 +3）';
     const fl=$('flash');fl.style.opacity=1;setTimeout(()=>fl.style.opacity=0,180)}
+  return{blocked:blocked,through:amt,left:e.block};
 }
 function usePotion(i){
   if(!G.combat||!stage.querySelector('#combat'))return;
-  const C=G.combat,p=G.potions[i];if(!p)return;
+  const C=G.combat,p=G.potions[i];if(!p)return;termHint('potion');
   G.potions.splice(i,1);
   if(p==='fire'){C.foes.filter(e=>e.hp>0).forEach(e=>damageEnemy(e,14));C.log='火焰药水在所有敌人头顶炸开！'}
   else if(p==='block'){C.block+=14;C.log='石肤药水——皮肤化作花岗岩（格挡 +14）。'}
@@ -743,9 +839,11 @@ function resolveCard(i,target){
       let total=dmg+C.str;
       if(c.exec&&e.vul>0)total+=10;
       if(C.firstAtk&&hasRelic('whetstone'))total+=4;
-      const hits=c.hits||1;
-      for(let k=0;k<hits;k++)damageEnemy(e,total);
-      msg+=' '+e.name+' 受到 '+total+(hits>1?' × '+hits:'')+' 点伤害。';
+      const hits=c.hits||1;let absorbed=0,dealt=0;
+      for(let k=0;k<hits;k++){const r=damageEnemy(e,total);if(r){absorbed+=r.blocked;dealt+=r.through}}
+      msg+=' '+e.name+' 受到 '+total+(hits>1?' × '+hits:'')+' 点伤害';
+      if(absorbed>0)msg+='：其格挡吸收了 '+absorbed+' 点，实际掉血 '+dealt+' 点，格挡还剩 '+e.block+' 点';
+      msg+='。';
     }
   });
   if(c.dmg||c.riposte)C.firstAtk=false;
@@ -753,6 +851,7 @@ function resolveCard(i,target){
   if(burned)msg+=' 「'+c.n+'」温度过高，烧成了灰，本局从牌组消失。';
   else if(c.t==='atk')msg+=' 「'+c.n+'」温度升到 '+(c.temp+1)+(c.temp+1>=5?'，下次打出将烧成灰！':'。');
   C.log=msg;
+  if(c.t==='atk')termHint('heat');if(c.blk)termHint('block');if(c.vul||c.weak||c.psn)termHint('status');
   if(checkCombatEnd())return;
   renderCombat();
 }
@@ -774,13 +873,16 @@ function endTurn(){
     const m=e.def.moves[e.moveIdx%e.def.moves.length];e.moveIdx++;
     if(m[0]==='atk'){
       let d=m[1]+e.str+(G.asc?1:0);if(e.weak>0)d=Math.floor(d*.75);
-      const hits=m[2]||1;
+      const hits=m[2]||1;let absorbed=0,through=0;
       for(let k=0;k<hits;k++){
-        const blocked=Math.min(C.block,d);C.block-=blocked;G.hp-=(d-blocked);
+        const blocked=Math.min(C.block,d);C.block-=blocked;G.hp-=(d-blocked);absorbed+=blocked;through+=(d-blocked);
         if(d-blocked>=8){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
         if(C.thorns>0)e.hp-=C.thorns;
       }
-      C.log=e.name+' 对你造成 '+d+(hits>1?' × '+hits:'')+' 点伤害。';
+      const incoming=d*hits,hitTxt=d+(hits>1?' × '+hits+'（共 '+incoming+' 点）':' 点伤害');
+      if(absorbed>0&&through>0)C.log=e.name+' 打出 '+hitTxt+'：你的格挡吸收了 '+absorbed+' 点，穿透 '+through+' 点生命，格挡还剩 '+C.block+' 点。';
+      else if(absorbed>0)C.log=e.name+' 打出 '+hitTxt+'：格挡吸收了全部 '+absorbed+' 点，你未掉血，格挡还剩 '+C.block+' 点。';
+      else C.log=e.name+' 对你造成 '+incoming+(hits>1?'（'+d+' × '+hits+'）':'')+' 点伤害，你没有格挡，生命 -'+through+'。';
     }else if(m[0]==='buff'){e.str+=m[1];e.block+=6;C.log=e.name+' 变强了！'}
     else{C.log=e.name+' 诅咒了你——你感到虚弱。';G.hp-=2}
     if(e.vul>0)e.vul--;if(e.weak>0)e.weak--;
@@ -804,9 +906,9 @@ function combatWon(){sfx('win');
   h+='</div>';
   if(elite){
     const r=pick(Object.keys(RELICS).filter(x=>!G.relics.includes(x)));
-    if(r){G.relics.push(r);h+='<p class="sub">获得精英遗物：'+ico(RELICS[r].art)+' <b>'+RELICS[r].n+'</b> — '+RELICS[r].txt+'</p>'}
+    if(r){gainRelic(r);h+='<p class="sub">获得精英遗物：'+ico(RELICS[r].art)+' <b>'+RELICS[r].n+'</b> — '+RELICS[r].txt+'</p>'}
   }
-  if(G.potions.length<3&&rnd()<.45){const p=pick(Object.keys(POTIONS));G.potions.push(p);
+  if(G.potions.length<3&&rnd()<.45){const p=pick(Object.keys(POTIONS));gainPotion(p);
     h+='<p class="sub">发现药水：'+ico(POTIONS[p].art)+' <b>'+POTIONS[p].n+'</b> — '+POTIONS[p].txt+'</p>'}
   h+='<button class="btn ghost" id="skip">跳过</button>';
   panel(h);header();
@@ -857,6 +959,7 @@ else if(shot==='reward'){
   G.combat={foes:[]};combatWon();
 }
 else if(shot==='end'){G.floor=7;G.hp=34;G.kills=13;G.turns=41;G.gold=87;G.deck.push('execute','rage','whirl','wall');G.relics=['emberheart','lantern','fang'];showVictory()}
+else if(shot==='defeat'){G.floor=4;G.hp=0;G.kills=7;G.turns=23;G.gold=41;showDefeat()}
 else showTitle();
 </script>
 </body>
