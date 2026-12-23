@@ -167,7 +167,7 @@
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><div class="more"><a href="https://guofanchen.cv/">星尘大冒险</a><a href="https://guofanchen.xyz/ember/">余烬之塔</a><a href="https://momo.cmd.page/">星环防线3D</a></div><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r15</div></footer>
+<footer><div class="more"><a href="https://guofanchen.cv/">星尘大冒险</a><a href="https://guofanchen.xyz/ember/">余烬之塔</a><a href="https://momo.cmd.page/">星环防线3D</a></div><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r16</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -275,6 +275,8 @@ function updateGoalUI() {
 }
 var wasDaily = false;
 var pointerDown = false, dangerGlow = 0, bombHover = null;
+/* MVP手感: 合成时序/落点预览/红线警告 (rAF驱动, fxClock秒) */
+var mergeFx = [], fxClock = 0, shakeAmp = 0, shakeUntil = 0, flashAt = -9, aimActive = true, dangerNear = 0;
 function overlayOpen() { return !document.getElementById("chainOverlay").hidden || !document.getElementById("boardOverlay").hidden; }
 var stars = [];
 for (var si = 0; si < 110; si++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.4, p: Math.random() * 6.28, s: 0.6 + Math.random() * 1.8 });
@@ -312,7 +314,7 @@ function stepPhysics(dt) {
   var i, j, b;
   for (i = 0; i < balls.length; i++) {
     b = balls[i];
-    if (b.sleeping) continue;
+    if (b.sleeping || b.merging) continue;
     b.vy += GRAV * dt;
     b.vx *= (1 - 0.12 * dt);
     b.x += b.vx * dt; b.y += b.vy * dt;
@@ -340,6 +342,7 @@ function stepPhysics(dt) {
         var dx = c.x - a.x, dy = c.y - a.y;
         var minD = a.r + c.r;
         var d2 = dx * dx + dy * dy;
+        if (a.merging || c.merging) continue;
         if (a.sleeping && c.sleeping) continue;
         // 同级磁吸：接近时轻轻靠拢，合成更跟手
         if (a.level === c.level && d2 >= minD * minD && d2 < minD * minD * 2.1 && d2 > 0) {
@@ -392,21 +395,42 @@ function stepPhysics(dt) {
 
 function tryMerges() {
   if (over) return;
-  var merged = true, guard = 0;
-  while (merged && guard++ < 8) {
-    merged = false;
-    outer:
-    for (var i = 0; i < balls.length; i++) {
-      for (var j = i + 1; j < balls.length; j++) {
-        var a = balls[i], c = balls[j];
-        if (a.level !== c.level) continue;
-        if (elapsed - a.born < 0.04 || elapsed - c.born < 0.04) continue;
-        var dx = c.x - a.x, dy = c.y - a.y, minD = a.r + c.r;
-        if (dx * dx + dy * dy > minD * minD * 1.02) continue;
-        var mx = (a.x * massOf(a) + c.x * massOf(c)) / (massOf(a) + massOf(c));
-        var my = (a.y * massOf(a) + c.y * massOf(c)) / (massOf(a) + massOf(c));
-        balls.splice(j, 1); balls.splice(i, 1);
+  for (var i = 0; i < balls.length; i++) {
+    for (var j = i + 1; j < balls.length; j++) {
+      var a = balls[i], c = balls[j];
+      if (a.level !== c.level || a.merging || c.merging) continue;
+      if (elapsed - a.born < 0.04 || elapsed - c.born < 0.04) continue;
+      var dx = c.x - a.x, dy = c.y - a.y, minD = a.r + c.r;
+      if (dx * dx + dy * dy > minD * minD * 1.02) continue;
+      var mx = (a.x * massOf(a) + c.x * massOf(c)) / (massOf(a) + massOf(c));
+      var my = (a.y * massOf(a) + c.y * massOf(c)) / (massOf(a) + massOf(c));
+      /* 0ms: 两球 scale=1.25 (render读 merging) 并冻结 */
+      a.merging = true; c.merging = true; a.vx = a.vy = c.vx = c.vy = 0;
+      mergeFx.push({ a: a, c: c, mx: mx, my: my, t0: fxClock, burstDone: false });
+    }
+  }
+}
+function processMergeFx() {
+  for (var i = mergeFx.length - 1; i >= 0; i--) {
+    var f = mergeFx[i], age = (fxClock - f.t0) * 1000;
+    if (balls.indexOf(f.a) < 0 || balls.indexOf(f.c) < 0) { mergeFx.splice(i, 1); continue; }
+    if (age >= 80 && !f.burstDone) { /* 80ms: 粒子爆发 + 合成音效 */
+      f.burstDone = true;
+      var nl0 = Math.min(LEVELS.length - 1, f.a.level + 1);
+      burst(f.mx, f.my, LEVELS[nl0].c2, 14 + nl0 * 3);
+      sfxMerge(nl0, combo + 1);
+    }
+    if (age >= 150) { /* 150ms: 移除旧球, 新球 scale 1.3->1.0 + 轻震 */
+      mergeFx.splice(i, 1);
+      balls.splice(balls.indexOf(f.c), 1); balls.splice(balls.indexOf(f.a), 1);
+      applyMerge(f.a, f.c, f.mx, f.my);
+    }
+  }
+}
+function applyMerge(a, c, mx, my) {
         wakeNear(mx, my, 240);
+        shakeAmp = Math.min(5, 2 + a.level * 0.35); shakeUntil = fxClock + 0.12;
+        if (a.level + 1 === 5 || a.level + 1 >= LEVELS.length - 1) flashAt = fxClock; /* 地球/太阳级全屏白闪 */
         if (elapsed - lastMergeAt < 1.2) combo++; else combo = 1;
         lastMergeAt = elapsed;
         if (combo > maxCombo) maxCombo = combo;
@@ -422,15 +446,13 @@ function tryMerges() {
           merges++;
           var pts = Math.round(SUN_BONUS * mult);
           score += pts;
-          burst(mx, my, "#ffd166", 46);
           addFloater(mx, my, "合出太阳！双日同辉 +" + pts, "#ffd166");
-          sfxMerge(9, combo);
           sfxMilestone();
           buzz([40, 50, 40]);
         } else {
           var nl = a.level + 1;
           var nb = makeBall(nl, mx, my, (a.vx + c.vx) / 2, Math.min(a.vy, c.vy) * 0.4 - 30);
-          nb.pop = 1;
+          nb.pop = 0; nb.fxBorn = fxClock;
           balls.push(nb);
           if (nl > maxLevel) maxLevel = nl;
           merges++;
@@ -444,11 +466,9 @@ function tryMerges() {
           }
           var p2 = Math.round(MERGE_SCORE[nl] * mult);
           score += p2;
-          burst(mx, my, LEVELS[nl].c2, 14 + nl * 3);
           rings.push({ x: mx, y: my, r: nb.r * 0.4, max: nb.r * 2.3, t: 0, color: LEVELS[nl].c2 });
           addFloater(mx, my - nb.r - 6, "+" + p2 + (combo > 1 ? " 连击×" + combo : ""), "#ffe9b8");
           if (!taughtMerge) { taughtMerge = true; addFloater(W / 2, 250, "合成成功！同级相碰就会变大", "#dfe8ff"); }
-          sfxMerge(nl, combo);
           if (nl >= 6) buzz(15);
           if (MILESTONES[nl] && !milestoneHit[nl]) {
             milestoneHit[nl] = true;
@@ -460,11 +480,6 @@ function tryMerges() {
         }
         updateScoreUI();
         checkGoals();
-        merged = true;
-        break outer;
-      }
-    }
-  }
 }
 
 function burst(x, y, color, n) {
@@ -603,6 +618,7 @@ function frame(ts) {
       if (gt && gt._tl !== left) { gt._tl = left; updateGoalUI(); }
       if (elapsed >= timeLimit) { gameOver("time"); }
     }
+    fxClock += dt; processMergeFx();
     acc += dt;
     var h = emaDt > 0.026 ? 1 / 90 : 1 / 120;
     while (acc >= h) { stepPhysics(h); tryMerges(); acc -= h; }
@@ -614,22 +630,27 @@ function frame(ts) {
   render(ts / 1000);
 }
 function checkDanger(dt) {
-  var anyAbove = false;
+  var anyAbove = false, minDist = 1e9;
   for (var i = 0; i < balls.length; i++) {
     var b = balls[i];
     var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    if (!b.merging && sp < 120 && elapsed - b.born > 0.8) minDist = Math.min(minDist, (b.y - b.r) - DANGER_Y);
     if (b.y - b.r < DANGER_Y && sp < 70 && elapsed - b.born > 0.8) {
       b.above += dt; anyAbove = true;
       if (b.above > 2) { gameOver(); return; }
     } else if (b.above > 0) b.above = Math.max(0, b.above - dt * 2);
   }
   dangerGlow = anyAbove ? Math.min(1, dangerGlow + dt * 3) : Math.max(0, dangerGlow - dt * 3);
-  if (anyAbove) { dangerBeepT -= dt; if (dangerBeepT <= 0) { sfxDanger(); dangerBeepT = 0.9; } }
-  document.getElementById("dangerVignette").className = dangerGlow > 0.25 ? "on" : "";
+  /* 红线警告: 最高球距红线 <70px 呼吸+提示音, 安全即停 */
+  var nearTarget = minDist < 70 ? Math.max(0.25, 1 - Math.max(0, minDist) / 70) : 0;
+  dangerNear += (nearTarget - dangerNear) * Math.min(1, dt * 6);
+  if (anyAbove || dangerNear > 0.35) { dangerBeepT -= dt; if (dangerBeepT <= 0) { sfxDanger(); dangerBeepT = anyAbove ? 0.9 : 1.3; } }
+  document.getElementById("dangerVignette").className = (dangerGlow > 0.25 || dangerNear > 0.55) ? "on" : "";
 }
 var bgCache = null;
 function render(tNow) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (fxClock < shakeUntil) { var sh = shakeAmp * (shakeUntil - fxClock) / 0.12; ctx.translate((Math.random() - 0.5) * 2 * sh, (Math.random() - 0.5) * 2 * sh); }
   ctx.clearRect(0, 0, W, H);
   if (!bgCache) {
     bgCache = document.createElement("canvas");
@@ -655,8 +676,9 @@ function render(tNow) {
   }
   ctx.globalAlpha = 1;
   // 警戒线
-  ctx.strokeStyle = dangerGlow > 0.25 ? "rgba(255,80,80,.95)" : "rgba(255,120,120,.55)";
-  ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  var breath = dangerNear > 0.05 ? (0.5 + 0.5 * Math.sin(tNow * 6.28)) : 0;
+  ctx.strokeStyle = "rgba(255," + Math.round(120 - 50 * dangerNear) + "," + Math.round(120 - 50 * dangerNear) + "," + (0.55 + 0.45 * dangerNear * breath).toFixed(3) + ")";
+  ctx.lineWidth = 2 + 2.5 * dangerNear * breath; ctx.setLineDash([8, 6]);
   ctx.beginPath(); ctx.moveTo(WALL, DANGER_Y); ctx.lineTo(W - WALL, DANGER_Y); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = "rgba(255,150,150,.8)"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
@@ -676,15 +698,15 @@ function render(tNow) {
         if (gy < ghostY) ghostY = gy;
       }
     }
-    if (ghostY > SPAWN_Y + cr + 4) {
-      ctx.globalAlpha = 0.28;
+    if (aimActive && ghostY > SPAWN_Y + cr + 4) {
+      ctx.globalAlpha = 0.4;
       drawPlanet(ctx, curLevel, ax, ghostY, cr, 0, 0, tNow);
       ctx.globalAlpha = 1;
       ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(ax, ghostY, cr + 3, 0, 6.283); ctx.stroke();
     }
-    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]);
-    ctx.beginPath(); ctx.moveTo(ax, SPAWN_Y + cr); ctx.lineTo(ax, Math.max(SPAWN_Y + cr, ghostY - cr)); ctx.stroke(); ctx.setLineDash([]);
+    if (aimActive) { ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]);
+    ctx.beginPath(); ctx.moveTo(ax, SPAWN_Y + cr); ctx.lineTo(ax, Math.max(SPAWN_Y + cr, ghostY - cr)); ctx.stroke(); ctx.setLineDash([]); }
     ctx.globalAlpha = canDrop ? 1 : 0.45;
     drawPlanet(ctx, curLevel, ax, SPAWN_Y, cr, 0, 0, tNow);
     ctx.globalAlpha = 1;
@@ -697,7 +719,8 @@ function render(tNow) {
   }
   for (var bi = 0; bi < balls.length; bi++) {
     var b = balls[bi];
-    drawPlanet(ctx, b.level, b.x, b.y, b.r, b.rot, b.pop, tNow, b.squash);
+    var fxScale = b.merging ? 1.25 : (b.fxBorn !== undefined && fxClock - b.fxBorn < 0.18 ? 1.3 - 0.3 * ((fxClock - b.fxBorn) / 0.18) : 1);
+    drawPlanet(ctx, b.level, b.x, b.y, b.r, b.rot, b.pop + (fxScale - 1) / 0.22, tNow, b.squash);
     // 引导：与当前待掉落同级的球轻轻发光，提示往那里靠
     if (playing && !over && canDrop && b.level === curLevel) {
       ctx.strokeStyle = "rgba(255,255,255," + (0.25 + 0.2 * Math.sin(tNow * 4)) + ")"; ctx.lineWidth = 2;
@@ -772,6 +795,8 @@ function render(tNow) {
       }
     }
   }
+  var flashAge = (fxClock - flashAt) * 1000;
+  if (flashAge >= 0 && flashAge < 200) { ctx.fillStyle = "rgba(255,255,255," + (0.6 * Math.sin(Math.PI * flashAge / 200)).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
   // 下一颗预览
   nctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   nctx.clearRect(0, 0, 88, 88);
@@ -937,7 +962,7 @@ function doDrop() {
 }
 function newGame() {
   timeLimit = 0;
-  balls = []; particles = []; floaters = [];
+  balls = []; particles = []; floaters = []; mergeFx = []; dangerNear = 0; flashAt = -9; shakeUntil = 0;
   score = 0; maxLevel = 0; maxCombo = 0; combo = 0; lastMergeAt = -10;
   started = false; drops = 0; merges = 0; sunMade = false; chainCount = 0; maxChain = 0;
   if (window.updateChainUI) updateChainUI();
@@ -1166,7 +1191,8 @@ function canvasPos(e) {
   var cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
   return { x: (cx - rect.left) / rect.width * W, y: (cy - rect.top) / rect.height * H };
 }
-canvas.addEventListener("mousemove", function (e) { var p = canvasPos(e); aimX = p.x; bombHover = p; });
+canvas.addEventListener("mousemove", function (e) { var p = canvasPos(e); aimX = p.x; bombHover = p; aimActive = true; });
+canvas.addEventListener("mouseleave", function () { aimActive = false; });
 canvas.addEventListener("mousedown", function (e) {
   ensureAudio();
   var p = canvasPos(e); aimX = p.x;
@@ -1175,7 +1201,7 @@ canvas.addEventListener("mousedown", function (e) {
 });
 canvas.addEventListener("mouseup", function (e) {
   if (!pointerDown) return;
-  pointerDown = false;
+  pointerDown = false; aimActive = false;
   aimX = canvasPos(e).x;
   doDrop();
 });
@@ -1184,17 +1210,17 @@ canvas.addEventListener("touchstart", function (e) {
   ensureAudio();
   var p = canvasPos(e); aimX = p.x;
   if (bombArmed) { useBomb(p); e.preventDefault(); return; }
-  pointerDown = true;
+  pointerDown = true; aimActive = true;
   e.preventDefault();
 }, { passive: false });
-canvas.addEventListener("touchmove", function (e) { var p = canvasPos(e); aimX = p.x; bombHover = p; e.preventDefault(); }, { passive: false });
+canvas.addEventListener("touchmove", function (e) { var p = canvasPos(e); aimX = p.x; bombHover = p; aimActive = true; e.preventDefault(); }, { passive: false });
 canvas.addEventListener("touchend", function (e) {
   if (!pointerDown) return;
-  pointerDown = false;
+  pointerDown = false; aimActive = false;
   doDrop();
   e.preventDefault();
 }, { passive: false });
-canvas.addEventListener("touchcancel", function () { pointerDown = false; });
+canvas.addEventListener("touchcancel", function () { pointerDown = false; aimActive = false; });
 ["chainOverlay", "boardOverlay"].forEach(function (id) {
   document.getElementById(id).addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
 });
@@ -1205,8 +1231,8 @@ window.addEventListener("blur", function () { pointerDown = false; });
 document.addEventListener("keydown", function (e) {
   if (!playing || over || overlayOpen()) return;
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-  if (e.key === "ArrowLeft" || e.key === "a") { aimX -= 18; e.preventDefault(); }
-  else if (e.key === "ArrowRight" || e.key === "d") { aimX += 18; e.preventDefault(); }
+  if (e.key === "ArrowLeft" || e.key === "a") { aimX -= 18; aimActive = true; e.preventDefault(); }
+  else if (e.key === "ArrowRight" || e.key === "d") { aimX += 18; aimActive = true; e.preventDefault(); }
   else if (e.key === " " || e.key === "ArrowDown") { ensureAudio(); doDrop(); e.preventDefault(); }
 });
 function useBomb(p) {
