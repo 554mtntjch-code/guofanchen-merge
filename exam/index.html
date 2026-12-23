@@ -23,7 +23,7 @@
     font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     background: radial-gradient(120% 90% at 50% 0%, #131a4a 0%, #070b24 55%, #04061a 100%);
     color: #e8ecff; height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center;
-    overflow: hidden; padding-bottom: env(safe-area-inset-bottom); --chrome: 352px;
+    overflow: hidden; padding-bottom: env(safe-area-inset-bottom); --chrome-base: 372px;
   }
   header { width: min(480px, 100vw); padding: 14px 16px 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   h1 { font-size: clamp(19px, 6vw, 26px); margin: 0; letter-spacing: 2px; white-space: nowrap; background: linear-gradient(90deg, #ffe9b8, #ffb3d9, #9fd8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -32,7 +32,7 @@
   .score-box { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 6px 12px; text-align: center; min-width: 78px; }
   .score-box .lab { font-size: 10px; color: rgba(214,220,255,.6); letter-spacing: 1px; }
   .score-box .val { font-size: 20px; font-weight: 700; line-height: 1.15; }
-  #comboTag { font-size: 12px; color: #ffd9ae; height: 16px; text-align: center; width: min(480px,100vw); }
+  #comboTag { font-size: 12px; color: #ffd9ae; height: 14px; text-align: center; width: min(480px,100vw); }
   .stage-wrap { position: relative; width: min(480px, 100vw, calc((100vh - var(--chrome)) * 420 / 660 + 16px)); width: min(480px, 100vw, calc((100dvh - var(--chrome)) * 420 / 660 + 16px)); padding: 0 8px; flex: none; }
   canvas#game { display: block; width: 100%; aspect-ratio: 420 / 660; border-radius: 18px; touch-action: none; cursor: pointer; box-shadow: 0 18px 50px rgba(0,0,0,.5); background: #0a0f33; }
   .next-row { width: min(480px, 100vw); padding: 8px 16px 0; display: flex; align-items: center; gap: 12px; }
@@ -41,9 +41,9 @@
   .chain { flex: 1; display: flex; align-items: center; gap: 3px; overflow: hidden; }
   .chain i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
   .chain em { font-style: normal; font-size: 10px; color: rgba(214,220,255,.5); flex: none; }
-  .controls { position: relative; width: min(480px, 100vw); padding: 10px 12px 4px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  #muteBtn, #fsBtn { position: absolute; bottom: calc(100% + 54px); z-index: 15; background: rgba(18,24,63,.95); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
-  #muteBtn { right: 92px; } #fsBtn { right: 12px; }
+  .controls { position: relative; width: min(480px, 100vw); padding: 8px 12px 2px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .controls button { padding: 7px 12px; font-size: 13px; }
+  #muteBtn, #fsBtn { background: rgba(18,24,63,.95); } /* r18: 设置按钮入流，不再绝对定位压画布 */
   button { font: inherit; color: #eef1ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer; position: relative; }
   button:active { transform: scale(.97); }
   button:disabled { opacity: .38; cursor: default; }
@@ -51,6 +51,8 @@
   button.armed { background: #ff5a5a; border-color: #ffb3b3; color: #fff; }
   .ad-badge { position: absolute; top: -9px; right: -3px; font-size: 9px; background: #ffd166; color: #4a2c00; border-radius: 6px; padding: 1px 5px; font-weight: 700; pointer-events: none; }
   .hint { font-size: 12px; color: rgba(214,220,255,.55); text-align: center; padding: 6px 16px 0; }
+  .play-hint { font-size: 12px; line-height: 16px; color: rgba(214,220,255,.75); text-align: center; width: min(480px, 100vw); }
+  .global-best[hidden] { display: none; }
   .sub-short { display: none; }
   #chainStrip { cursor: pointer; }
   #chainInfo { font-size: 11px; color: #ffd9ae; white-space: nowrap; }
@@ -63,7 +65,7 @@
   .chain-row .tag.done { background: #2f7d4f; }
   .chain-row .tag.todo { background: rgba(255,255,255,.08); color: rgba(214,220,255,.5); }
   @media (max-width: 520px) {
-    body { --chrome: 298px; }
+    body { --chrome-base: 318px; }
     header { padding: 8px 12px 2px; }
     h1 { font-size: 20px; }
     .sub-full { display: none; } .sub-short { display: inline; }
@@ -79,13 +81,13 @@
     footer { margin-top: 2px; font-size: 11px; }
     footer div { margin-top: 2px !important; }
   }
-  footer { padding: 8px 16px 10px; font-size: 13px; text-align: center; }
+  footer { padding: 6px 16px 8px; font-size: 13px; text-align: center; }
   @media (max-height: 560px) {
-    body { --chrome: 196px; }
+    body { --chrome-base: 216px; }
     .sub, .hint, footer { display: none; }
     header { padding: 6px 12px 2px; }
   }
-  footer a { color: #9fd8ff; text-decoration: none; border: 1px solid rgba(159,216,255,.35); padding: 7px 14px; border-radius: 999px; display: inline-block; }
+  footer a { color: rgba(159,216,255,.85); text-decoration: none; border: 1px solid rgba(159,216,255,.28); padding: 5px 14px; border-radius: 999px; display: inline-block; font-size: 12px; }
   .overlay { position: fixed; inset: 0; background: rgba(3,5,20,.78); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
   .overlay[hidden] { display: none; }
   .panel { background: #12183f; border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 22px; width: min(400px, 94vw); max-height: 88vh; max-height: 88dvh; overflow-y: auto; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
@@ -116,19 +118,47 @@
   .global-best { font-size: 10px; color: rgba(214,220,255,.55); margin-top: 1px; white-space: nowrap; }
   footer .more { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   @media (min-width: 700px) {
-    body { --chrome: 196px; }
+    body { --chrome-base: 216px; }
     .hint { display: none; }
     .next-row { padding-top: 2px; }
     #nextCanvas { width: 36px; height: 36px; }
     header, .next-row, .controls { width: min(620px, 100vw); }
     header { padding: 10px 16px 2px; }
     .stage-wrap { width: min(480px, 100vw, calc((100vh - var(--chrome)) * 420 / 660 + 16px)); width: min(480px, 100vw, calc((100dvh - var(--chrome)) * 420 / 660 + 16px)); }
-    .controls { flex-wrap: nowrap; padding: 6px 8px 2px; }
+    .controls { flex-wrap: wrap; padding: 6px 8px 2px; }
     .controls button { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
-    #muteBtn { right: 150px; } #fsBtn { right: 70px; }
     .hint { padding-top: 3px; }
     footer { padding: 4px 16px 6px; }
     footer div { margin-top: 3px !important; }
+  }
+  /* r17: 页脚单行收敛，舞台高度让出页脚 */
+  footer { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  footer div { margin-top: 0 !important; }
+  @media (max-width: 520px) { body { --chrome-base: 304px; } }
+  @media (min-width: 700px) {
+    body { --chrome-base: 252px; }
+    header { padding-top: 6px; }
+    .next-row { padding-top: 0; }
+    .controls { padding: 2px 8px 0; }
+  }
+  /* r18: 小屏适配——设置展开时舞台让高，矮屏收紧，横屏按钮单行 */
+  body { --chrome: var(--chrome-base); }
+  body.settings-open { --chrome: calc(var(--chrome-base) + 50px); }
+  @media (min-width: 341px) and (max-width: 699px) { body.settings-open { --chrome: var(--chrome-base); } }
+  @media (max-height: 560px) {
+    .play-hint { display: none; }
+    footer { padding: 2px 16px 4px; }
+    footer a { padding: 3px 12px; }
+  }
+  @media (max-width: 520px) and (max-height: 560px) { body { --chrome-base: 272px; } }
+  @media (min-width: 521px) and (max-height: 560px) {
+    body { --chrome-base: 198px; }
+    body.settings-open { --chrome: var(--chrome-base); }
+    header, .next-row, .controls { width: min(680px, 100vw); }
+    header { padding: 4px 12px 0; }
+    .next-row { padding: 2px 12px 0; }
+    .controls { padding: 4px 8px 0; flex-wrap: nowrap; }
+    footer { display: none; }
   }
 </style>
 </head>
@@ -140,11 +170,12 @@
   </div>
   <div class="scores">
     <div class="score-box"><div class="lab">分数</div><div class="val" id="scoreVal">0</div></div>
-    <div class="score-box"><div class="lab">我的最高</div><div class="val" id="bestVal">0</div><div class="global-best" id="globalBest">全服最高 —</div></div>
+    <div class="score-box"><div class="lab">我的最高</div><div class="val" id="bestVal">0</div><div class="global-best" id="globalBest" hidden></div></div>
   </div>
 </header>
+<div class="play-hint">移动 / 拖动瞄准，点按或松手掉落</div>
 <div id="comboTag"></div>
-<div id="goalTag" style="font-size:12px;color:#9fe8b0;height:16px;text-align:center;width:min(480px,100vw);"></div>
+<div id="goalTag" style="font-size:12px;color:#9fe8b0;height:14px;text-align:center;width:min(480px,100vw);"></div>
 <div class="stage-wrap">
   <canvas id="game" width="420" height="660"></canvas>
   <div id="dangerVignette"></div>
@@ -165,8 +196,8 @@
   <button id="muteBtn" type="button" hidden>音效：开</button>
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
-<div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><div class="more"><a href="https://guofanchen.cv/">星尘大冒险</a><a href="https://guofanchen.xyz/ember/">余烬之塔</a><a href="https://momo.cmd.page/">星环防线3D</a></div><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">合成4.0 期末版 · 原版星尘合成 guofanchen.xyz</div></footer>
+<div class="hint">键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
+<footer><div class="more"><a href="https://guofanchen.xyz/games/">更多游戏</a></div><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">合成4.0 期末版 · 原版星尘合成 guofanchen.xyz</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -286,8 +317,30 @@ var seenHint = false;
 try { seenHint = window.localStorage.getItem("exam40-seen") === "1"; } catch (e) {}
 function saveBest() { try { window.localStorage.setItem("exam40-best", String(best)); } catch (e) {} }
 
+var GAME_DIFF = "exam"; // r18: 每日种子区分两版，排行榜 diff 同此值
+var isDailyRun = false, dailyRngState = 0;
+function seedDailyRng() {
+  var str = todayStr() + ":" + GAME_DIFF, h = 2166136261;
+  for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  dailyRngState = h >>> 0;
+}
+function dailyRand() { // mulberry32，状态可快照/恢复（撤销不打乱序列）
+  dailyRngState = (dailyRngState + 0x6D2B79F5) >>> 0;
+  var t = dailyRngState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
 function pickDrop() {
-  // 怜悯机制：堆得越高，小球权重越大，避免死局憋屈
+  if (isDailyRun) {
+    // 每日模式：日期种子 PRNG + 固定权重，冻结怜悯/加压动态权重，同日所有玩家同序列
+    var tot0 = 0, i0;
+    for (i0 = 0; i0 < DROP_WEIGHTS.length; i0++) tot0 += DROP_WEIGHTS[i0];
+    var v0 = dailyRand() * tot0;
+    for (i0 = 0; i0 < DROP_WEIGHTS.length; i0++) { v0 -= DROP_WEIGHTS[i0]; if (v0 <= 0) return i0; }
+    return 0;
+  }
+  // 普通模式怜悯机制：堆得越高，小球权重越大，避免死局憋屈
   var top = H;
   for (var bi = 0; bi < balls.length; bi++) { var ty = balls[bi].y - balls[bi].r; if (ty < top) top = ty; }
   var weights = (top < DANGER_Y + 110) ? [52, 32, 11, 4, 1] : (score > 2500 ? [16, 24, 28, 19, 13] : DROP_WEIGHTS);
@@ -499,8 +552,25 @@ function planetSprite(level) {
   cv.width = size; cv.height = size;
   var g = cv.getContext("2d");
   var rr = L.r * SS, cx = size / 2, cy = size / 2;
-  g.fillStyle = L.c2;
+  // r18 第三批美术：径向渐变+镜面高光+轻纹理（标签在上层，不改半径判定）
+  var grad = g.createRadialGradient(cx - rr * 0.35, cy - rr * 0.38, rr * 0.15, cx, cy, rr * 1.05);
+  grad.addColorStop(0, L.c1); grad.addColorStop(0.55, L.c2); grad.addColorStop(1, L.c3);
+  g.fillStyle = grad;
   g.beginPath(); g.arc(cx, cy, rr, 0, 6.283); g.fill();
+  g.save();
+  g.beginPath(); g.arc(cx, cy, rr, 0, 6.283); g.clip();
+  for (var tk = 0; tk < 22; tk++) {
+    var seed1 = Math.sin(level * 127.1 + tk * 311.7) * 43758.5453, fr1 = seed1 - Math.floor(seed1);
+    var seed2 = Math.sin(level * 269.5 + tk * 183.3) * 28001.8384, fr2 = seed2 - Math.floor(seed2);
+    var ta = fr1 * 6.283, td = Math.sqrt(fr2) * rr * 0.9;
+    g.fillStyle = tk % 3 === 0 ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.07)";
+    g.beginPath(); g.arc(cx + Math.cos(ta) * td, cy + Math.sin(ta) * td, SS * (0.7 + fr1 * 1.6), 0, 6.283); g.fill();
+  }
+  var spec = g.createRadialGradient(cx - rr * 0.42, cy - rr * 0.46, 1, cx - rr * 0.42, cy - rr * 0.46, rr * 0.36);
+  spec.addColorStop(0, "rgba(255,255,255,.75)"); spec.addColorStop(0.4, "rgba(255,255,255,.22)"); spec.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = spec;
+  g.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+  g.restore();
   g.lineWidth = Math.max(2, rr * 0.06); g.strokeStyle = L.c3;
   g.beginPath(); g.arc(cx, cy, rr - g.lineWidth / 2, 0, 6.283); g.stroke();
   g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
@@ -549,7 +619,7 @@ function frame(ts) {
       var left = Math.max(0, Math.ceil(timeLimit - elapsed));
       var gt = document.getElementById("goalTag");
       if (gt && gt._tl !== left) { gt._tl = left; updateGoalUI(); }
-      if (elapsed >= timeLimit) { gameOver("time"); }
+      if (elapsed >= timeLimit) { gameOver("time"); return; }
     }
     fxClock += dt; processMergeFx();
     acc += dt;
@@ -560,7 +630,7 @@ function frame(ts) {
     checkDanger(dt);
     }
   }
-  render(ts / 1000);
+  render(ts / 1000, dt);
 }
 function checkDanger(dt) {
   var anyAbove = false, minDist = 1e9;
@@ -581,7 +651,8 @@ function checkDanger(dt) {
   document.getElementById("dangerVignette").className = (dangerGlow > 0.25 || dangerNear > 0.55) ? "on" : "";
 }
 var bgCache = null;
-function render(tNow) {
+function render(tNow, dt) {
+  if (!(dt > 0)) dt = 1 / 60; // r18: 特效按 deltaTime 推进，帧率无关
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (fxClock < shakeUntil) { var sh = shakeAmp * (shakeUntil - fxClock) / 0.12; ctx.translate((Math.random() - 0.5) * 2 * sh, (Math.random() - 0.5) * 2 * sh); }
   ctx.clearRect(0, 0, W, H);
@@ -619,7 +690,7 @@ function render(tNow) {
   // 瞄准线 + 当前星球
   if (playing && !over && !bombArmed) {
     var cr = LEVELS[curLevel].r;
-    dispAim += (aimX - dispAim) * 0.38;
+    dispAim += (aimX - dispAim) * (1 - Math.pow(0.62, dt * 60));
     var ax = clampAim(dispAim, cr);
     // 落点预测：按堆叠高度估算静止位置，画半透明影子
     var ghostY = FLOOR_Y - cr;
@@ -669,8 +740,8 @@ function render(tNow) {
   // 冲击波环
   for (var ri = rings.length - 1; ri >= 0; ri--) {
     var rg = rings[ri];
-    rg.t += 1 / 60;
-    rg.r += (rg.max - rg.r) * 0.16;
+    rg.t += dt;
+    rg.r += (rg.max - rg.r) * (1 - Math.pow(0.84, dt * 60));
     if (rg.t > 0.55) { rings.splice(ri, 1); continue; }
     ctx.globalAlpha = (1 - rg.t / 0.55) * 0.8;
     ctx.strokeStyle = rg.color; ctx.lineWidth = 3;
@@ -678,11 +749,11 @@ function render(tNow) {
   }
   ctx.globalAlpha = 1;
   // 流星
-  meteorT -= 1 / 60;
+  meteorT -= dt;
   if (meteorT <= 0) { meteorT = 5 + Math.random() * 7; meteors.push({ x: 60 + Math.random() * 260, y: 20 + Math.random() * 80, vx: 260 + Math.random() * 160, vy: 150 + Math.random() * 80, t: 0 }); }
   for (var mi = meteors.length - 1; mi >= 0; mi--) {
     var mt = meteors[mi];
-    mt.t += 1 / 60; mt.x += mt.vx / 60; mt.y += mt.vy / 60;
+    mt.t += dt; mt.x += mt.vx * dt; mt.y += mt.vy * dt;
     if (mt.t > 1.1 || mt.x > W + 60) { meteors.splice(mi, 1); continue; }
     var mg = ctx.createLinearGradient(mt.x, mt.y, mt.x - mt.vx * 0.22, mt.y - mt.vy * 0.22);
     mg.addColorStop(0, "rgba(255,255,255,.95)"); mg.addColorStop(1, "rgba(160,190,255,0)");
@@ -692,9 +763,9 @@ function render(tNow) {
   // 粒子
   for (var pi = particles.length - 1; pi >= 0; pi--) {
     var p = particles[pi];
-    p.t += 1 / 60;
+    p.t += dt;
     if (p.t >= p.life) { particles.splice(pi, 1); continue; }
-    p.x += p.vx / 60; p.y += p.vy / 60; p.vy += 260 / 60;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt;
     ctx.globalAlpha = 1 - p.t / p.life;
     ctx.fillStyle = p.color;
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
@@ -704,7 +775,7 @@ function render(tNow) {
   ctx.textAlign = "center"; ctx.font = "700 17px 'Noto Sans SC', sans-serif";
   for (var fi = floaters.length - 1; fi >= 0; fi--) {
     var f = floaters[fi];
-    f.t += 1 / 60;
+    f.t += dt;
     if (f.t > 1.1) { floaters.splice(fi, 1); continue; }
     ctx.globalAlpha = 1 - f.t / 1.1;
     ctx.fillStyle = f.color;
@@ -797,6 +868,7 @@ function startBgm() {
 /* ---------- 游戏流程 ---------- */
 var LB_API = "https://leaderboard.guofanchen.cv";
 var runNonce = null, pendingGlobal = null, globalSubmitting = false;
+var nonceSeq = 0, submitSeq = 0, boardOpenTimer = null; // r18: 请求序号丢弃过期响应
 var wakeLock = null;
 
 function todayStr() {
@@ -830,14 +902,18 @@ var runMode = "normal";
 function requestNonce(mode) {
   runMode = mode === "daily" ? "daily" : "normal";
   runNonce = null;
+  var seq = ++nonceSeq; // 每局只发起一次；序号变了说明已开新局，旧响应直接丢弃
   var attempt = function (n) {
-    lbFetch("/nonce", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ diff: "exam", mode: runMode, daily: runMode === "daily" ? todayStr() : null }) }, 0)
+    if (seq !== nonceSeq) return;
+    lbFetch("/nonce", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ diff: GAME_DIFF, mode: runMode, daily: runMode === "daily" ? todayStr() : null }) }, 0)
       .then(function (res) {
+        if (seq !== nonceSeq) return;
         if (res && res.nonce) runNonce = String(res.nonce);
         else if (n < 2) setTimeout(function () { attempt(n + 1); }, 1500);
         else addFloater(W / 2, 300, "没连上排行榜服务器，本局成绩只能留在本地", "#ff9d9d");
       })
       .catch(function (err) {
+        if (seq !== nonceSeq) return;
         if (n >= 2) { runNonce = null; addFloater(W / 2, 300, "没连上排行榜服务器，本局成绩只能留在本地", "#ff9d9d"); return; }
         var wait = 1500;
         if (err && err.status === 429) wait = Math.min(8000, Math.max(1500, (parseInt(err.retryAfter, 10) || 3) * 1000));
@@ -874,13 +950,14 @@ function updatePropUI() {
 function takeSnapshot() {
   snapshot = {
     balls: balls.map(function (b) { return { level: b.level, x: b.x, y: b.y, vx: b.vx, vy: b.vy, rot: b.rot }; }),
-    score: score, curLevel: curLevel, nextLevel: nextLevel, maxLevel: maxLevel, maxCombo: maxCombo, elapsed: elapsed, goalIdx: goalIdx, sunMade: sunMade, drops: drops, merges: merges, combo: combo, chainCount: chainCount, maxChain: maxChain, milestoneHit: JSON.parse(JSON.stringify(milestoneHit))
+    score: score, curLevel: curLevel, nextLevel: nextLevel, maxLevel: maxLevel, maxCombo: maxCombo, elapsed: elapsed, goalIdx: goalIdx, sunMade: sunMade, drops: drops, merges: merges, combo: combo, chainCount: chainCount, maxChain: maxChain, lastMergeAt: lastMergeAt, taughtMerge: taughtMerge, dailyRngState: dailyRngState, milestoneHit: JSON.parse(JSON.stringify(milestoneHit))
   };
 }
 function doDrop() {
   if (!playing || over || !canDrop || bombArmed) return;
   if (!seenHint) { seenHint = true; try { window.localStorage.setItem("exam40-seen", "1"); } catch (e) {} }
   takeSnapshot();
+  dispAim = aimX; // r18: 掉落位置与松手瞄准坐标一致，不用平滑中的旧坐标
   var r = LEVELS[curLevel].r;
   var b = makeBall(curLevel, clampAim(dispAim, r), SPAWN_Y, 0, 10);
   balls.push(b);
@@ -893,9 +970,15 @@ function doDrop() {
   sfxDrop();
   updatePropUI();
 }
-function newGame() {
-  timeLimit = 0;
-  balls = []; particles = []; floaters = []; mergeFx = []; dangerNear = 0; flashAt = -9; shakeUntil = 0;
+function newGame(mode) {
+  isDailyRun = mode === "daily";
+  timeLimit = isDailyRun ? 180 : 0;
+  if (isDailyRun) seedDailyRng();
+  if (boardOpenTimer) { clearTimeout(boardOpenTimer); boardOpenTimer = null; } // r18: 开新局取消开榜定时器
+  submitSeq++; globalSubmitting = false;
+  balls = []; particles = []; floaters = []; mergeFx = []; rings = []; meteors = []; meteorT = 3;
+  pointerDown = false; aimX = W / 2; dispAim = W / 2; aimActive = true; bombHover = null;
+  dangerNear = 0; dangerGlow = 0; flashAt = -9; shakeUntil = 0; shakeAmp = 0; acc = 0;
   score = 0; maxLevel = 0; maxCombo = 0; combo = 0; lastMergeAt = -10;
   started = false; drops = 0; merges = 0; sunMade = false; chainCount = 0; maxChain = 0;
   if (window.updateChainUI) updateChainUI();
@@ -908,10 +991,11 @@ function newGame() {
   document.getElementById("overOverlay").hidden = true;
   document.getElementById("dangerVignette").className = "";
   updateScoreUI(); updatePropUI(); updateGoalUI();
-  requestNonce();
+  requestNonce(isDailyRun ? "daily" : "normal");
   requestWakeLock();
 }
 function gameOver(reason) {
+  if (over) return; // r18: 防重入
   over = true; wasDaily = timeLimit > 0;
   sfxOver();
   buzz(140);
@@ -967,45 +1051,48 @@ function submitGlobal() {
   if (!pendingGlobal.nonce) { setGlobalStatus("本局没连上排行榜服务器，成绩只能留在本地"); return; }
   try { window.localStorage.setItem("xingchen-nickname", name); } catch (e) {}
   globalSubmitting = true;
+  var mySubmit = ++submitSeq;
+  var submitted = pendingGlobal;
   var sb = document.getElementById("submitBtn");
   sb.disabled = true; sb.textContent = "提交中…";
   setGlobalStatus("正在提交到期末榜…");
-  var payload = { name: name, score: pendingGlobal.score, combo: pendingGlobal.combo, time: pendingGlobal.time, diff: "exam", nonce: pendingGlobal.nonce, drops: pendingGlobal.drops, merges: pendingGlobal.merges, daily: pendingGlobal.daily, mode: pendingGlobal.mode || "normal" };
-  var doSubmit = function (retried) {
-    lbFetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-      .then(function (res) {
-        globalSubmitting = false;
-        sb.disabled = false; sb.textContent = "再提交一次";
-        if (res && res.ok) {
-          var rankMsg = typeof res.rank === "number" ? ("提交成功！你现在是全球第 " + res.rank + " 名") : "提交成功！";
-          if (typeof res.dailyRank === "number") rankMsg += "，今日第 " + res.dailyRank + " 名";
-          setGlobalStatus(rankMsg);
-          lbFetch("/top?diff=exam", { method: "GET" }).then(function (data) {
-            var rows = (Array.isArray(data) ? data : (data && data.top) || []);
-            if (typeof res.rank === "number" && res.rank > 1 && rows[res.rank - 2]) {
-              var gap = (Number(rows[res.rank - 2].score) || 0) - pendingGlobal.score;
-              if (gap > 0) setGlobalStatus(rankMsg + "，距上一名还差 " + gap + " 分");
-            } else if (res.rank === 1) setGlobalStatus(rankMsg + "，登顶了！");
-          }).catch(function () {});
-          clearPendingRun();
-          setTimeout(function () { document.getElementById("boardOverlay").hidden = false; loadBoard(); }, 900);
-        }
-        else setGlobalStatus("成绩未通过校验");
-      })
-      .catch(function (err) {
-        if (!retried && err && (err.status === 409 || !err.status)) {
-          setTimeout(function () { doSubmit(true); }, err.status === 409 ? 2000 : 1500);
-          return;
-        }
-        globalSubmitting = false;
+  var payload = { name: name, score: submitted.score, combo: submitted.combo, time: submitted.time, diff: GAME_DIFF, nonce: submitted.nonce, drops: submitted.drops, merges: submitted.merges, daily: submitted.daily, mode: submitted.mode || "normal" };
+  // r18: POST 不自动重试（retries=0 且无手动重发），避免重复提交
+  lbFetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }, 0)
+    .then(function (res) {
+      if (mySubmit !== submitSeq) return; // 已开新局，旧响应不碰新局 UI
+      globalSubmitting = false;
+      if (res && res.ok) {
+        sb.disabled = true; sb.textContent = "已提交"; // 成功后禁用，防再提交
+        var rankMsg = typeof res.rank === "number" ? ("提交成功！你现在是全球第 " + res.rank + " 名") : "提交成功！";
+        if (typeof res.dailyRank === "number") rankMsg += "，今日第 " + res.dailyRank + " 名";
+        setGlobalStatus(rankMsg);
+        lbFetch("/top?diff=" + GAME_DIFF, { method: "GET" }).then(function (data) {
+          if (mySubmit !== submitSeq) return;
+          var rows = (Array.isArray(data) ? data : (data && data.top) || []);
+          if (typeof res.rank === "number" && res.rank > 1 && rows[res.rank - 2]) {
+            var gap = (Number(rows[res.rank - 2].score) || 0) - submitted.score;
+            if (gap > 0) setGlobalStatus(rankMsg + "，距上一名还差 " + gap + " 分");
+          } else if (res.rank === 1) setGlobalStatus(rankMsg + "，登顶了！");
+        }).catch(function () {});
+        clearPendingRun();
+        if (pendingGlobal === submitted) pendingGlobal = null;
+        boardOpenTimer = setTimeout(function () { boardOpenTimer = null; document.getElementById("boardOverlay").hidden = false; loadBoard(); }, 900);
+      } else {
         sb.disabled = false; sb.textContent = "提交到期末榜";
-        if (err && err.status === 429) setGlobalStatus(Number(err.retryAfter) > 3600 ? "今天提交次数已达上限，明天再来挑战" : "提交太频繁，请等一分钟再试");
-        else if (err && (err.code === "nonce_expired" || err.code === "nonce_consumed" || err.code === "nonce_missing")) { clearPendingRun(); setGlobalStatus("本局校验已失效，刷新页面再打一局"); }
-        else if (err && /^HTTP 4/.test(String(err.message || ""))) setGlobalStatus("成绩未通过校验");
-        else setGlobalStatus("提交失败，网络可能不通，点按钮重试");
-      });
-  };
-  doSubmit(false);
+        setGlobalStatus("成绩未通过校验");
+      }
+    })
+    .catch(function (err) {
+      if (mySubmit !== submitSeq) return;
+      globalSubmitting = false;
+      sb.disabled = false; sb.textContent = "提交到期末榜";
+      if (err && err.status >= 400 && err.status < 500) clearPendingRun(); // r18: 4xx 清本地 pending
+      if (err && err.status === 429) setGlobalStatus(Number(err.retryAfter) > 3600 ? "今天提交次数已达上限，明天再来挑战" : "提交太频繁，请等一分钟再试");
+      else if (err && (err.code === "nonce_expired" || err.code === "nonce_consumed" || err.code === "nonce_missing")) setGlobalStatus("本局校验已失效，刷新页面再打一局");
+      else if (err && err.status >= 400 && err.status < 500) setGlobalStatus("成绩未通过校验");
+      else setGlobalStatus("提交失败，网络可能不通，点按钮重试");
+    });
 }
 function loadBoard() {
   var listEl = document.getElementById("globalList");
@@ -1048,15 +1135,15 @@ function refreshGlobalBest() {
   var el = document.getElementById("globalBest");
   try {
     var cached = JSON.parse(window.localStorage.getItem("exam40-top-total") || "null");
-    if (cached && cached.length) { globalTopRows = cached; el.textContent = "全服最高 " + (Number(cached[0].score) || 0); }
+    if (cached && cached.length) { globalTopRows = cached; el.textContent = "全服最高 " + (Number(cached[0].score) || 0); el.hidden = false; }
   } catch (e) {}
-  if (!LB_API) { el.textContent = "纪录保存在本机"; return; }
+  if (!LB_API) { if (!globalTopRows || !globalTopRows.length) { el.textContent = ""; el.hidden = true; } return; }
   lbFetch("/top?diff=exam", { method: "GET" }, 0).then(function (data) {
     var rows = (Array.isArray(data) ? data : (data && data.top) || []).slice(0, 20);
     globalTopRows = rows;
     try { window.localStorage.setItem("exam40-top-total", JSON.stringify(rows)); } catch (e) {}
-    el.textContent = rows.length ? ("全服最高 " + (Number(rows[0].score) || 0)) : "全服最高 待占领";
-  }).catch(function () { if (!globalTopRows) el.textContent = "全服最高 —"; });
+    if (rows.length) { el.textContent = "全服最高 " + (Number(rows[0].score) || 0); el.hidden = false; } else { el.textContent = ""; el.hidden = true; }
+  }).catch(function () { if (!globalTopRows || !globalTopRows.length) { el.textContent = ""; el.hidden = true; } });
 }
 function beatPercent() {
   if (!globalTopRows) return null;
@@ -1179,11 +1266,11 @@ function useBomb(p) {
 /* ---------- 按钮 ---------- */
 document.getElementById("restartBtn").addEventListener("click", function () { ensureAudio(); newGame(); });
 document.getElementById("dailyBtn").addEventListener("click", function () {
-  ensureAudio(); newGame(); timeLimit = 180; requestNonce("daily");
+  ensureAudio(); newGame("daily");
   addFloater(W / 2, 300, "每日挑战开始：3 分钟内冲最高分，成绩进今日榜", "#ffd9ae");
   updateGoalUI();
 });
-document.getElementById("againBtn").addEventListener("click", function () { ensureAudio(); var d = wasDaily; newGame(); if (d) { timeLimit = 180; requestNonce("daily"); addFloater(W / 2, 300, "每日挑战开始：3 分钟内冲最高分，成绩进今日榜", "#ffd9ae"); updateGoalUI(); } });
+document.getElementById("againBtn").addEventListener("click", function () { ensureAudio(); var d = wasDaily; newGame(d ? "daily" : "normal"); if (d) { addFloater(W / 2, 300, "每日挑战开始：3 分钟内冲最高分，成绩进今日榜", "#ffd9ae"); updateGoalUI(); } });
 document.getElementById("undoBtn").addEventListener("click", function () {
   if (undoLeft <= 0 || !snapshot || over) return;
   balls = snapshot.balls.map(function (s) { var b = makeBall(s.level, s.x, s.y, s.vx, s.vy); b.rot = s.rot; b.born = elapsed - 1; return b; });
@@ -1191,9 +1278,14 @@ document.getElementById("undoBtn").addEventListener("click", function () {
   maxLevel = snapshot.maxLevel; maxCombo = snapshot.maxCombo;
   goalIdx = snapshot.goalIdx || 0; sunMade = !!snapshot.sunMade; drops = snapshot.drops || 0; merges = snapshot.merges || 0;
   combo = snapshot.combo || 0; chainCount = snapshot.chainCount || 0; maxChain = snapshot.maxChain || 0;
-  milestoneHit = snapshot.milestoneHit || {}; elapsed = snapshot.elapsed || elapsed;
+  milestoneHit = snapshot.milestoneHit || {};
+  elapsed = (snapshot.elapsed !== undefined && snapshot.elapsed !== null) ? snapshot.elapsed : elapsed;
+  lastMergeAt = (snapshot.lastMergeAt !== undefined && snapshot.lastMergeAt !== null) ? snapshot.lastMergeAt : -10;
+  taughtMerge = !!snapshot.taughtMerge;
+  if (snapshot.dailyRngState !== undefined && snapshot.dailyRngState !== null) dailyRngState = snapshot.dailyRngState;
   undoLeft--; snapshot = null; canDrop = true; dropCooldown = 0;
   updateScoreUI(); updatePropUI(); updateGoalUI();
+  if (window.updateChainUI) updateChainUI();
 });
 document.getElementById("bombBtn").addEventListener("click", function () {
   if (bombLeft <= 0 || over) return;
@@ -1289,6 +1381,7 @@ document.getElementById("settingsBtn").addEventListener("click", function () {
   var m = document.getElementById("muteBtn"), f = document.getElementById("fsBtn");
   var show = m.hidden;
   m.hidden = !show; f.hidden = !show;
+  document.body.classList.toggle("settings-open", show);
   this.textContent = show ? "收起" : "设置";
 });
 
