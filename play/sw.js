@@ -1,6 +1,6 @@
-/* 星尘合成离线缓存 r19：只管 /play/（scope 由注册处限定为 ./），不罩合集首页。
+/* 星尘合成离线缓存 r20：只管 /play/（scope 由注册处限定为 ./），不罩合集首页。
    HTML/导航 network-first（老用户及时拿到新版），静态资源 cache-first 后台更新 */
-var CACHE = "xingchen-merge-v19";
+var CACHE = "xingchen-merge-v20";
 var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 var SCOPE_PATH = new URL("./", self.location.href).pathname; /* 部署在 /play/ 时为 "/play/" */
 self.addEventListener("install", function (e) {
