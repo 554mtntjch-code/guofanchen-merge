@@ -160,14 +160,14 @@
   <button id="restartBtn" type="button">重新开始</button>
   <button id="dailyBtn" type="button">每日挑战·3分钟</button>
   <button id="undoBtn" type="button">撤销 ×1</button>
-  <button id="bombBtn" type="button" data-ad-slot="bomb">炸弹 ×1<span class="ad-badge">限免</span></button>
+  <button id="bombBtn" type="button">炸弹 ×1</button>
   <button id="boardBtn" type="button">全球榜</button>
   <button id="settingsBtn" type="button">设置</button>
   <button id="muteBtn" type="button" hidden>音效：开</button>
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><div class="more"><a href="https://guofanchen.cv/">星尘大冒险</a><a href="https://guofanchen.xyz/ember/">余烬之塔</a><a href="https://momo.cmd.page/">星环防线3D</a></div><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r14</div></footer>
+<footer><div class="more"><a href="https://guofanchen.cv/">星尘大冒险</a><a href="https://guofanchen.xyz/ember/">余烬之塔</a><a href="https://momo.cmd.page/">星环防线3D</a></div><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r15</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -912,11 +912,6 @@ function updatePropUI() {
   bb.disabled = bombLeft <= 0 || over;
   bb.className = bombArmed ? "armed" : "";
   bb.childNodes[0].textContent = bombArmed ? "点一颗星球消除" : ("炸弹 ×" + bombLeft);
-  var badge = bb.querySelector(".ad-badge");
-  if (badge) {
-    if (bombLeft <= 0) { badge.textContent = "已使用"; badge.style.background = "#666"; badge.style.color = "#ddd"; }
-    else { badge.textContent = "限免"; badge.style.background = ""; badge.style.color = ""; }
-  }
 }
 function takeSnapshot() {
   snapshot = {
