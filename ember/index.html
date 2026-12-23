@@ -185,12 +185,65 @@ h1.big{font-size:64px;background:linear-gradient(180deg,#ffe1a3,#f2b544 55%,#c96
 header{gap:8px}header .title{font-size:17px}.stat{font-size:13px}
 #playerrow{gap:10px}#log{display:none}#playerrow .hpbar{width:150px!important}
 .card{width:66px;height:132px}#endwrap{width:120px;margin-left:auto}}
+
+/* ember heat */
+.card .temp{position:absolute;top:-9px;right:-9px;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:#3a2a3f;color:#9b8aa8;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:1px;font-size:15px;border:2px solid #5a4566;z-index:2}
+.card .temp .ico{width:15px;height:15px}
+.card .temp.t1{background:radial-gradient(circle at 35% 30%,#ffd9a3,#e08a3c);color:#5a2a00;border-color:#a35f1f}
+.card .temp.t2{background:radial-gradient(circle at 35% 30%,#ffc46b,#e06a1f);color:#fff3e0;border-color:#b34a12}
+.card .temp.t3{background:radial-gradient(circle at 35% 30%,#ff9a4d,#d63c14);color:#fff;border-color:#8f2408}
+.card .temp.t4{background:radial-gradient(circle at 35% 30%,#ff7a3c,#c21807);color:#fff;border-color:#7a0f04;box-shadow:0 0 12px #ff5a2a99}
+.card .temp.t5{background:radial-gradient(circle at 35% 30%,#fff3d6,#ff8a2a 55%,#d63c14);color:#7a1400;border-color:#ffb347;box-shadow:0 0 16px #ffb347cc;animation:epulse 1s infinite}
+.card.heat3{box-shadow:0 0 14px #e06a1f66,0 10px 22px #0009}
+.card.heat4{box-shadow:0 0 18px #ff5a2a88,0 10px 22px #0009}
+.card.heat5{box-shadow:0 0 24px #ffb347aa,0 10px 22px #0009}
+.tempdots{letter-spacing:2px;font-size:10px;text-align:center;line-height:1;margin-top:2px}
+.tempdots .on{color:#ff8a2a}.tempdots .off{color:#5a4566}
+/* tutorial */
+#tutbar{display:flex;align-items:center;gap:10px;justify-content:center;background:#2f1c33e6;border:1px solid var(--gold);border-radius:14px;padding:8px 14px;margin:4px auto 2px;max-width:760px;font-size:15px;color:#ffe1a3;z-index:4}
+#tutbar button{flex:none}
+.tut-hl{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px;animation:epulse 1.2s infinite}
+#hand.tut-hl{outline-offset:-2px}
+/* loading splash */
+#splash{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;padding:20px}
+#splash .bigico .ico{width:84px;height:84px}
+#splash p{color:var(--dim);font-size:17px;margin-top:14px;max-width:520px;line-height:1.6}
+
+#combat:has(#tutbar) .enemy .sprite .ico{width:68px;height:68px}
+#combat:has(#tutbar) .enemy.elite .sprite .ico,#combat:has(#tutbar) .enemy.boss .sprite .ico{width:84px;height:84px}
+@media(max-width:760px){#tutbar{font-size:13px;padding:6px 10px;margin:2px 6px}
+#combat:has(#tutbar) .enemy .sprite .ico{width:48px;height:48px}
+#combat:has(#tutbar) .card{height:118px}}
+
+@media(max-width:760px){#combat:has(#tutbar) .enemy .sprite .ico{width:40px;height:40px}
+#combat:has(#tutbar) .card{height:106px}
+#combat:has(#tutbar) #hand{padding-top:4px}
+#combat:has(#tutbar) #energy{width:52px;height:52px}
+#combat:has(#tutbar) #hero .ico{width:34px;height:34px}}
+
+/* MVP feel */
+.card.sel{transform:translateY(-22px) scale(1.1);border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 24px #f2b54488,0 14px 26px #000a;z-index:4}
+.enemy.targetable{cursor:pointer}
+.enemy.targetable .sprite{filter:drop-shadow(0 0 22px #f2b544)}
+.enemy.targetable .ename{color:#ffe1a3}
+.enemy.targetable::before{content:'';position:absolute;inset:-6px -10px;border:2px solid var(--gold);border-radius:16px;box-shadow:0 0 18px #f2b54466;animation:epulse 1s infinite;pointer-events:none}
+.float{animation:floatdmg .4s ease-out forwards}
+@keyframes floatdmg{0%{transform:translateY(0) scale(1.2);opacity:1}100%{transform:translateY(-52px) scale(1);opacity:0}}
+#hinttoast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:15;background:#2f1c33ee;border:1px solid var(--gold);color:#ffe1a3;border-radius:14px;padding:9px 18px;font-size:15px;max-width:92vw;text-align:center;box-shadow:0 10px 30px #000a;transition:opacity .6s;pointer-events:none}
+#hinttoast.fade{opacity:0}
+.flycard{position:fixed;z-index:30;pointer-events:none;margin:0}
+@media(max-width:760px){#combat:has(#tutbar) .enemy .ename{font-size:14px;margin-top:0}
+#combat:has(#tutbar) .badges{min-height:0}
+#combat:has(#tutbar) .pile{padding-bottom:0}
+#combat:has(#tutbar) #tutbar{font-size:12.5px;padding:5px 8px}
+#combat:has(#tutbar) #hand{align-items:center;padding-bottom:8px}}
+@media(max-width:760px){#hinttoast{top:122px;font-size:13px;padding:7px 12px}}
 </style>
 </head>
 <body>
 <canvas id="embers"></canvas><div id="flash"></div>
 <div id="app">
-<header>
+<header style="display:none">
   <div class="title">✦ 余烬之塔</div>
   <div class="stat">♥ <b class="hp" id="h-hp">–</b></div>
   <div class="stat">◉ <b class="gold" id="h-gold">–</b></div>
@@ -198,7 +251,7 @@ header{gap:8px}header .title{font-size:17px}.stat{font-size:13px}
   <div class="stat" id="h-floor"></div>
   <div id="tools"><button class="toolbtn" id="deckbtn" title="查看牌组"></button><button class="toolbtn" id="sndbtn" title="音效开关"></button><button class="toolbtn" id="pausebtn" title="暂停"></button></div><div id="potions"></div><div id="relics"></div>
 </header>
-<div id="stage"></div>
+<div id="stage"><div id="splash"><div class="bigico">余烬之塔</div><p>一张牌越用越烫，烧过头就成灰——爬上八层燃烧之塔，斩杀余烬暴君。</p></div></div>
 <div id="overlay"></div>
 </div>
 <script>
@@ -290,20 +343,27 @@ const POTIONS={
  heal:{n:'余烬补剂',art:'🍵',txt:'恢复 16 点生命。'},
 };
 /* upgraded cards are stored as "id+" and hit harder */
+/* card instance id: base[~temp][+] — temp is ember heat 0-5, attack cards only */
+function parseCard(id){const up=id.endsWith('+'),s=up?id.slice(0,-1):id,m=s.match(/^(.*)~(\d)$/);return{base:m?m[1]:s,temp:m?+m[2]:0,up}}
+function withTemp(id,temp){const p=parseCard(id);return p.base+(temp>0?'~'+temp:'')+(p.up?'+':'')}
 function cardDef(id){
-  const up=id.endsWith('+'),c={...CARDS[up?id.slice(0,-1):id]};
-  if(up){c.up=true;if(c.dmg)c.dmg+=3;if(c.blk)c.blk+=3;if(c.heal)c.heal+=4;if(c.psn)c.psn+=2;if(c.vul)c.vul+=1;if(c.str)c.str+=1}
+  const p=parseCard(id),c={...CARDS[p.base]};
+  c.temp=p.temp;
+  if(p.up){c.up=true;if(c.dmg)c.dmg+=3;if(c.blk)c.blk+=3;if(c.heal)c.heal+=4;if(c.psn)c.psn+=2;if(c.vul)c.vul+=1;if(c.str)c.str+=1}
+  if(c.t==='atk'&&c.dmg)c.dmg+=2*p.temp;
   return c;
 }
 function cardText(c){
-  if(!c.up)return c.txt;
+  if(!c.up&&!c.temp)return c.txt;
+  const dmgBonus=(c.up?3:0)+2*(c.temp||0);
   return c.txt.replace(/\d+/g,(m,off,str)=>{const after=str.slice(off,off+14),before=str.slice(Math.max(0,off-14),off);
-    if(/伤害/.test(after))return +m+3;
-    if(/格挡/.test(after))return +m+3;
-    if(/恢复/.test(before))return +m+4;
-    if(/中毒/.test(after))return +m+2;
-    if(/易伤/.test(after))return +m+1;
-    if(/力量/.test(after))return +m+1;
+    if(str[off-1]==='+')return m;
+    if(/伤害/.test(after))return +m+dmgBonus;
+    if(c.up&&/格挡/.test(after))return +m+3;
+    if(c.up&&/恢复/.test(before))return +m+4;
+    if(c.up&&/中毒/.test(after))return +m+2;
+    if(c.up&&/易伤/.test(after))return +m+1;
+    if(c.up&&/力量/.test(after))return +m+1;
     return m});
 }
 const $=id=>document.getElementById(id);
@@ -328,7 +388,7 @@ function showDeck(){
   if(!G)return;const counts={};G.deck.forEach(id=>counts[id]=(counts[id]||0)+1);
   let h='<div class="panel"><h2>当前牌组 ('+G.deck.length+')</h2>';
   Object.keys(counts).sort().forEach(id=>{const c=cardDef(id);
-    h+='<div class="deckrow">'+ico(c.art)+'<span class="dn">'+c.n+(c.up?' +':'')+(counts[id]>1?' × '+counts[id]:'')+'</span><span class="dt">'+cardText(c)+'</span><span class="dc">'+c.c+'</span></div>'});
+    h+='<div class="deckrow">'+ico(c.art)+'<span class="dn">'+c.n+(c.up?' +':'')+(c.temp?' 温度'+c.temp:'')+(counts[id]>1?' × '+counts[id]:'')+'</span><span class="dt">'+cardText(c)+'</span><span class="dc">'+c.c+'</span></div>'});
   h+='<div class="choices"><button class="btn" id="ov-close">关闭</button></div></div>';
   $('overlay').innerHTML=h;$('overlay').className='open';$('ov-close').onclick=closeOverlay;
 }
@@ -349,15 +409,24 @@ function hasRelic(r){return G.relics.includes(r)}
 function gainGold(n){if(hasRelic('coinpurse'))n=Math.round(n*1.25);G.gold+=n;return n}
 function heal(n){G.hp=Math.min(G.maxhp,G.hp+n)}
 /* ============ screens ============ */
+function showRules(){
+  $('overlay').innerHTML='<div class="panel"><h2>规则</h2>'+
+  '<p class="sub" style="text-align:left">攀登燃烧之塔的八层。一张张构筑你的牌组，读懂每个敌人的意图，在塔顶斩杀余烬暴君——或者化作灰烬。</p>'+
+  '<p class="sub" style="text-align:left"><b style="color:var(--gold)">余烬升温</b>：攻击牌每次打出温度 +1、伤害 +2（牌面右上角火焰数字与圆点）；温度到 5 再打出，结算后烧成灰，本局从牌组消失。技能牌不升温。</p>'+
+  '<p class="sub" style="text-align:left">点一张牌即可打出（只有一个敌人时自动锁定；多个敌人先点牌、再点敌人）；也可拖拽出牌。数字键 1–9 选牌，空格结束回合，D 查看牌组，Esc 暂停。进阶难度：敌人更强，分数更高。</p>'+
+  '<div class="choices"><button class="btn" id="ov-close">关闭</button></div></div>';
+  $('overlay').className='open';$('ov-close').onclick=closeOverlay;
+}
 function showTitle(){
   header();
   stage.innerHTML='<div class="screen"><div class="bigico">'+ico('🗼')+'</div><h1 class="big">余烬之塔</h1>'+
-  '<p class="sub">攀登燃烧之塔的八层。一张张构筑你的牌组，读懂每个敌人的意图，'+
-  '在塔顶斩杀余烬暴君——或者化作灰烬。</p>'+
+  '<p class="sub">爬上八层燃烧之塔，斩杀余烬暴君——攻击牌越用越烫，烧过头成灰。</p>'+
   '<div class="chips"><span class="chip"><b>28</b> 张卡牌</span><span class="chip"><b>11</b> 种敌人</span><span class="chip"><b>8</b> 件遗物</span><span class="chip">药水 · 升级 · 事件</span></div>'+
   '<div class="choices"><button class="btn" id="start">开始攀登</button>'+
-  '<button class="btn ghost" id="start-asc">进阶难度</button></div>'+
-  '<p class="sub" style="font-size:14px">点一张牌即可打出（只有一个敌人时自动锁定）；数字键 1–9 选牌，空格结束回合。进阶难度：敌人更强，分数更高。</p><!--MOREGAMES--><div class="moregames"><span>更多小游戏</span><a href="https://guofanchen.xyz" target="_blank" rel="noopener">星尘合成</a><a href="https://guofanchen.cv" target="_blank" rel="noopener">星尘大冒险</a><a href="https://momo.cmd.page" target="_blank" rel="noopener">星环防线3D</a></div><!--/MOREGAMES--></div>';
+  '<button class="btn ghost" id="start-asc">进阶难度</button>'+
+  '<button class="btn ghost" id="rules">规则</button></div>'+
+  ''<!--MOREGAMES--><div class="moregames"><span>更多小游戏</span><a href="https://guofanchen.xyz" target="_blank" rel="noopener">星尘合成</a><a href="https://guofanchen.cv" target="_blank" rel="noopener">星尘大冒险</a><a href="https://momo.cmd.page" target="_blank" rel="noopener">星环防线3D</a></div><!--/MOREGAMES--></div>';
+  $('rules').onclick=showRules;
   $('start').onclick=()=>{newRun();G.started=true;sfx('pwr');showMap()};
   $('start-asc').onclick=()=>{newRun();G.started=true;G.asc=1;showMap()};
 }
@@ -485,9 +554,13 @@ function showDefeat(){
   $('again').onclick=()=>{newRun();G.started=true;showMap()};
 }
 /* ============ cards ============ */
+function tempTitle(c){return '余烬升温：当前温度 '+c.temp+'，伤害 +'+(2*c.temp)+'。每次打出温度 +1、伤害再 +2；温度 5 时打出后烧成灰，本局从牌组消失。'}
 function cardHTML(id){
   const c=cardDef(id);
-  return '<div class="card '+c.t+(c.rar?' rar-'+c.rar:'')+(c.up?' upgraded':'')+'"><div class="cost">'+c.c+'</div><div class="cname">'+c.n+(c.up?' +':'')+'</div><div class="cart">'+ico(c.art)+'</div><div class="ctype">'+({atk:'攻击',skl:'技能',pwr:'能力'}[c.t])+(c.rar?' · 稀有':'')+'</div><div class="ctext">'+cardText(c)+'</div></div>';
+  const heat=c.t==='atk';
+  const badge=heat?'<div class="temp t'+c.temp+'" title="'+tempTitle(c)+'">'+ico('flame')+c.temp+'</div>':'';
+  const dots=heat?'<div class="tempdots" title="'+tempTitle(c)+'">'+[1,2,3,4,5].map(k=>'<span class="'+(k<=c.temp?'on':'off')+'">●</span>').join('')+'</div>':'';
+  return '<div class="card '+c.t+(c.rar?' rar-'+c.rar:'')+(c.up?' upgraded':'')+(heat&&c.temp>=3?' heat'+c.temp:'')+'"'+(heat?' title="'+tempTitle(c)+'"':'')+'><div class="cost">'+c.c+'</div>'+badge+'<div class="cname">'+c.n+(c.up?' +':'')+'</div><div class="cart">'+ico(c.art)+'</div><div class="ctype">'+({atk:'攻击',skl:'技能',pwr:'能力'}[c.t])+(c.rar?' · 稀有':'')+'</div>'+dots+'<div class="ctext">'+cardText(c)+'</div></div>';
 }
 /* ============ combat ============ */
 function makeEnemy(def,elite,boss,weak){
@@ -504,10 +577,14 @@ function startCombat(elite,boss){
     foes=[];for(let i=0;i<n;i++)foes.push(makeEnemy(ENEMIES[pick(keys)],false,false,G.floor===0));
   }
   const maxEnergy=3+(hasRelic('lantern')?1:0);
-  G.combat={foes,draw:shuffle(G.deck.slice()),hand:[],discard:[],exhaust:[],energy:maxEnergy,maxEnergy,
+  G.combat={foes,draw:shuffle(G.deck.slice()),hand:[],discard:[],exhaust:[],ash:[],energy:maxEnergy,maxEnergy,
     block:hasRelic('aegis')?8:0,str:hasRelic('warbanner')?1:0,thorns:0,ritual:0,turn:0,sel:-1,firstAtk:true,
     log:boss?'余烬暴君自余烬中升起！':elite?'一名精英挡住了去路！':'敌人逼近！'};
+  G.tut=(!elite&&!boss&&G.floor===0&&!localStorage.getItem('ember-tutorial-done'))?1:0;
   startTurn();
+  if(!localStorage.getItem('ember-first-hint')){try{localStorage.setItem('ember-first-hint','1')}catch(e){}
+    const t=document.createElement('div');t.id='hinttoast';t.textContent='攻击牌越用越烫：每次打出温度 +1、伤害 +2，温度 5 再打出烧成灰。';document.body.appendChild(t);
+    setTimeout(()=>t.classList.add('fade'),3000);setTimeout(()=>t.remove(),3700)}
 }
 function drawCards(n){
   const C=G.combat;
@@ -540,6 +617,17 @@ function badges(o,isPlayer){
   if(isPlayer&&o.ritual)h+='<span class="badge str">'+ico('🕯')+' 仪式 '+o.ritual+'</span>';
   return h;
 }
+function tutBar(){
+  const steps={1:'① 点一张攻击牌打出（只有一个敌人时自动锁定）。攻击牌越用越烫、伤害越高，温度到 5 再打出会烧成灰。',
+    2:'② 看敌人头顶的意图：数字是它下回合对你的伤害，先决定攻还是防。',
+    3:'③ 能量用完后，点「结束回合」。'};
+  return '<div id="tutbar"><span>'+steps[G.tut]+'</span>'+(G.tut===2?'<button class="btn" id="tut-next">知道了</button>':'')+'<button class="btn ghost" id="tut-skip">跳过引导</button></div>';
+}
+function finishTut(){G.tut=0;try{localStorage.setItem('ember-tutorial-done','1')}catch(e){}}
+function bindTut(){
+  const sk=$('tut-skip');if(sk)sk.onclick=()=>{finishTut();renderCombat()};
+  const nx=$('tut-next');if(nx)nx.onclick=()=>{G.tut=3;renderCombat()};
+}
 function renderCombat(){
   header();
   const C=G.combat;
@@ -548,7 +636,7 @@ function renderCombat(){
     if(e.hp<=0)return;
     const it=intentText(e);
     h+='<div class="enemy '+(e.elite?'elite ':'')+(e.boss?'boss ':'')+(C.sel>=0&&needsTarget(C.hand[C.sel])?'targetable':'')+'" data-foe="'+i+'">'+
-      '<span class="intent '+it[1]+'" title="'+(it[1]==='buff'?'意图：下回合强化自身':it[1]==='debuff'?'意图：下回合对你施加诅咒/减益':'意图：下回合对你造成该数值伤害')+'">'+it[0]+'</span><div class="halo"></div><span class="sprite">'+ico(e.art)+'</span><div class="ename">'+e.name+'</div>'+
+      '<span class="intent '+it[1]+(G.tut===2?' tut-hl':'')+'" title="'+(it[1]==='buff'?'意图：下回合强化自身':it[1]==='debuff'?'意图：下回合对你施加诅咒/减益':'意图：下回合对你造成该数值伤害')+'">'+it[0]+'</span><div class="halo"></div><span class="sprite">'+ico(e.art)+'</span><div class="ename">'+e.name+'</div>'+
       '<div class="hpbar"><i style="width:'+Math.max(0,e.hp/e.maxhp*100)+'%"></i><span>'+e.hp+' / '+e.maxhp+'</span></div>'+
       '<div class="badges">'+badges(e,false)+'</div></div>';
   });
@@ -556,7 +644,8 @@ function renderCombat(){
      '<div><div class="hpbar" style="width:230px"><i style="width:'+(G.hp/G.maxhp*100)+'%"></i><span>♥ '+G.hp+' / '+G.maxhp+'</span></div>'+
      '<div class="badges" style="justify-content:flex-start">'+badges(C,true)+'</div></div>'+
      '<div id="log">'+C.log+'</div></div>';
-  h+='<div id="actionband"><div class="pile" id="drawpile"><b>'+ico('🂠')+' '+C.draw.length+'</b>抽牌堆</div><div class="pile" id="discardpile"><b>'+ico('🗑')+' '+C.discard.length+'</b>弃牌堆</div><button class="btn" id="endturn">结束回合 ▶</button></div><div id="hand">';
+  if(G.tut)h+=tutBar();
+  h+='<div id="actionband"><div class="pile" id="drawpile"><b>'+ico('🂠')+' '+C.draw.length+'</b>抽牌堆</div><div class="pile" id="discardpile"><b>'+ico('🗑')+' '+C.discard.length+'</b>弃牌堆</div><button class="btn'+(G.tut===3?' tut-hl':'')+'" id="endturn">结束回合 ▶</button></div><div id="hand"'+(G.tut===1?' class="tut-hl"':'')+'>';
   C.hand.forEach((id,i)=>{
     const c=cardDef(id);
     const rot=(i-(C.hand.length-1)/2)*3.2, lift=Math.abs(i-(C.hand.length-1)/2)*5;
@@ -567,9 +656,11 @@ function renderCombat(){
   stage.querySelectorAll('[data-card]').forEach(el=>{let sx=0,sy=0,dragged=false;el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;dragged=false;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!sx)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>14){dragged=true;el.style.transform='translate('+dx+'px,'+dy+'px)';el.style.zIndex=8}});el.addEventListener('pointerup',e=>{const dy=e.clientY-sy;el.style.transform='';el.style.zIndex='';if(dragged&&(dy<-64||document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-foe]'))){const foeEl=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-foe]');const i=+el.dataset.card;if(foeEl&&needsTarget(G.combat.hand[i]))playCard(i,G.combat.foes[+foeEl.dataset.foe]);else clickCard(i);el.dataset.suppress=Date.now()}sx=0});el.onclick=()=>{if(Date.now()-(+el.dataset.suppress||0)<350)return;clickCard(+el.dataset.card)}});
   stage.querySelectorAll('[data-foe]').forEach(el=>el.onclick=()=>clickFoe(+el.dataset.foe));
   $('endturn').onclick=endTurn;
+  bindTut();
 }
 function needsTarget(id){if(!id)return false;const c=cardDef(id);return (c.dmg&&!c.all)||c.needsTarget}
 function clickCard(i){
+  if(G.combat.busy)return;
   const C=G.combat,id=C.hand[i],c=cardDef(id);
   if(c.c>C.energy){C.log='能量不足，无法打出「'+c.n+'」。';renderCombat();return}
   if(needsTarget(id)){const alive=C.foes.filter(e=>e.hp>0);if(alive.length===1){playCard(i,alive[0]);return}C.sel=(C.sel===i?-1:i);C.log=C.sel>=0?('已选「'+c.n+'」，点击敌人确认目标。'):C.log;renderCombat();return}
@@ -586,7 +677,7 @@ function damageEnemy(e,amt,src){
   const blocked=Math.min(e.block,amt);e.block-=blocked;amt-=blocked;
   e.hp-=amt;
   const el=stage.querySelector('[data-foe="'+G.combat.foes.indexOf(e)+'"]');
-  if(el){el.classList.add('hit');const f=document.createElement('div');f.className='float';f.textContent='-'+amt;f.style.left='60px';f.style.top='40px';el.appendChild(f)}
+  if(el){el.classList.add('hit');const f=document.createElement('div');f.className='float';f.textContent='-'+amt;f.style.left=(40+Math.random()*50)+'px';f.style.top='36px';el.appendChild(f)}
   if(e.hp<=0){G.kills++;if(hasRelic('fang'))heal(2)}
   else if(e.boss&&!e.enraged&&e.hp<=e.maxhp/2){e.enraged=true;e.str+=3;G.combat.log='余烬暴君狂暴了——火焰冲天！（力量 +3）';
     const fl=$('flash');fl.style.opacity=1;setTimeout(()=>fl.style.opacity=0,180)}
@@ -604,9 +695,35 @@ function usePotion(i){
   renderCombat();
 }
 function playCard(i,target){
+  const C0=G.combat;
+  if(C0.busy)return;
+  const cardEl=stage.querySelector('[data-card="'+i+'"] .card');
+  const foeEl=target?stage.querySelector('[data-foe="'+C0.foes.indexOf(target)+'"]'):null;
+  if(cardEl&&foeEl){
+    C0.busy=true;
+    const r1=cardEl.getBoundingClientRect(),r2=foeEl.getBoundingClientRect();
+    const clone=cardEl.cloneNode(true);clone.className+=' flycard';
+    clone.style.left=r1.left+'px';clone.style.top=r1.top+'px';clone.style.width=r1.width+'px';clone.style.height=r1.height+'px';
+    document.body.appendChild(clone);cardEl.style.opacity='.3';
+    const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2),dy=(r2.top+r2.height/2)-(r1.top+r1.height/2);
+    clone.animate([{transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:'translate('+dx+'px,'+dy+'px) scale(.55)',opacity:.85}],
+      {duration:200,easing:'ease-in'});
+    setTimeout(()=>{clone.remove();C0.busy=false;resolveCard(i,target)},200);
+    return;
+  }
+  resolveCard(i,target);
+}
+function resolveCard(i,target){
   const C=G.combat,id=C.hand[i],c=cardDef(id);sfx(c.t);
   C.energy-=c.c;C.hand.splice(i,1);C.sel=-1;
-  (c.exhaust?C.exhaust:C.discard).push(id);
+  const burned=c.t==='atk'&&c.temp>=5;
+  if(burned){C.ash.push(id);
+    const di=G.deck.findIndex(x=>{const p=parseCard(x);return p.base===parseCard(id).base&&p.up===parseCard(id).up});
+    if(di>=0)G.deck.splice(di,1);
+  }else if(c.exhaust)C.exhaust.push(id);
+  else C.discard.push(c.t==='atk'?withTemp(id,c.temp+1):id);
+  if(G.tut===1)G.tut=2;
   let msg='你打出「'+c.n+'」。';
   if(c.selfdmg)G.hp=Math.max(1,G.hp-c.selfdmg);
   if(c.blk)C.block+=c.blk;
@@ -621,7 +738,7 @@ function playCard(i,target){
     if(c.weak)e.weak+=c.weak;
     if(c.psn)e.psn+=c.psn;
     let dmg=c.dmg||0;
-    if(c.riposte)dmg=C.block;
+    if(c.riposte)dmg=C.block+2*(c.temp||0);
     if(dmg){
       let total=dmg+C.str;
       if(c.exec&&e.vul>0)total+=10;
@@ -633,6 +750,8 @@ function playCard(i,target){
   });
   if(c.dmg||c.riposte)C.firstAtk=false;
   if(c.draw)drawCards(c.draw);
+  if(burned)msg+=' 「'+c.n+'」温度过高，烧成了灰，本局从牌组消失。';
+  else if(c.t==='atk')msg+=' 「'+c.n+'」温度升到 '+(c.temp+1)+(c.temp+1>=5?'，下次打出将烧成灰！':'。');
   C.log=msg;
   if(checkCombatEnd())return;
   renderCombat();
@@ -644,7 +763,9 @@ function checkCombatEnd(){
   return false;
 }
 function endTurn(){
+  if(G.combat.busy)return;
   sfx('end');const C=G.combat;
+  if(G.tut)finishTut();
   C.discard.push(...C.hand);C.hand=[];C.sel=-1;
   for(const e of C.foes){
     if(e.hp<=0)continue;
@@ -669,6 +790,8 @@ function endTurn(){
   startTurn();
 }
 function combatWon(){sfx('win');
+  if(G.tut)finishTut();
+  if(G.combat&&G.combat.draw)G.deck=[...G.combat.draw,...G.combat.hand,...G.combat.discard,...G.combat.exhaust];
   const boss=G.floors[G.floor][G.node].kind==='boss';
   const elite=G.floors[G.floor][G.node].kind==='elite';
   if(hasRelic('emberheart'))heal(6);
