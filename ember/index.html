@@ -7,10 +7,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="余烬之塔 — Roguelike 卡牌构筑">
 <meta property="og:description" content="余烬之塔 — 八层燃烧之塔的 Roguelike 卡牌构筑：28 张卡牌、11 种敌人、8 件遗物，读懂敌人意图，斩杀余烬暴君。">
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="https://guofanchen.xyz/ember/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:url" content="https://guofanchen.xyz/ember/">
+<link rel="canonical" href="https://guofanchen.xyz/ember/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guofanchen.xyz/ember/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2b544' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 3v4M9 21l1.5-12h3L15 21M7 21h10M10.5 14h3'/%3E%3C/svg%3E">
 <title>余烬之塔 — Roguelike 卡牌构筑</title>
 <style>
@@ -268,6 +271,101 @@ header{gap:8px}header .title{font-size:17px}.stat{font-size:13px}
 /* zh4 mobile compact */
 @media(max-width:760px){header{padding:2px 2px;gap:6px}.potion{width:30px;height:30px}.relic{width:28px;height:28px}
 .toolbtn{width:30px;height:30px}#energy{width:58px;height:58px}#hero .ico{width:36px;height:36px}}
+
+/* ===== zh5: near-fullscreen desktop, mobile hand fit, end-screen deck ===== */
+#app{max-width:min(1760px,98.5vw)}
+@media(max-width:1799px){body::before,body::after{display:none}}
+@media(min-width:1800px){body::before,body::after{width:calc((100vw - 1760px)/2)}}
+.decklist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:138px;overflow-y:auto;margin:12px auto 4px;padding:4px;max-width:860px}
+.deckchip{border:1px solid #6b4a73;background:#2f1c33;border-radius:12px;padding:4px 11px;font-size:14px;color:var(--ink)}
+.deckchip b{color:var(--gold)}
+.deckchip.rare{border-color:var(--gold);color:#ffe1a3}
+.endlabel{color:var(--dim);font-size:14px;letter-spacing:2px;margin-top:14px}
+@media(min-width:761px){
+ header{gap:20px;padding:8px 6px}header .title{font-size:27px}.stat{font-size:16.5px}.stat b{font-size:19px}
+ .relic{width:41px;height:41px}.relic .ico{width:24px;height:24px}
+ .potion{width:45px;height:45px}.potion .ico{width:24px;height:24px}
+ .toolbtn{width:41px;height:41px}.toolbtn .ico{width:22px;height:22px}
+ h1.big{font-size:clamp(70px,6.4vw,106px)}.bigico .ico{width:106px;height:106px}
+ .sub{font-size:19.5px;max-width:800px;line-height:1.55}
+ .btn{font-size:20px;padding:14px 40px;border-radius:12px}
+ .chip{font-size:16px;padding:7px 18px;border-radius:18px}
+ .screen{gap:20px;padding:20px}
+ #combat{gap:8px;padding:8px 16px}
+ #mapwrap{width:min(1040px,96vw);padding:6px 0 8px}
+ .screen.mapscreen{gap:10px;padding-top:6px}
+ .node{width:clamp(48px,6.5vh,74px);height:clamp(48px,6.5vh,74px);font-size:26px}
+ .node.boss{width:clamp(60px,8vh,92px);height:clamp(60px,8vh,92px)}
+ .node .ico{width:32px;height:32px}.node.boss .ico{width:44px;height:44px}
+ .node small{font-size:10.5px}.maprow{gap:22px;margin:clamp(3px,.55vh,8px) 0}
+ .floorlbl{font-size:12.5px;line-height:1.25}
+ #enemies{gap:clamp(28px,4vw,76px)}
+ .enemy{width:clamp(214px,17vw,304px)}
+ .enemy .sprite .ico{width:clamp(112px,min(9.6vw,15.5vh),178px);height:clamp(112px,min(9.6vw,15.5vh),178px)}
+ .enemy.elite .sprite .ico{width:clamp(128px,min(11vw,17vh),202px);height:clamp(128px,min(11vw,17vh),202px)}
+ .enemy.boss .sprite .ico{width:clamp(146px,min(12.6vw,19vh),228px);height:clamp(146px,min(12.6vw,19vh),228px)}
+ .enemy .halo{width:196px;height:196px;top:22px}.enemy.boss .halo{width:262px;height:262px}
+ .enemy .ename{font-size:22px;margin-top:4px}
+ .enemy .intent{font-size:16.5px;padding:4px 15px;border-radius:16px}
+ .hpbar{height:20px;border-radius:10px}.hpbar span{font-size:13px;line-height:20px}
+ .badge{font-size:14px;padding:2px 10px}
+ #playerrow{max-width:1480px;gap:22px}
+ #hero .ico{width:72px;height:72px}
+ #energy{width:82px;height:82px}#energy b{font-size:31px}#energy small{font-size:11px}
+ #log{font-size:16.5px;line-height:1.5}
+ #actionband{max-width:1580px;gap:18px}
+ .pile{width:88px;font-size:14px}.pile b{font-size:27px}
+ #actionband #endturn{width:208px;font-size:18.5px;padding:12px 10px}
+ #hand{gap:12px;padding-top:16px}
+ .card{width:clamp(154px,11.3vw,200px);height:clamp(186px,min(14.8vw,27vh),284px);padding:10px;border-radius:14px}
+ .card .cname{font-size:17.5px;min-height:38px}
+ .card .cart{min-height:60px}.card .cart .ico{width:53px;height:53px}
+ .card .ctype{font-size:12px}.card .ctext{font-size:14.5px;line-height:1.42;margin-top:5px}
+ .card .cost{width:39px;height:39px;font-size:20px;top:-10px;left:-10px}
+ .card .temp{min-width:39px;height:39px;font-size:16.5px;top:-10px;right:-10px}
+ .panel{max-width:min(1040px,96vw);padding:32px 42px}
+ .panel h2{font-size:35px}.choices{gap:20px}
+ .sharebox img{width:min(348px,78vw)}
+ .moregames{font-size:15.5px}.moregames a{padding:6px 17px;border-radius:16px}
+ #hand:has(>div:nth-child(7)) .card{width:clamp(130px,9.7vw,172px)}
+ #hand:has(>div:nth-child(9)) .card{width:clamp(112px,8.4vw,148px)}
+ #hand:has(>div:nth-child(9)) .card .ctext{font-size:12.5px}
+}
+@media(min-width:761px) and (max-height:860px){
+ .enemy .sprite .ico{width:104px;height:104px}
+ .enemy.elite .sprite .ico{width:120px;height:120px}
+ .enemy.boss .sprite .ico{width:138px;height:138px}
+ .card .cname{min-height:34px}.card .cart{min-height:54px}.card .cart .ico{width:48px;height:48px}
+ .card .ctext{font-size:14px}
+}
+@media(max-width:760px){
+ #app{padding:6px}
+ #combat{gap:8px;padding:8px 6px}
+ #hand>div{transform:none!important;margin:0!important}
+ .card{width:68px;height:152px;padding:5px}
+ .card .cname{font-size:11.5px;min-height:30px;margin-top:11px}
+ .card .cost{width:27px;height:27px;font-size:14px;top:-7px;left:-7px}
+ .card .temp{min-width:27px;height:27px;font-size:12.5px;top:-7px;right:-7px;padding:0 4px}
+ .card .cart{min-height:30px}.card .cart .ico{width:25px;height:25px}
+ .card .ctext{font-size:10px;line-height:1.3}
+ .card .ctype{font-size:9.5px;letter-spacing:1px}
+ #hand{gap:4px;padding-bottom:18px}
+ #hand:has(>div:nth-child(6)) .card{width:56px;height:146px}
+ #hand:has(>div:nth-child(6)) .card .ctext{font-size:10px}
+ #hand:has(>div:nth-child(8)) .card{width:47px;height:140px}
+ #hand:has(>div:nth-child(8)) .card .cname{font-size:11px;min-height:24px}
+ #hand:has(>div:nth-child(8)) .card .ctext{font-size:9.5px}
+ #hand:has(>div:nth-child(8)) .card .cart .ico{width:22px;height:22px}
+ #hand:has(>div:nth-child(10)) .card{width:41px}
+ .enemy{width:150px}.enemy .sprite .ico{width:76px;height:76px}
+ .enemy.boss .sprite .ico{width:98px;height:98px}
+ .enemy .ename{font-size:18px}.enemy .intent{font-size:15px;padding:3px 12px}
+ #mapwrap{width:96vw}.node{width:49px;height:49px}.node.boss{width:63px;height:63px}
+ .panel{padding:22px 16px;max-width:96vw}.panel h2{font-size:27px}
+ .decklist{max-height:152px}.deckchip{font-size:13px;padding:3px 9px}
+ .sharebox img{width:min(300px,80vw)}
+ h1.big{font-size:44px}
+}
 </style>
 </head>
 <body>
@@ -364,7 +462,7 @@ function newRun(){
   const kinds=[['battle'],['battle','battle'],['battle','event','battle'],['elite','battle','rest'],['battle','shop','battle'],['elite','event','battle'],['rest','battle'],['boss']];
   kinds.forEach((row,f)=>{floors.push(row.map(k=>({kind:k,done:false})))});
   G={hp:72,maxhp:72,gold:60,deck:['strike','strike','strike','strike','strike','defend','defend','defend','defend','bash'],
-     relics:[],potions:['fire'],floors,floor:-1,node:-1,combat:null,kills:0,turns:0,asc:0};
+     relics:[],potions:['fire'],floors,floor:-1,node:-1,combat:null,kills:0,turns:0,asc:0,prevBest:bestFloor()};
 }
 const POTIONS={
  fire:{n:'火焰药水',art:'🧪',txt:'对所有敌人造成 14 点伤害。'},
@@ -380,12 +478,12 @@ function cardDef(id){
   const p=parseCard(id),c={...CARDS[p.base]};
   c.temp=p.temp;
   if(p.up){c.up=true;if(c.dmg)c.dmg+=3;if(c.blk)c.blk+=3;if(c.heal)c.heal+=4;if(c.psn)c.psn+=2;if(c.vul)c.vul+=1;if(c.str)c.str+=1}
-  if(c.t==='atk'&&c.dmg)c.dmg+=2*p.temp;
+  if(c.t==='atk'&&c.dmg)c.dmg+=3*p.temp;
   return c;
 }
 function cardText(c){
   if(!c.up&&!c.temp)return c.txt;
-  const dmgBonus=(c.up?3:0)+2*(c.temp||0);
+  const dmgBonus=(c.up?3:0)+3*(c.temp||0);
   return c.txt.replace(/\d+/g,(m,off,str)=>{const after=str.slice(off,off+14),before=str.slice(Math.max(0,off-14),off);
     if(str[off-1]==='+')return m;
     if(/伤害/.test(after))return +m+dmgBonus;
@@ -440,7 +538,7 @@ function gainGold(n){if(hasRelic('coinpurse'))n=Math.round(n*1.25);G.gold+=n;ret
 function heal(n){G.hp=Math.min(G.maxhp,G.hp+n)}
 
 /* ============ zh4: terms taught when first met + settlement share image ============ */
-const TERM_TXT={heat:'升温：攻击牌每打出一次温度 +1、伤害 +2；温度 5 时再打出会烧成灰，本局从牌组消失。',relic:'遗物：整局都生效的宝物，图标在顶部，悬停或长按可看说明。',potion:'药水：战斗中点顶部药水图标使用，不耗能量，每瓶只能用一次。',block:'格挡：先替你吸收伤害，日志会写清吸收了多少、还剩多少；格挡在你的回合开始时清零。',status:'状态：易伤让敌人多受 50% 伤害，虚弱让敌人少打 25%，中毒每回合掉血；数字是剩余回合。',upgrade:'升级：升级过的牌整局更强（伤害、格挡、治疗更高），牌名带 + 号。'};
+const TERM_TXT={heat:'升温：攻击牌每打出一次温度 +1、伤害 +3；温度 5 时再打出会烧成灰，本局从牌组消失。',relic:'遗物：整局都生效的宝物，图标在顶部，悬停或长按可看说明。',potion:'药水：战斗中点顶部药水图标使用，不耗能量，每瓶只能用一次。',block:'格挡：先替你吸收伤害，日志会写清吸收了多少、还剩多少；格挡在你的回合开始时清零。',status:'状态：易伤让敌人多受 50% 伤害，虚弱让敌人少打 25%，中毒每回合掉血；数字是剩余回合。',upgrade:'升级：升级过的牌整局更强（伤害、格挡、治疗更高），牌名带 + 号。'};
 let termQueue=[],termShowing=false;
 function termHint(key){try{if(localStorage.getItem('ember-term-'+key))return;localStorage.setItem('ember-term-'+key,'1')}catch(e){}
   if(TERM_TXT[key]){termQueue.push(TERM_TXT[key]);showTermHint()}}
@@ -451,18 +549,41 @@ function gainRelic(r){G.relics.push(r);termHint('relic')}
 function gainPotion(p){G.potions.push(p);termHint('potion')}
 const SHARE_URL='https://guofanchen.xyz/ember/';
 const QR_ROWS=['11111110011010100111101111111','10000010100111000011001000001','10111010010000010001101011101','10111010001011001010101011101','10111010110001001011001011101','10000010000010111111101000001','11111110101010101010101111111','00000000001010010111000000000','10101010011100001101000010010','01011000110111011000111001001','01011010000100111000101000111','01111101110011101111000000010','11100010111010110101011001011','10001000111000110100111001001','01111010001111000110110101011','00011101011010010100111011010','11000010101010001101111001011','00011000110011011100011001101','10100110101100111000101110011','01010001110101101110101001010','10110011100000110101111110000','00000000100110110111100010111','11111110010101000111101011011','10000010000100010100100011000','10111010100110001110111110010','10111010010010011000000010100','10111010111000011101100111001','10000010010101101111111010010','11111110110010011011101110011'];
+
+/* ===== zh5: local best floor + end-screen build + cross links ===== */
+function bestFloor(){try{return +localStorage.getItem('ember-best-floor')||0}catch(e){return 0}}
+function recordBest(n){const b=bestFloor();if(n>b){try{localStorage.setItem('ember-best-floor',n)}catch(e){}}return Math.max(b,n)}
+function deckGroups(){const m=new Map();
+  G.deck.forEach(id=>{const p=parseCard(id),k=p.base+(p.up?'+':'');
+    if(!m.has(k))m.set(k,{base:p.base,up:p.up,n:0,temp:0});
+    const g=m.get(k);g.n++;g.temp=Math.max(g.temp,p.temp)});
+  return [...m.values()].sort((a,b)=>(b.n-a.n)||(b.temp-a.temp))}
+function deckListHTML(){return '<div class="endlabel">本局构筑 · 牌组 '+G.deck.length+' 张</div><div class="decklist">'+
+  deckGroups().map(g=>{const c=CARDS[g.base];
+    return '<span class="deckchip'+(c.rar?' rare':'')+'">'+c.n+(g.up?' +':'')+(g.temp?' 🔥'+g.temp:'')+' <b>×'+g.n+'</b></span>'}).join('')+'</div>'}
+function buildPoints(){const gs=deckGroups().filter(g=>g.base!=='strike'&&g.base!=='defend');
+  const use=(gs.length?gs:deckGroups()).slice(0,5);
+  return use.map(g=>CARDS[g.base].n+(g.up?'+':'')+(g.temp?'🔥'+g.temp:'')+'×'+g.n).join(' · ')}
+function moreGamesHTML(){return '<div class="moregames" style="margin-top:14px"><span>更多小游戏</span>'+
+  '<a href="https://guofanchen.xyz/play/" target="_blank" rel="noopener">星尘合成</a>'+
+  '<a href="https://momo.cmd.page" target="_blank" rel="noopener">星环防线3D</a>'+
+  '<a href="https://guofanchen.cv" target="_blank" rel="noopener">星尘大冒险</a></div>'}
+function endExtraHTML(won){const n=won?8:(G.floor+1),best=recordBest(n);
+  return '<div class="chips" style="margin-top:10px"><span class="chip">本局到达 <b>第 '+n+' 层</b></span>'+
+  '<span class="chip">本地最高 <b>第 '+best+' 层</b>'+(n>(G.prevBest||0)?' · 新纪录！':'')+'</span></div>'+
+  deckListHTML()+moreGamesHTML()}
 function sharePanelHTML(won){const n=won?8:(G.floor+1);
   return '<div class="choices" style="margin-bottom:2px"><button class="btn" id="sharebtn">'+(won?'生成分享图 · 爬到第 8 层':'生成分享图 · 爬到第 '+n+' 层')+'</button></div><div class="sharebox" id="sharebox"></div>'}
 function bindShare(won){const b=$('sharebtn');if(b)b.onclick=()=>makeShareImage(won)}
 function makeShareImage(won){
   const n=won?8:(G.floor+1),sc=runScore(won);
-  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
-  const bg=x.createLinearGradient(0,0,0,1350);bg.addColorStop(0,'#2e1838');bg.addColorStop(.55,'#1d1024');bg.addColorStop(1,'#4a2113');
-  x.fillStyle=bg;x.fillRect(0,0,1080,1350);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1540;const x=cv.getContext('2d');
+  const bg=x.createLinearGradient(0,0,0,1540);bg.addColorStop(0,'#2e1838');bg.addColorStop(.55,'#1d1024');bg.addColorStop(1,'#4a2113');
+  x.fillStyle=bg;x.fillRect(0,0,1080,1540);
   let s=1234567;const rnd2=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
-  for(let i=0;i<150;i++){x.beginPath();x.arc(rnd2()*1080,rnd2()*1350,.8+rnd2()*2.6,0,6.29);
+  for(let i=0;i<150;i++){x.beginPath();x.arc(rnd2()*1080,rnd2()*1540,.8+rnd2()*2.6,0,6.29);
     x.fillStyle='rgba(242,160,60,'+(.18+rnd2()*.5)+')';x.fill()}
-  x.strokeStyle='rgba(201,138,75,.65)';x.lineWidth=4;x.strokeRect(36,36,1008,1278);
+  x.strokeStyle='rgba(201,138,75,.65)';x.lineWidth=4;x.strokeRect(36,36,1008,1468);
   x.textAlign='center';
   x.fillStyle='#f2b544';x.font='700 44px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
   x.fillText('余 烬 之 塔',540,128);
@@ -481,14 +602,20 @@ function makeShareImage(won){
   x.fillStyle='#b9a48c';x.font='36px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
   x.fillText(''+'分数 '+sc+' · 评级 '+grade(sc)+' · 斩杀 '+G.kills+' 名敌人'+'',540,832);
   x.fillText(''+'回合 '+G.turns+' · 牌组 '+G.deck.length+' 张 · 遗物 '+G.relics.length+' 件'+'',540,888);
-  const q=300,qx=(1080-q)/2,qy=940,cell=q/37;
+  x.fillStyle='#ffe1a3';x.font='700 35px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
+  let buildLine='构筑：'+buildPoints();
+  let cut=false;while(x.measureText(buildLine).width>920&&buildLine.length>8){buildLine=buildLine.slice(0,-2);cut=true}if(cut)buildLine+='…';
+  x.fillText(buildLine,540,950);
+  x.fillStyle='#b9a48c';x.font='33px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText('遗物：'+(G.relics.length?G.relics.map(r=>RELICS[r].n).join(' · '):'无')+' · 本地最高第 '+bestFloor()+' 层',540,1006);
+  const q=300,qx=(1080-q)/2,qy=1064,cell=q/37;
   x.fillStyle='#fff';x.beginPath();
   if(x.roundRect)x.roundRect(qx-14,qy-14,q+28,q+28,22);else x.rect(qx-14,qy-14,q+28,q+28);
   x.fill();x.fillStyle='#1d1024';
   for(let r=0;r<29;r++)for(let c=0;c<29;c++)if(QR_ROWS[r][c]==='1')
     x.fillRect(qx+(c+4)*cell,qy+(r+4)*cell,cell+1,cell+1);
   x.fillStyle='#f2b544';x.font='700 34px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
-  x.fillText('扫码来爬塔 · guofanchen.xyz/ember/',540,1312);
+  x.fillText('扫码来爬塔 · guofanchen.xyz/ember/',540,1496);
   cv.toBlob(blob=>{
     const url=URL.createObjectURL(blob),box=$('sharebox');if(!box)return;
     box.innerHTML='<img alt="分享图" src="'+url+'"><a class="btn" href="'+url+'" download="ember-floor-'+n+'.png">保存图片</a><div class="sharehint">长按图片也可保存 · 二维码指向 guofanchen.xyz/ember/</div>';
@@ -516,10 +643,11 @@ function showTitle(){
   stage.innerHTML='<div class="screen"><div class="bigico">'+ico('🗼')+'</div><h1 class="big">余烬之塔</h1>'+
   '<p class="sub">爬上八层燃烧之塔，斩杀余烬暴君——攻击牌越用越烫，烧过头成灰。</p>'+
   '<div class="chips"><span class="chip"><b>28</b> 张卡牌</span><span class="chip"><b>11</b> 种敌人</span><span class="chip"><b>8</b> 件遗物</span><span class="chip">药水 · 升级 · 事件</span></div>'+
+  (bestFloor()?'<div class="chips"><span class="chip">本地最高 <b>第 '+bestFloor()+' 层</b></span></div>':'')+
   '<div class="choices"><button class="btn" id="start">开始攀登</button>'+
   '<button class="btn ghost" id="start-asc">进阶难度</button>'+
   '<button class="btn ghost" id="rules">规则</button></div>'+
-  ''<!--MOREGAMES--><div class="moregames"><span>更多小游戏</span><a href="https://guofanchen.xyz" target="_blank" rel="noopener">星尘合成</a><a href="https://guofanchen.cv" target="_blank" rel="noopener">星尘大冒险</a><a href="https://momo.cmd.page" target="_blank" rel="noopener">星环防线3D</a></div><!--/MOREGAMES--></div>';
+  ''<!--MOREGAMES--><div class="moregames"><span>更多小游戏</span><a href="https://guofanchen.xyz/play/" target="_blank" rel="noopener">星尘合成</a><a href="https://guofanchen.cv" target="_blank" rel="noopener">星尘大冒险</a><a href="https://momo.cmd.page" target="_blank" rel="noopener">星环防线3D</a></div><!--/MOREGAMES--></div>';
   $('rules').onclick=showRules;
   $('start').onclick=()=>{newRun();G.started=true;sfx('pwr');showMap()};
   $('start-asc').onclick=()=>{newRun();G.started=true;G.asc=1;showMap()};
@@ -542,7 +670,7 @@ function showMap(){
   const av=stage.querySelector('.node.avail');requestAnimationFrame(()=>{const sc=stage.querySelector('.screen');if(G.floor<0&&sc)sc.scrollTop=sc.scrollHeight;else if(av)av.scrollIntoView({block:'center'})});
 }
 function enterNode(f,i){
-  G.floor=f;G.node=i;G.floors[f][i].done=true;
+  G.floor=f;G.node=i;recordBest(f+1);G.floors[f][i].done=true;
   const k=G.floors[f][i].kind;
   if(k==='battle')startCombat(false,false);
   else if(k==='elite')startCombat(true,false);
@@ -636,7 +764,7 @@ function showVictory(){
   panel('<div class="panelico">'+ico('👑')+'</div><h2>高塔归于寂静</h2><p class="sub">余烬暴君已成灰烬。你以 '+G.hp+' 点剩余生命登顶 8 层，'+
   '牌组 '+G.deck.length+' 张、遗物 '+G.relics.length+' 件'+(G.asc?'（进阶难度）':'')+'。高塔冷却下来。你赢了。</p>'+
   '<div class="chips"><span class="chip">分数 <b>'+sc+'</b></span><span class="chip">评级 <b>'+grade(sc)+'</b></span><span class="chip">斩杀敌人 <b>'+G.kills+'</b></span><span class="chip">回合数 <b>'+G.turns+'</b></span></div>'+
-  sharePanelHTML(true)+
+  endExtraHTML(true)+sharePanelHTML(true)+
   '<button class="btn" id="again">再次攀登</button>');
   bindShare(true);
   $('again').onclick=()=>{newRun();G.started=true;showMap()};
@@ -646,13 +774,13 @@ function showDefeat(){
   const sc=runScore(false);
   panel('<div class="panelico">'+ico('💀')+'</div><h2>你已成灰</h2><p class="sub">你的攀登止步于第 '+(G.floor+1)+' 层，斩杀了 '+G.kills+' 名敌人。高塔收走了你的牌组。</p>'+
   '<div class="chips"><span class="chip">分数 <b>'+sc+'</b></span><span class="chip">评级 <b>'+grade(sc)+'</b></span></div>'+
-  sharePanelHTML(false)+
+  endExtraHTML(false)+sharePanelHTML(false)+
   '<button class="btn" id="again">再试一次</button>');
   bindShare(false);
   $('again').onclick=()=>{newRun();G.started=true;showMap()};
 }
 /* ============ cards ============ */
-function tempTitle(c){return '余烬升温：当前温度 '+c.temp+'，伤害 +'+(2*c.temp)+'。每次打出温度 +1、伤害再 +2；温度 5 时打出后烧成灰，本局从牌组消失。'}
+function tempTitle(c){return '余烬升温：当前温度 '+c.temp+'，伤害 +'+(3*c.temp)+'。每次打出温度 +1、伤害再 +3；温度 5 时打出后烧成灰，本局从牌组消失。'}
 function cardHTML(id){
   const c=cardDef(id);
   const heat=c.t==='atk';
@@ -661,9 +789,12 @@ function cardHTML(id){
   return '<div class="card '+c.t+(c.rar?' rar-'+c.rar:'')+(c.up?' upgraded':'')+(heat&&c.temp>=3?' heat'+c.temp:'')+'"'+(heat?' title="'+tempTitle(c)+'"':'')+'><div class="cost">'+c.c+'</div>'+badge+'<div class="cname">'+c.n+(c.up?' +':'')+'</div><div class="cart">'+ico(c.art)+'</div><div class="ctype">'+({atk:'攻击',skl:'技能',pwr:'能力'}[c.t])+(c.rar?' · 稀有':'')+'</div>'+dots+'<div class="ctext">'+cardText(c)+'</div></div>';
 }
 /* ============ combat ============ */
-function makeEnemy(def,elite,boss,weak){
-  if(weak)def=Object.assign({},def,{moves:def.moves.map(m=>m[0]==='atk'?['atk',Math.max(3,m[1]-2)].concat(m.slice(2)):m[0]==='buff'?['buff',Math.max(1,m[1]-1)]:m)});
-  const hp=Math.round(ri(def.hp[0],def.hp[1])*(G&&G.asc?1.18:1)*(weak?0.8:1));
+function makeEnemy(def,elite,boss,early){
+  /* zh5 early pressure: floor 1 hp x1.05 atk-1 (was hp x0.8 atk-2); floor 2 hp x1.12 atk+1 */
+  if(early===0||early===1){const dAtk=early===0?-1:1;
+    def=Object.assign({},def,{moves:def.moves.map(m=>m[0]==='atk'?['atk',Math.max(3,m[1]+dAtk)].concat(m.slice(2)):m[0]==='buff'&&early===0?['buff',Math.max(1,m[1]-1)]:m)});}
+  const hpMul=early===0?1.05:early===1?1.12:1;
+  const hp=Math.round(ri(def.hp[0],def.hp[1])*(G&&G.asc?1.18:1)*hpMul);
   return {def,name:def.n,art:def.art,hp,maxhp:hp,block:0,str:0,vul:0,weak:0,psn:0,elite:!!elite,boss:!!boss,moveIdx:ri(0,def.moves.length-1)};
 }
 function startCombat(elite,boss){
@@ -672,7 +803,7 @@ function startCombat(elite,boss){
   else if(elite)foes=[makeEnemy(ELITES[pick(Object.keys(ELITES))],true,false)];
   else{
     const keys=G.floor===0?['bat','imp','slime','spider']:Object.keys(ENEMIES);const n=G.floor===0?1:(rnd()<.55?2:1);
-    foes=[];for(let i=0;i<n;i++)foes.push(makeEnemy(ENEMIES[pick(keys)],false,false,G.floor===0));
+    foes=[];for(let i=0;i<n;i++)foes.push(makeEnemy(ENEMIES[pick(keys)],false,false,G.floor<=1?G.floor:-1));
   }
   const maxEnergy=3+(hasRelic('lantern')?1:0);
   G.combat={foes,draw:shuffle(G.deck.slice()),hand:[],discard:[],exhaust:[],ash:[],energy:maxEnergy,maxEnergy,
@@ -834,7 +965,7 @@ function resolveCard(i,target){
     if(c.weak)e.weak+=c.weak;
     if(c.psn)e.psn+=c.psn;
     let dmg=c.dmg||0;
-    if(c.riposte)dmg=C.block+2*(c.temp||0);
+    if(c.riposte)dmg=C.block+3*(c.temp||0);
     if(dmg){
       let total=dmg+C.str;
       if(c.exec&&e.vul>0)total+=10;
@@ -949,7 +1080,7 @@ else if(shot==='battle'||shot==='play'){
   G.floor=3;G.relics=['emberheart','warbanner'];G.gold=96;G.hp=58;
   G.deck.push('cleave','venom','shrug','surge','heavy');
   startCombat(true,false);
-  const C=G.combat;C.hand=['bash+','inferno','defend','venom','surge'];C.energy=3;C.block=5;G.potions=['fire','block','heal'];
+  const C=G.combat;C.hand=['bash~2+','inferno','defend','venom~1','surge'];C.energy=3;C.block=5;G.potions=['fire','block','heal'];
   C.foes[0].vul=2;C.foes[0].psn=3;C.log='精英蓄势待发——看清它的意图，再出手。';
   renderCombat();
 }
@@ -959,7 +1090,7 @@ else if(shot==='reward'){
   G.combat={foes:[]};combatWon();
 }
 else if(shot==='end'){G.floor=7;G.hp=34;G.kills=13;G.turns=41;G.gold=87;G.deck.push('execute','rage','whirl','wall');G.relics=['emberheart','lantern','fang'];showVictory()}
-else if(shot==='defeat'){G.floor=4;G.hp=0;G.kills=7;G.turns=23;G.gold=41;showDefeat()}
+else if(shot==='defeat'){G.floor=4;G.hp=0;G.kills=7;G.turns=23;G.gold=41;G.deck.push('execute','rage','whirl','wall','heavy~3','cleave~1');G.relics=['emberheart','fang'];showDefeat()}
 else showTitle();
 </script>
 </body>
