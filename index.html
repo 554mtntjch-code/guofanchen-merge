@@ -21,8 +21,8 @@
   body {
     font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     background: radial-gradient(120% 90% at 50% 0%, #131a4a 0%, #070b24 55%, #04061a 100%);
-    color: #e8ecff; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
-    overflow-x: hidden;
+    color: #e8ecff; height: 100dvh; display: flex; flex-direction: column; align-items: center;
+    overflow: hidden; padding-bottom: env(safe-area-inset-bottom); --chrome: 352px;
   }
   header { width: min(480px, 100vw); padding: 14px 16px 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   h1 { font-size: clamp(19px, 6vw, 26px); margin: 0; letter-spacing: 2px; white-space: nowrap; background: linear-gradient(90deg, #ffe9b8, #ffb3d9, #9fd8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -32,7 +32,7 @@
   .score-box .lab { font-size: 10px; color: rgba(214,220,255,.6); letter-spacing: 1px; }
   .score-box .val { font-size: 20px; font-weight: 700; line-height: 1.15; }
   #comboTag { font-size: 12px; color: #ffd9ae; height: 16px; text-align: center; width: min(480px,100vw); }
-  .stage-wrap { position: relative; width: min(480px, 100vw); padding: 0 8px; }
+  .stage-wrap { position: relative; width: min(480px, 100vw, calc((100dvh - var(--chrome)) * 420 / 660 + 16px)); padding: 0 8px; flex: none; }
   canvas#game { display: block; width: 100%; aspect-ratio: 420 / 660; border-radius: 18px; touch-action: none; cursor: pointer; box-shadow: 0 18px 50px rgba(0,0,0,.5); background: #0a0f33; }
   .next-row { width: min(480px, 100vw); padding: 8px 16px 0; display: flex; align-items: center; gap: 12px; }
   .next-row .lab { font-size: 12px; color: rgba(214,220,255,.65); }
@@ -40,7 +40,9 @@
   .chain { flex: 1; display: flex; align-items: center; gap: 3px; overflow: hidden; }
   .chain i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
   .chain em { font-style: normal; font-size: 10px; color: rgba(214,220,255,.5); flex: none; }
-  .controls { width: min(480px, 100vw); padding: 10px 12px 4px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .controls { position: relative; width: min(480px, 100vw); padding: 10px 12px 4px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #muteBtn, #fsBtn { position: absolute; bottom: calc(100% + 54px); z-index: 15; background: rgba(18,24,63,.95); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  #muteBtn { right: 92px; } #fsBtn { right: 12px; }
   button { font: inherit; color: #eef1ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer; position: relative; }
   button:active { transform: scale(.97); }
   button:disabled { opacity: .38; cursor: default; }
@@ -60,6 +62,7 @@
   .chain-row .tag.done { background: #2f7d4f; }
   .chain-row .tag.todo { background: rgba(255,255,255,.08); color: rgba(214,220,255,.5); }
   @media (max-width: 520px) {
+    body { --chrome: 298px; }
     header { padding: 8px 12px 2px; }
     h1 { font-size: 20px; }
     .sub-full { display: none; } .sub-short { display: inline; }
@@ -75,7 +78,12 @@
     footer { margin-top: 2px; font-size: 11px; }
     footer div { margin-top: 2px !important; }
   }
-  footer { padding: 12px 16px 22px; font-size: 13px; }
+  footer { padding: 8px 16px 10px; font-size: 13px; text-align: center; }
+  @media (max-height: 560px) {
+    body { --chrome: 196px; }
+    .sub, .hint, footer { display: none; }
+    header { padding: 6px 12px 2px; }
+  }
   footer a { color: #9fd8ff; text-decoration: none; border: 1px solid rgba(159,216,255,.35); padding: 7px 14px; border-radius: 999px; display: inline-block; }
   .overlay { position: fixed; inset: 0; background: rgba(3,5,20,.78); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
   .overlay[hidden] { display: none; }
@@ -135,7 +143,7 @@
   <button id="fsBtn" type="button" hidden>全屏</button>
 </div>
 <div class="hint">移动鼠标 / 拖动手指定位置，点按或松手掉落；键盘 ← → 移动、空格掉落。堆过红线 2 秒就结束。</div>
-<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r11</div></footer>
+<footer><a href="https://guofanchen.cv/">去玩《星尘大冒险》→</a><div style="margin-top:8px;font-size:11px;color:rgba(214,220,255,.4);">星尘合成 r12</div></footer>
 
 <div class="overlay" id="chainOverlay" hidden>
   <div class="panel" role="dialog" aria-label="合成图鉴">
@@ -198,7 +206,7 @@ var LEVELS = [
 ];
 var MERGE_SCORE = [0, 10, 30, 60, 100, 150, 210, 280, 360, 450]; // 合成到该等级的得分
 var SUN_BONUS = 3000;
-var DROP_WEIGHTS = [26, 28, 24, 14, 8]; // 掉落池前 5 级权重
+var DROP_WEIGHTS = [20, 26, 26, 17, 11]; // 掉落池前 5 级权重（r12 前期大球略多）
 
 var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
@@ -254,7 +262,7 @@ function pickDrop() {
   // 怜悯机制：堆得越高，小球权重越大，避免死局憋屈
   var top = H;
   for (var bi = 0; bi < balls.length; bi++) { var ty = balls[bi].y - balls[bi].r; if (ty < top) top = ty; }
-  var weights = (top < DANGER_Y + 110) ? [52, 32, 11, 4, 1] : (score > 2500 ? [22, 26, 26, 16, 10] : DROP_WEIGHTS);
+  var weights = (top < DANGER_Y + 110) ? [52, 32, 11, 4, 1] : (score > 2500 ? [16, 24, 28, 19, 13] : DROP_WEIGHTS);
   var tot = 0, i;
   for (i = 0; i < weights.length; i++) tot += weights[i];
   var v = Math.random() * tot;
