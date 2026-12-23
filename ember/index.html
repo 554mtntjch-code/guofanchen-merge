@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="description" content="余烬之塔 — 八层燃烧之塔的 Roguelike 卡牌构筑：28 张卡牌、11 种敌人、8 件遗物，读懂敌人意图，斩杀余烬暴君。">
+<meta name="description" content="余烬之塔 — 升温 Roguelike 卡牌构筑：攻击牌越用越烫，烧过头成灰。爬上八层燃烧之塔，斩杀余烬暴君，一局约 10 分钟。28 张卡牌、11 种敌人、8 件遗物。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="余烬之塔 — Roguelike 卡牌构筑">
-<meta property="og:description" content="余烬之塔 — 八层燃烧之塔的 Roguelike 卡牌构筑：28 张卡牌、11 种敌人、8 件遗物，读懂敌人意图，斩杀余烬暴君。">
+<meta property="og:title" content="余烬之塔 — Roguelike 卡牌构筑｜免费在线玩">
+<meta property="og:description" content="升温：攻击牌越用越烫，烧过头成灰。爬上八层燃烧之塔，斩杀余烬暴君——一局约 10 分钟。">
+<meta property="og:image:alt" content="余烬之塔 — 燃烧之塔与升温卡牌">
+<meta property="og:site_name" content="余烬之塔">
+<meta name="twitter:title" content="余烬之塔 — Roguelike 卡牌构筑｜免费在线玩">
+<meta name="twitter:description" content="升温：攻击牌越用越烫，烧过头成灰。一局约 10 分钟，爬上八层燃烧之塔斩杀余烬暴君。">
 <meta property="og:image" content="https://guofanchen.xyz/ember/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -15,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://guofanchen.xyz/ember/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2b544' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 3v4M9 21l1.5-12h3L15 21M7 21h10M10.5 14h3'/%3E%3C/svg%3E">
-<title>余烬之塔 — Roguelike 卡牌构筑</title>
+<title>余烬之塔 — Roguelike 卡牌构筑｜免费在线玩</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#171019;--panel:#241626;--panel2:#2f1c33;--ink:#f3e9d2;--dim:#b9a48c;--gold:#f2b544;--red:#e05252;--teal:#4fd1c5;--violet:#9b7ede;--green:#7fc96b}
@@ -366,6 +370,28 @@ header{gap:8px}header .title{font-size:17px}.stat{font-size:13px}
  .sharebox img{width:min(300px,80vw)}
  h1.big{font-size:44px}
 }
+
+/* ===== zh6 map wide: desktop floors run left->right across the widescreen ===== */
+@media(min-width:761px){
+ .screen.mapscreen{padding:12px 30px 18px;gap:8px;overflow:hidden}
+ .screen.mapscreen h2{font-size:31px}
+ /* DOM lists floor 8 first; rtl grid puts it in the rightmost column, floor 1 leftmost */
+ #mapwrap{width:min(1520px,100%);flex:1;min-height:0;padding:10px 6px 6px;
+  display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:auto 1fr;
+  grid-auto-flow:column;direction:rtl;column-gap:6px}
+ #mapwrap::before{left:5%;right:5%;top:56%;bottom:auto;border-left:0;border-top:2px dashed #6b4a7355}
+ .floorlbl,.maprow{direction:ltr}
+ .floorlbl{font-size:14px;letter-spacing:3px;padding-bottom:8px;border-bottom:1px solid #4a2f4d66;margin:0 10px}
+ .maprow{flex-direction:column;align-items:center;justify-content:space-evenly;gap:18px;margin:0;padding:16px 0 8px;height:100%}
+ .node{width:clamp(66px,9.5vh,94px);height:clamp(66px,9.5vh,94px);flex:none}
+ .node.boss{width:clamp(88px,12.5vh,124px);height:clamp(88px,12.5vh,124px)}
+ .node .ico{width:38px;height:38px}.node.boss .ico{width:52px;height:52px}
+ .node small{font-size:12px}
+}
+@media(max-width:760px){
+ #mapwrap{width:min(96vw,100%)}
+ .maprow{justify-content:space-evenly;gap:10px}
+}
 </style>
 </head>
 <body>
@@ -379,7 +405,7 @@ header{gap:8px}header .title{font-size:17px}.stat{font-size:13px}
   <div class="stat" id="h-floor"></div>
   <div id="tools"><button class="toolbtn" id="deckbtn" title="查看牌组"></button><button class="toolbtn" id="sndbtn" title="音效开关"></button><button class="toolbtn" id="pausebtn" title="暂停"></button></div><div id="potions"></div><div id="relics"></div>
 </header>
-<div id="stage"><div id="splash"><div class="bigico">余烬之塔</div><p>一张牌越用越烫，烧过头就成灰——爬上八层燃烧之塔，斩杀余烬暴君。</p></div></div>
+<div id="stage"><div id="splash"><div class="bigico">余烬之塔</div><p>升温：攻击牌越用越烫，烧过头成灰——爬上八层燃烧之塔，斩杀余烬暴君。一局约 10 分钟。</p></div></div>
 <div id="overlay"></div>
 </div>
 <script>
@@ -441,20 +467,20 @@ const RELICS={
  lantern:{n:'灵魂提灯',art:'🏮',txt:'能量上限 +1。'},
 };
 const ENEMIES={
- cultist:{n:'灰烬信徒',art:'🧙',hp:[46,54],moves:[['buff',3],['atk',6],['atk',6],['atk',9]]},
- slime:{n:'煤渣史莱姆',art:'🟠',hp:[34,42],moves:[['atk',7],['debuff',1],['atk',10]]},
- bat:{n:'幽暗蝙蝠',art:'🦇',hp:[28,36],moves:[['atk',4,2],['atk',8],['atk',4,2]]},
- golem:{n:'碎石魔像',art:'🗿',hp:[58,68],moves:[['atk',11],['buff',2],['atk',14]]},
- spider:{n:'剧毒蜘蛛',art:'🕷',hp:[36,44],moves:[['debuff',1],['atk',7],['atk',7]]},
- knight:{n:'空洞骑士',art:'♞',hp:[62,72],moves:[['atk',9],['atk',13],['buff',2]]},
- imp:{n:'火花小鬼',art:'👺',hp:[30,38],moves:[['atk',6],['atk',6],['buff',3]]},
- wraith:{n:'雾中怨灵',art:'👻',hp:[42,50],moves:[['debuff',1],['atk',10],['atk',7]]},
+ cultist:{n:'灰烬信徒',art:'🧙',hp:[38,46],moves:[['buff',3],['atk',6],['atk',6],['atk',9]]},
+ slime:{n:'煤渣史莱姆',art:'🟠',hp:[28,35],moves:[['atk',7],['debuff',1],['atk',10]]},
+ bat:{n:'幽暗蝙蝠',art:'🦇',hp:[24,30],moves:[['atk',4,2],['atk',8],['atk',4,2]]},
+ golem:{n:'碎石魔像',art:'🗿',hp:[48,57],moves:[['atk',11],['buff',2],['atk',14]]},
+ spider:{n:'剧毒蜘蛛',art:'🕷',hp:[30,37],moves:[['debuff',1],['atk',7],['atk',7]]},
+ knight:{n:'空洞骑士',art:'♞',hp:[52,60],moves:[['atk',9],['atk',13],['buff',2]]},
+ imp:{n:'火花小鬼',art:'👺',hp:[25,32],moves:[['atk',6],['atk',6],['buff',3]]},
+ wraith:{n:'雾中怨灵',art:'👻',hp:[35,42],moves:[['debuff',1],['atk',10],['atk',7]]},
 };
 const ELITES={
- brute:{n:'食人魔蛮兽',art:'👹',hp:[96,110],moves:[['atk',16],['atk',10,2],['buff',3],['atk',20]]},
- witch:{n:'诅咒女巫',art:'🧹',hp:[84,96],moves:[['debuff',2],['atk',12],['atk',8,2],['buff',2]]},
+ brute:{n:'食人魔蛮兽',art:'👹',hp:[88,100],moves:[['atk',16],['atk',10,2],['buff',3],['atk',20]]},
+ witch:{n:'诅咒女巫',art:'🧹',hp:[78,88],moves:[['debuff',2],['atk',12],['atk',8,2],['buff',2]]},
 };
-const BOSS={n:'余烬暴君',art:'🐲',hp:[175,175],moves:[['atk',14],['debuff',2],['atk',9,2],['buff',3],['atk',22]]};
+const BOSS={n:'余烬暴君',art:'🐲',hp:[160,160],moves:[['atk',14],['debuff',2],['atk',9,2],['buff',3],['atk',22]]};
 /* ============ run state ============ */
 let G=null;
 function newRun(){
@@ -572,9 +598,23 @@ function endExtraHTML(won){const n=won?8:(G.floor+1),best=recordBest(n);
   return '<div class="chips" style="margin-top:10px"><span class="chip">本局到达 <b>第 '+n+' 层</b></span>'+
   '<span class="chip">本地最高 <b>第 '+best+' 层</b>'+(n>(G.prevBest||0)?' · 新纪录！':'')+'</span></div>'+
   deckListHTML()+moreGamesHTML()}
+function copyResultText(text, btn) {
+  var old = btn.textContent;
+  function done(ok) { btn.textContent = ok ? "已复制战绩 ✓" : "复制失败，请重试"; setTimeout(function () { btn.textContent = old; }, 1800); }
+  function fallback() {
+    var ta = document.createElement("textarea"); ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+    try { done(document.execCommand("copy")); } catch (e) { done(false); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+  else fallback();
+}
+function resultText(won){const n=won?8:(G.floor+1),sc=runScore(won),d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return '【余烬之塔】'+(won?'登顶第 8 层':'爬到第 '+n+' 层')+' · 分数 '+sc+' · 评级 '+grade(sc)+' · '+(G.asc?'进阶难度':'普通难度')+' · '+ds+' · 你能爬多高？ '+SHARE_URL}
 function sharePanelHTML(won){const n=won?8:(G.floor+1);
-  return '<div class="choices" style="margin-bottom:2px"><button class="btn" id="sharebtn">'+(won?'生成分享图 · 爬到第 8 层':'生成分享图 · 爬到第 '+n+' 层')+'</button></div><div class="sharebox" id="sharebox"></div>'}
-function bindShare(won){const b=$('sharebtn');if(b)b.onclick=()=>makeShareImage(won)}
+  return '<div class="choices" style="margin-bottom:2px"><button class="btn" id="sharebtn">'+(won?'生成分享图 · 爬到第 8 层':'生成分享图 · 爬到第 '+n+' 层')+'</button><button class="btn ghost" id="copybtn">复制战绩文本</button></div><div class="sharebox" id="sharebox"></div>'}
+function bindShare(won){const b=$('sharebtn');if(b)b.onclick=()=>makeShareImage(won);const c=$('copybtn');if(c)c.onclick=function(){copyResultText(resultText(won),this)}}
 function makeShareImage(won){
   const n=won?8:(G.floor+1),sc=runScore(won);
   const cv=document.createElement('canvas');cv.width=1080;cv.height=1540;const x=cv.getContext('2d');
@@ -601,7 +641,7 @@ function makeShareImage(won){
   x.fillText(won?'登顶！余烬暴君已成灰烬':'止步于此——下次再爬',540,762);
   x.fillStyle='#b9a48c';x.font='36px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
   x.fillText(''+'分数 '+sc+' · 评级 '+grade(sc)+' · 斩杀 '+G.kills+' 名敌人'+'',540,832);
-  x.fillText(''+'回合 '+G.turns+' · 牌组 '+G.deck.length+' 张 · 遗物 '+G.relics.length+' 件'+'',540,888);
+  x.fillText(''+'回合 '+G.turns+' · 牌组 '+G.deck.length+' 张 · 遗物 '+G.relics.length+' 件 · '+(G.asc?'进阶难度':'普通难度')+'',540,888);
   x.fillStyle='#ffe1a3';x.font='700 35px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
   let buildLine='构筑：'+buildPoints();
   let cut=false;while(x.measureText(buildLine).width>920&&buildLine.length>8){buildLine=buildLine.slice(0,-2);cut=true}if(cut)buildLine+='…';
@@ -615,7 +655,8 @@ function makeShareImage(won){
   for(let r=0;r<29;r++)for(let c=0;c<29;c++)if(QR_ROWS[r][c]==='1')
     x.fillRect(qx+(c+4)*cell,qy+(r+4)*cell,cell+1,cell+1);
   x.fillStyle='#f2b544';x.font='700 34px Georgia,"PingFang SC","Microsoft YaHei",sans-serif';
-  x.fillText('扫码来爬塔 · guofanchen.xyz/ember/',540,1496);
+  const _d=new Date(),_ds=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0');
+  x.fillText('扫码来爬塔 · guofanchen.xyz/ember/ · '+_ds,540,1496);
   cv.toBlob(blob=>{
     const url=URL.createObjectURL(blob),box=$('sharebox');if(!box)return;
     box.innerHTML='<img alt="分享图" src="'+url+'"><a class="btn" href="'+url+'" download="ember-floor-'+n+'.png">保存图片</a><div class="sharehint">长按图片也可保存 · 二维码指向 guofanchen.xyz/ember/</div>';
@@ -641,8 +682,8 @@ function showRules(){
 function showTitle(){
   header();
   stage.innerHTML='<div class="screen"><div class="bigico">'+ico('🗼')+'</div><h1 class="big">余烬之塔</h1>'+
-  '<p class="sub">爬上八层燃烧之塔，斩杀余烬暴君——攻击牌越用越烫，烧过头成灰。</p>'+
-  '<div class="chips"><span class="chip"><b>28</b> 张卡牌</span><span class="chip"><b>11</b> 种敌人</span><span class="chip"><b>8</b> 件遗物</span><span class="chip">药水 · 升级 · 事件</span></div>'+
+  '<p class="sub"><b style="color:var(--gold)">升温：攻击牌越用越烫，烧过头成灰。</b><br>爬上八层燃烧之塔，斩杀余烬暴君。</p>'+
+  '<div class="chips"><span class="chip"><b>28</b> 张卡牌</span><span class="chip"><b>11</b> 种敌人</span><span class="chip"><b>8</b> 件遗物</span><span class="chip">药水 · 升级 · 事件</span><span class="chip">一局约 <b>10</b> 分钟</span></div>'+
   (bestFloor()?'<div class="chips"><span class="chip">本地最高 <b>第 '+bestFloor()+' 层</b></span></div>':'')+
   '<div class="choices"><button class="btn" id="start">开始攀登</button>'+
   '<button class="btn ghost" id="start-asc">进阶难度</button>'+
@@ -802,7 +843,7 @@ function startCombat(elite,boss){
   if(boss)foes=[makeEnemy(BOSS,false,true)];
   else if(elite)foes=[makeEnemy(ELITES[pick(Object.keys(ELITES))],true,false)];
   else{
-    const keys=G.floor===0?['bat','imp','slime','spider']:Object.keys(ENEMIES);const n=G.floor===0?1:(rnd()<.55?2:1);
+    const keys=G.floor===0?['bat','imp','slime','spider']:Object.keys(ENEMIES);const n=G.floor===0?1:(rnd()<.50?2:1);
     foes=[];for(let i=0;i<n;i++)foes.push(makeEnemy(ENEMIES[pick(keys)],false,false,G.floor<=1?G.floor:-1));
   }
   const maxEnergy=3+(hasRelic('lantern')?1:0);
@@ -1028,7 +1069,7 @@ function combatWon(){sfx('win');
   const boss=G.floors[G.floor][G.node].kind==='boss';
   const elite=G.floors[G.floor][G.node].kind==='elite';
   if(hasRelic('emberheart'))heal(6);
-  const gold=gainGold(boss?0:elite?ri(45,70):ri(18,34));
+  const gold=gainGold(boss?0:elite?ri(55,80):ri(24,40));
   if(boss){showVictory();return}
   header();
   const choices=shuffle(POOL.slice()).slice(0,3);
@@ -1039,7 +1080,7 @@ function combatWon(){sfx('win');
     const r=pick(Object.keys(RELICS).filter(x=>!G.relics.includes(x)));
     if(r){gainRelic(r);h+='<p class="sub">获得精英遗物：'+ico(RELICS[r].art)+' <b>'+RELICS[r].n+'</b> — '+RELICS[r].txt+'</p>'}
   }
-  if(G.potions.length<3&&rnd()<.45){const p=pick(Object.keys(POTIONS));gainPotion(p);
+  if(G.potions.length<3&&rnd()<.55){const p=pick(Object.keys(POTIONS));gainPotion(p);
     h+='<p class="sub">发现药水：'+ico(POTIONS[p].art)+' <b>'+POTIONS[p].n+'</b> — '+POTIONS[p].txt+'</p>'}
   h+='<button class="btn ghost" id="skip">跳过</button>';
   panel(h);header();
