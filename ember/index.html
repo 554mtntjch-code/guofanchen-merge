@@ -248,7 +248,7 @@ function showTitle(){
   '<div class="chips"><span class="chip"><b>28</b> 张卡牌</span><span class="chip"><b>11</b> 种敌人</span><span class="chip"><b>8</b> 件遗物</span><span class="chip">药水 · 升级 · 事件</span></div>'+
   '<div class="choices"><button class="btn" id="start">开始攀登</button>'+
   '<button class="btn ghost" id="start-asc">进阶难度 ☠</button></div>'+
-  '<p class="sub" style="font-size:14px">点一张牌，再点目标。数字键 1–9 出牌，空格结束回合。进阶难度：敌人更强，分数更高。</p></div>';
+  '<p class="sub" style="font-size:14px">点一张牌，再点目标。数字键 1–9 选牌，攻击牌选牌后还要点击敌人确认目标；空格结束回合。进阶难度：敌人更强，分数更高。</p></div>';
   $('start').onclick=()=>{newRun();showMap()};
   $('start-asc').onclick=()=>{newRun();G.asc=1;showMap()};
 }
@@ -380,8 +380,9 @@ function cardHTML(id){
   return '<div class="card '+c.t+(c.rar?' rar-'+c.rar:'')+(c.up?' upgraded':'')+'"><div class="cost">'+c.c+'</div><div class="cname">'+c.n+(c.up?' +':'')+'</div><div class="cart">'+c.art+'</div><div class="ctype">'+({atk:'攻击',skl:'技能',pwr:'能力'}[c.t])+(c.rar?' · 稀有':'')+'</div><div class="ctext">'+cardText(c)+'</div></div>';
 }
 /* ============ combat ============ */
-function makeEnemy(def,elite,boss){
-  const hp=Math.round(ri(def.hp[0],def.hp[1])*(G&&G.asc?1.18:1));
+function makeEnemy(def,elite,boss,weak){
+  if(weak)def=Object.assign({},def,{moves:def.moves.map(m=>m[0]==='atk'?['atk',Math.max(3,m[1]-2)].concat(m.slice(2)):m[0]==='buff'?['buff',Math.max(1,m[1]-1)]:m)});
+  const hp=Math.round(ri(def.hp[0],def.hp[1])*(G&&G.asc?1.18:1)*(weak?0.8:1));
   return {def,name:def.n,art:def.art,hp,maxhp:hp,block:0,str:0,vul:0,weak:0,psn:0,elite:!!elite,boss:!!boss,moveIdx:ri(0,def.moves.length-1)};
 }
 function startCombat(elite,boss){
@@ -389,8 +390,8 @@ function startCombat(elite,boss){
   if(boss)foes=[makeEnemy(BOSS,false,true)];
   else if(elite)foes=[makeEnemy(ELITES[pick(Object.keys(ELITES))],true,false)];
   else{
-    const keys=Object.keys(ENEMIES);const n=G.floor===0?1:(rnd()<.55?2:1);
-    foes=[];for(let i=0;i<n;i++)foes.push(makeEnemy(ENEMIES[pick(keys)],false,false));
+    const keys=G.floor===0?['bat','imp','slime','spider']:Object.keys(ENEMIES);const n=G.floor===0?1:(rnd()<.55?2:1);
+    foes=[];for(let i=0;i<n;i++)foes.push(makeEnemy(ENEMIES[pick(keys)],false,false,G.floor===0));
   }
   const maxEnergy=3+(hasRelic('lantern')?1:0);
   G.combat={foes,draw:shuffle(G.deck.slice()),hand:[],discard:[],exhaust:[],energy:maxEnergy,maxEnergy,
@@ -463,7 +464,7 @@ function needsTarget(id){if(!id)return false;const c=cardDef(id);return (c.dmg&&
 function clickCard(i){
   const C=G.combat,id=C.hand[i],c=cardDef(id);
   if(c.c>C.energy){C.log='能量不足，无法打出「'+c.n+'」。';renderCombat();return}
-  if(needsTarget(id)){C.sel=(C.sel===i?-1:i);C.log=C.sel>=0?('为「'+c.n+'」选择目标。'):C.log;renderCombat();return}
+  if(needsTarget(id)){C.sel=(C.sel===i?-1:i);C.log=C.sel>=0?('已选「'+c.n+'」，点击敌人确认目标。'):C.log;renderCombat();return}
   playCard(i,null);
 }
 function clickFoe(i){
